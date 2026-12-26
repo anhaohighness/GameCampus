@@ -10,6 +10,12 @@
 
 ![月照林守关战](docs/keeper.jpg)
 
+## iPhone 与 iPad
+
+[下载 iOS 工程与同网试玩包](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.3.0/ios/DancingStar-iOS.zip) · [iOS 运行说明](docs/iOS.md) · [校验值](builds/v1.3.0/ios/SHA256SUMS.txt)
+
+解压后，在 Windows 上双击 Play-on-iPhone.cmd，用同一私人网络中的 Safari 打开显示的地址。需要 Node.js 20+。在 Mac 上可直接打开附带离线游戏的 DancingStar.xcodeproj，选模拟器运行，或设置自己的签名团队后在真机运行。工程面向 iOS 和 iPadOS 16 以上。
+
 ## 新版第一章
 
 月照林分为 14 段主路和 3 条记忆支路。在章节选择中打开月照林地图，或在游戏中暂停查看。第 03、06、10 段结束时可选记忆支路。每找回一段记忆，守月之鹿战斗中多一片护心叶。
