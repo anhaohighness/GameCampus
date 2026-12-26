@@ -1,5 +1,11 @@
 # GameCampus
 
+## 舞星 · 1.4 操作试场
+
+[Android APK](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4-preview.1/DancingStar-Study.apk) · [Windows EXE](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4-preview.1/DancingStar-Study.exe) · [离线 HTML](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4-preview.1/DancingStar-Study.html) · [试场源码及操作说明](studies/v1.4/README.md)
+
+三个独立房间用于测试磨砂摇杆、制动距离、移动音台与蓄力直射。可与正式版共存。完整战役请下载下方 1.3 版。
+
 ## 舞星 · The Dancing Star 1.3
 
 一款以摆荡和星锁为核心的单人平台游戏，使用 Phaser 3.90.0 开发。三章各有三枚可选萤火，收集进度会改变结局。支持中文和英文、键盘与触屏。
