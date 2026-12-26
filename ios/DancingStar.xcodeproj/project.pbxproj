@@ -1,0 +1,103 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  DA13A0D00000000000000001 = {
+   isa = PBXProject;
+   attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = { DA13A0D00000000000000002 = {CreatedOnToolsVersion = 16.0; ProvisioningStyle = Automatic;}; }; };
+   buildConfigurationList = DA13A0D00000000000000003;
+   compatibilityVersion = "Xcode 14.0";
+   developmentRegion = en;
+   hasScannedForEncodings = 0;
+   knownRegions = (en, Base, "zh-Hans",);
+   mainGroup = DA13A0D00000000000000005;
+   productRefGroup = DA13A0D00000000000000006;
+   projectDirPath = "";
+   projectRoot = "";
+   targets = (DA13A0D00000000000000002,);
+  };
+  DA13A0D00000000000000002 = {
+   isa = PBXNativeTarget;
+   buildConfigurationList = DA13A0D00000000000000004;
+   buildPhases = (DA13A0D00000000000000007,DA13A0D00000000000000008,DA13A0D00000000000000009,);
+   buildRules = ();
+   dependencies = ();
+   name = DancingStar;
+   productName = DancingStar;
+   productReference = DA13A0D00000000000000010;
+   productType = "com.apple.product-type.application";
+  };
+  DA13A0D00000000000000003 = {isa = XCConfigurationList; buildConfigurations = (DA13A0D00000000000000021,DA13A0D00000000000000022,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  DA13A0D00000000000000004 = {isa = XCConfigurationList; buildConfigurations = (DA13A0D00000000000000023,DA13A0D00000000000000024,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  DA13A0D00000000000000005 = {isa = PBXGroup; children = (DA13A0D00000000000000011,DA13A0D00000000000000012,DA13A0D00000000000000013,DA13A0D00000000000000014,DA13A0D00000000000000015,DA13A0D00000000000000016,DA13A0D00000000000000006,); sourceTree = "<group>";};
+  DA13A0D00000000000000006 = {isa = PBXGroup; children = (DA13A0D00000000000000010,); name = Products; sourceTree = "<group>";};
+  DA13A0D00000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (DA13A0D00000000000000031,); runOnlyForDeploymentPostprocessing = 0;};
+  DA13A0D00000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  DA13A0D00000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (DA13A0D00000000000000032,DA13A0D00000000000000033,DA13A0D00000000000000034,DA13A0D00000000000000036,); runOnlyForDeploymentPostprocessing = 0;};
+  DA13A0D00000000000000010 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DancingStar.app; sourceTree = BUILT_PRODUCTS_DIR;};
+  DA13A0D00000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DancingStar.swift; sourceTree = "<group>";};
+  DA13A0D00000000000000012 = {isa = PBXFileReference; lastKnownFileType = folder; path = Game; sourceTree = "<group>";};
+  DA13A0D00000000000000013 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>";};
+  DA13A0D00000000000000014 = {isa = PBXVariantGroup; children = (DA13A0D00000000000000017,DA13A0D00000000000000018,); name = InfoPlist.strings; sourceTree = "<group>";};
+  DA13A0D00000000000000015 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";};
+  DA13A0D00000000000000016 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>";};
+  DA13A0D00000000000000017 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>";};
+  DA13A0D00000000000000018 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>";};
+  DA13A0D00000000000000031 = {isa = PBXBuildFile; fileRef = DA13A0D00000000000000011;};
+  DA13A0D00000000000000032 = {isa = PBXBuildFile; fileRef = DA13A0D00000000000000012;};
+  DA13A0D00000000000000033 = {isa = PBXBuildFile; fileRef = DA13A0D00000000000000013;};
+  DA13A0D00000000000000034 = {isa = PBXBuildFile; fileRef = DA13A0D00000000000000014;};
+  DA13A0D00000000000000036 = {isa = PBXBuildFile; fileRef = DA13A0D00000000000000016;};
+  DA13A0D00000000000000021 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+    CLANG_ENABLE_MODULES = YES;
+    CLANG_ENABLE_OBJC_ARC = YES;
+    IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+    SDKROOT = iphoneos;
+    SWIFT_VERSION = 5.0;
+    SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+    DEBUG_INFORMATION_FORMAT = "dwarf";
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+  };};
+  DA13A0D00000000000000023 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+    ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+    CODE_SIGN_STYLE = Automatic;
+    CURRENT_PROJECT_VERSION = 1;
+    INFOPLIST_FILE = Info.plist;
+    GENERATE_INFOPLIST_FILE = NO;
+    LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+    MARKETING_VERSION = 1.3.0;
+    PRODUCT_BUNDLE_IDENTIFIER = com.anhaohighness.GameCampus.DancingStar;
+    PRODUCT_NAME = "$(TARGET_NAME)";
+    SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+    SUPPORTS_MACCATALYST = NO;
+    TARGETED_DEVICE_FAMILY = "1,2";
+  };};
+  DA13A0D00000000000000022 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+    CLANG_ENABLE_MODULES = YES;
+    CLANG_ENABLE_OBJC_ARC = YES;
+    IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+    SDKROOT = iphoneos;
+    SWIFT_VERSION = 5.0;
+    SWIFT_OPTIMIZATION_LEVEL = "-O";
+    DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+    SWIFT_COMPILATION_MODE = wholemodule;
+  };};
+  DA13A0D00000000000000024 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+    ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+    CODE_SIGN_STYLE = Automatic;
+    CURRENT_PROJECT_VERSION = 1;
+    INFOPLIST_FILE = Info.plist;
+    GENERATE_INFOPLIST_FILE = NO;
+    LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+    MARKETING_VERSION = 1.3.0;
+    PRODUCT_BUNDLE_IDENTIFIER = com.anhaohighness.GameCampus.DancingStar;
+    PRODUCT_NAME = "$(TARGET_NAME)";
+    SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+    SUPPORTS_MACCATALYST = NO;
+    TARGETED_DEVICE_FAMILY = "1,2";
+  };};
+ };
+ rootObject = DA13A0D00000000000000001;
+}
