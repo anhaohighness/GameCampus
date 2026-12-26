@@ -15,7 +15,7 @@ const english = [
 let en=data.language==='en'
 const tr=(zh,english)=>en?english:zh
 const desktop=!!(window.chrome?.webview&&location.hostname==='star.local')
-const areaName=(i)=>tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
+const areaName=(i)=>!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
 function caption(){
  return data.active>=0?tr('继续旅程','Continue'):data.unlocked===3?tr('重游林海','Begin Anew'):tr('开始旅程','Begin Journey')
 }
@@ -43,14 +43,14 @@ $('credit').onclick=()=>dialog(tr('舞星','The Dancing Star'),
  '<i lang="de">„Man muss noch Chaos in sich haben,<br>um einen tanzenden Stern gebären zu können.“</i><br><br>'+
  tr('人心中还须有混沌，才能生出一颗起舞的星。','One must still have chaos within to give birth to a dancing star.')+
  '<br><br>'+tr('尼采《查拉图斯特拉如是说》序言，第五节','Friedrich Nietzsche · Thus Spoke Zarathustra · Prologue, § 5'),
- [[tr('返回','Return'),home]],tr('配乐　·　雨眠之地','Music   ·   Where the Rain Sleeps'))
+ [[tr('返回','Return'),home]],tr('配乐　·　雨眠之地 / 水的记忆 / 荆棘之冠','Music   ·   Where the Rain Sleeps / Water Remembers / Crown of Thorns'))
 function help(){
  const description=en?
  (touch?'Move with the arrows. Tap the wing twice to double jump.<br>In Chapter II, tap the double arrow to dash. In III, hold the wing to glide.':
  'A / D or ← → to move. Press Space twice to double jump.<br>In Chapter II, dash with Shift or X. In III, hold Space to glide.<br>Esc to pause   ·   R to return to a lantern   ·   M for sound'+(desktop?'   ·   F11 for fullscreen':''))+
  '<br><br>'+(touch?'Hold the ring':'Hold E')+' to swing. Release beyond the anchor to fly.<br>Step on gold plates. Run across cracked ledges. Lanterns save your progress.<br>Avoid thorns. Stomp on thornbats or dash through them.<br>Bring nine fireflies to the final gate for a second ending.':
  (touch?'左侧方向键移动。轻触羽翼跳跃，再触一次二段跳。<br>第二章轻触双箭头冲刺，第三章长按羽翼滑翔。':'A / D 或 ← → 移动　 ·　 空格跳跃，空中再按二段跳<br>第二章按 Shift 或 X 冲刺　 ·　 第三章长按空格滑翔<br>Esc 暂停　 ·　 R 回到灯旁　 ·　 M 切换声音'+(desktop?'　 ·　 F11 全屏':''))+'<br><br>'+(touch?'按住星环':'按住 E')+' 荡过锚点，星锁变青后松手。<br>踩亮踏板开门，裂台不能久留。靠近金灯存档。<br>避开荆棘，踩落刺蝠或用冲刺击散它。<br>集齐九枚金色萤火，再穿过最后的月门。'
- dialog(tr('旅途指南','Field Guide'),description,[[tr('知道了','Understood'),home]],persistent?tr('进度自动保存在当前设备','Progress is saved on this device'):tr('当前环境仅保留本次旅程','Progress lasts for this session only'))
+ dialog(tr('旅途指南','Field Guide'),description+'<br>'+pulseKey()+tr(' 回响可敲钟、破障和反弹金光。风井中按住跳跃。',' to ring bells or reflect gold. Hold jump in wells.'),[[tr('知道了','Understood'),home]],persistent?tr('进度自动保存在当前设备','Progress is saved on this device'):tr('当前环境仅保留本次旅程','Progress lasts for this session only'))
 }
 localize()
 

@@ -11,7 +11,15 @@ function makeMechanisms(s){
  const pad=(i,seconds)=>{
   const l=path[i];s.gates.push({i,x:l.x+l.w+110,pad:l.x+l.w-85,y:l.y,seconds,left:0})
  }
- if(s.idx===0){ring(0,66,247,false);ring(5,241,132)}
+ if(s.z){
+  for(const [i,twin] of s.c.bridges){
+   if(twin){ring(i,248,192);ring(i,766,104)}
+   else ring(i,241,132)
+  }
+  for(const i of s.c.plates)pad(i,Math.max(1.1,2.5-s.z*.11))
+  for(const i of s.c.cracks)s.fragile.push({l:path[i],limit:s.z<6?1.25:.94,phase:'solid',clock:0})
+  setupWood(s)
+ }else if(s.idx===0){ring(0,66,247,false);ring(5,241,132)}
  if(s.idx===1){pad(1,2.7);ring(5,259,184);pad(15,2.3)}
  if(s.idx===2){pad(4,2.1);ring(17,248,192);ring(17,766,104)}
  for(const j of [[],[11,16],[6,15]][s.idx]){
@@ -19,6 +27,8 @@ function makeMechanisms(s){
  }
 }
 function restoreDevices(s){
+ if(s.z)resetWood(s)
+ for(const w of s.winds){w.ridden=false;w.last=-100;w.charge=0}
  s.attached=null;s.fly=0;s.rehook=0;s.lastRing=null;for(let g of s.gates)g.passed=false;s.remind=-1;s.latchReady=true;s.thread.clear()
  for(const a of s.rings)a.lit=false
  for(const g of s.gates)if(!g.a)g.left=0
@@ -98,7 +108,7 @@ function devices(s,dt,t){
   }
   const xx=a.x,yy=a.y
   ink.fillStyle(color).fillTriangle(xx-10,yy,xx,yy-16,xx+10,yy).fillTriangle(xx-10,yy,xx,yy+16,xx+10,yy)
-  if(!s.attached&&!a.lit&&(a.required||x>411)&&x<a.x-24&&a.x-x<386&&ground)advise(s,a.required?(s.idx===2?tr(touch?'按住星环，变青松手，再按住接下一环':'按住 E，变青松手，再按住接下一环',touch?'Hold the ring, release on blue, then hold again.':'Hold E, release on blue, then hold E again.'):tr(touch?'靠近边缘，按住星环荡过星锁':'靠近边缘，按住 E 荡过星锁',touch?'Hold the ring at the edge.':'At the edge, hold E to swing.')):tr(touch?'按住星环试荡，松手飞出':'按住 E 试荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'))
+  if(!s.attached&&!a.lit&&(a.required||x>411)&&x<a.x-24&&a.x-x<386&&ground)advise(s,a.required?(s.rings.some(r=>r!==a&&r.i===a.i)?tr(touch?'按住星环，变青松手，再按住接下一环':'按住 E，变青松手，再按住接下一环',touch?'Hold the ring, release on blue, then hold again.':'Hold E, release on blue, then hold E again.'):tr(touch?'靠近边缘，按住星环荡过星锁':'靠近边缘，按住 E 荡过星锁',touch?'Hold the ring at the edge.':'At the edge, hold E to swing.')):tr(touch?'按住星环试荡，松手飞出':'按住 E 试荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'))
  }
  $('hook').classList.toggle('ready',ready||!!s.attached)
  for(const g of s.gates){
@@ -114,7 +124,8 @@ function devices(s,dt,t){
   }
   const open=g.a?g.a.lit:g.left>0
   const color=open?0x71fff1:0xff6879
-  if(!open&&x>g.x-16&&x<g.x+60&&!g.passed){
+  if(!open&&x>g.x-16&&x<g.x+96&&!g.passed){
+   if(s.attached&&s.attached!==g.a)stopTether(s)
    const vy=b.velocity.y;b.reset(g.x-17,y);b.setVelocity(0,vy)
    if(s.dashing>0){s.dashing=0;b.setAllowGravity(true)}
    advise(s,g.a?tr('星锁未开　·　牵住金环，向右荡','Hold the golden ring and swing right.'):tr('先踩金色踏板','Step on the gold plate first.'))
@@ -166,19 +177,20 @@ function hunt(s,o,t){
  const u=clamp((t-o.timer)/(o.span||1),0,1)
  if(o.state==='wait'){
   p.x=o.x+clamp((x-o.x)*.16,-51,51);p.y=o.y-96+clamp((y-o.y)*.12,-45,16)+7*Math.sin(2*t)
-  if(dist<335&&Math.abs(y-p.y)<198){
-   o.tx=clamp(x+b.velocity.x*.26,o.x-285,o.x+285);o.ty=clamp(y+10,o.y-310,o.y-25)
-   change('aim',[.85,.69,.55][s.idx])
+  const pace=.94+.024*((o.l.i*5+s.z*3)%9)+.009*s.z
+  if(dist<300+((o.l.i+s.z)*31)%106&&Math.abs(y-p.y)<198){
+   o.tx=clamp(x+b.velocity.x*(.15+(o.l.i+s.z)%5*.055),o.x-285,o.x+285);o.ty=clamp(y+10,o.y-310,o.y-25)
+   o.pace=pace;change('aim',[.85,.69,.55][s.idx]/pace)
   }
  }else if(o.state==='aim'){
   p.setTint(0xffb4a5);p.x=o.sx+Math.sin(t*40)*4;p.y=o.sy-12*u
   s.ink.lineStyle(2.5,0xff586b,.91).lineBetween(p.x,p.y,o.tx,o.ty).strokeCircle(o.tx,o.ty,24-u*16)
-  if(u>=1)change('strike',.31)
+  if(u>=1)change('strike',.34/o.pace)
  }else if(o.state==='strike'){
   p.x=o.sx+(o.tx-o.sx)*u;p.y=o.sy+(o.ty-o.sy)*u
-  if(u>=1)change('tired',.91)
+  if(u>=1)change('tired',1/o.pace)
  }else if(o.state==='tired'){
-  p.setTint(0x9887bd);if(u>=1)change('return',.85)
+  p.setTint(0x9887bd);if(u>=1)change('return',.93/o.pace)
  }else{
   const v=u*u*(3-2*u)
   p.x=o.sx+(o.x-o.sx)*v;p.y=o.sy+(o.y-103-o.sy)*v-67*Math.sin(u*Math.PI)

@@ -1,20 +1,30 @@
 # GameCampus
 
-## 舞星 · The Dancing Star 1.2
+## 舞星 · The Dancing Star 1.3
 
 一款以摆荡和星锁为核心的单人平台游戏，使用 Phaser 3.90.0 开发。三章各有三枚可选萤火，收集进度会改变结局。支持中文和英文、键盘与触屏。
 
-**下载 v1.2.0**　[Windows 客户端](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.2.0/DancingStar.exe) · [Android 安装包](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.2.0/DancingStar.apk) · [离线 HTML](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.2.0/DancingStar.html) · [构建源码包](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.2.0/DancingStar-source.zip)
+**下载 v1.3.0**　[Windows 客户端](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.3.0/DancingStar.exe) · [Android 安装包](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.3.0/DancingStar.apk) · [离线 HTML](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.3.0/DancingStar.html) · [构建源码包](https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.3.0/DancingStar-source.zip)
 
-[文件校验值](builds/v1.2.0/SHA256SUMS.txt) · [关卡设计](LevelDesign.md) · [渲染测试](docs/Performance.md) · [美术生成记录](ART.md)
+[文件校验值](builds/v1.3.0/SHA256SUMS.txt) · [关卡设计](LevelDesign.md) · [渲染测试](docs/Performance.md) · [美术生成记录](ART.md)
 
-![牵丝跨越星锁](docs/swing.jpg)
+![月照林守关战](docs/keeper.jpg)
+
+## 新版第一章
+
+月照林分为 14 段主路和 3 条记忆支路。在章节选择中打开月照林地图，或在游戏中暂停查看。第 03、06、10 段结束时可选记忆支路。每找回一段记忆，守月之鹿战斗中多一片护心叶。
+
+按 F 或点波纹键释放回响。站在石钟下按画面上方的顺序敲钟，接近火种时震碎屏障。风井里按住跳跃。对战守月之鹿时，等金光靠近再按回响，遇到红刺就跳。想使用旧版短路线，可下载 [v1.2.0](builds/v1.2.0)。
+
+[林间地图](docs/map.jpg) · [石钟解谜](docs/chimes.jpg) · [牵丝摆荡](docs/swing.jpg)
+
+三首配乐可单独收听　[雨眠之地](rain.mp3) · [水的记忆](water.mp3) · [荆棘之冠](crown.mp3)
 
 ## 开始游戏
 
 - Windows 10 / 11 x64，双击 DancingStar.exe。客户端使用 .NET Framework 和微软 WebView2 运行本地 Phaser 游戏。程序本身未做商业代码签名。若系统缺少 WebView2，请从 [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。游戏离线运行，进度保存在程序旁的 GameData 目录，程序所在文件夹需要可写。
 - 网页版双击 DancingStar.html。建议使用近期版本的 Chrome 或 Edge。手机横屏。可在浏览器内按全屏按钮。
-- 安卓离线包为 DancingStar.apk。系统最低 Android 8，需要较新的 Android System WebView。使用与《萤潮》相同的包名和签名证书，名为《舞星》，版本 1.2。尚未在安卓真机上验证。
+- 安卓离线包为 DancingStar.apk。系统最低 Android 8，需要较新的 Android System WebView。使用与《萤潮》相同的包名和签名证书，名为《舞星》，版本 1.3。尚未在安卓真机上验证。
 - 各端存档分开。Windows 与浏览器没有云同步。网页存档取决于浏览器及文件位置。
 - 右上角 EN / 中文 或 L 切换语言。右下角题记可阅读命名来源。关卡内随时按 Esc 暂停。英文标题使用 Cinzel Decorative，菜单使用 Cinzel，说明使用 EB Garamond。中文标题采用马善政毛笔字。
 
@@ -24,6 +34,7 @@
 |---|---|---|
 |移动|A、D 或左右箭头|左下角箭头|
 |跳跃与二段跳|空格，空中再按一次|羽翼，空中再触一次|
+|回响、敲钟、反弹|F|波纹键|
 |牵丝|按住 E，松开飞出|按住星环，松开飞出|
 |冲刺，第二章解锁|Shift 或 X|双箭头|
 |滑翔，第三章解锁|按住空格|按住羽翼|
@@ -40,7 +51,7 @@
 
 ## 重建
 
-在仓库根目录使用 Node.js 20+ 运行 `node build.cjs`，无需安装 npm 依赖。输出 dist/index.html 已内联游戏引擎、字体、图片和配乐，无需服务器。修改章节看 chapters.js，机关和敌人看 mechanisms.js，主场景在 game.js，翻译在 lang.js。
+在仓库根目录使用 Node.js 20+ 运行 `node build.cjs`，无需安装 npm 依赖。输出 dist/index.html 已内联游戏引擎、字体、图片和配乐，无需服务器。原有章节见 chapters.js。月照林的路线与叙事在 woods.js，回响与地图在 echo.js，守关战见 keeper.js。机关与刺蝠见 mechanisms.js，新增敌人见 creatures.js。主场景在 game.js，界面翻译在 lang.js。
 
 Windows 版需要 64 位 Windows、.NET Framework 4.8 和 [Microsoft.Web.WebView2 1.0.3537.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3537.50) 解压后的 SDK。以下示例假定 SDK 解压至仓库旁的 websdk 文件夹。在仓库根目录使用 PowerShell 7 执行以下命令。
 
@@ -58,5 +69,7 @@ Android 构建需要 Android SDK Build Tools 35、android-35 的 android.jar 和
 脚本内部沿用 Lumentide.apk 作为构建文件名，发布时改名为 DancingStar.apk。
 
 ## English quick start
+
+Chapter I now has fourteen trails and three optional memories. Press F or tap the ripple to strike bells in order, break embers and parry gold projectiles. Jump over red spikes. Hold jump in blue currents. Each memory grants an extra leaf of health in the Moon Keeper encounter.
 
 Open DancingStar.exe on Windows, DancingStar.html in a browser or the APK on Android. Select EN in the top right. Move with A / D. Press Space twice to double jump. Hold E near a golden ring, steer right, then release after the seal turns blue. Press and hold E again to chain a second swing. Chapter II adds a dash with Shift or X. Hold Space to glide in Chapter III. R returns to the last lantern. Esc pauses. L changes languages. F11 toggles fullscreen in the Windows client.

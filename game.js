@@ -3,16 +3,18 @@ const $=id=>document.getElementById(id),show=(id,v)=>$(id).hidden=!v
 const clamp=Phaser.Math.Clamp,rand=Phaser.Math.FloatBetween
 const fit=()=>{$('stage').style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+') translate(-50%,-50%)'}
 fit();window.addEventListener('resize',fit)
-const data={unlocked:0,active:-1,checkpoint:0,seeds:[0,0,0],best:[0,0,0],muted:false}
+const data={zone:0,reach:0,memories:0,woodFalls:0,woodTime:0,fullRun:true,unlocked:0,active:-1,checkpoint:0,seeds:[0,0,0],best:[0,0,0],muted:false}
 let persistent=true
 try{Object.assign(data,JSON.parse(localStorage.getItem('lumentide1')||'{}'))}catch{persistent=false}
+if(!data.forestVersion){data.best[0]=0;data.forestVersion=1}
 function save(){try{localStorage.setItem('lumentide1',JSON.stringify(data))}catch{persistent=false}}
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1),total=()=>data.seeds.reduce((v,n)=>v+count(n),0)
 const timeLabel=ms=>Math.floor(ms/60000)+'′'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'″'
 const filigree=document.querySelector('.filigree').outerHTML
 let touch=matchMedia('(pointer:coarse)').matches
 let state='boot',level=null,game,primary,back,held={},pressed={},ctx,started=false
-const bgm=new Audio(score);bgm.loop=true;bgm.volume=.82
+const tracks=[score,...suite].map((url,i)=>{const a=new Audio(url);a.loop=true;a.volume=[.82,.84,.57][i];return a})
+let bgm=tracks[0]
 /*LANG*/
 function sound(){
  if(data.muted||document.hidden){bgm.pause();return}
@@ -34,7 +36,7 @@ $('audio').onclick=()=>{data.muted=!data.muted;icon();save();sound()}
 if(!document.documentElement.requestFullscreen||/; wv\)/.test(navigator.userAgent))show('expand',false)
 $('expand').onclick=async()=>{if(desktop){window.chrome.webview.postMessage('fullscreen');return}try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}}catch{}}
 function clearKeys(){held={};pressed={};document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'))}
-const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyW:'jump',KeyE:'hook',KeyX:'dash',ShiftLeft:'dash',ShiftRight:'dash'}
+const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyW:'jump',KeyF:'pulse',KeyE:'hook',KeyX:'dash',ShiftLeft:'dash',ShiftRight:'dash'}
 function push(k){if(!held[k])pressed[k]=true;held[k]=true;$(k).classList.add('held')}
 function lift(k){held[k]=false;$(k).classList.remove('held')}
 addEventListener('keydown',e=>{
@@ -79,21 +81,25 @@ function dialog(title,detail,buttons,small='',cancel){
  primary=buttons[0][1];back=cancel||buttons.at(-1)[1]
 }
 function home(){
- ui('home')
+ tune(0);ui('home')
  const active=data.active>=0
  $('play').textContent=caption()
- primary=$('play').onclick=()=>launch(active?data.active:0,active?data.checkpoint:0)
+ primary=$('play').onclick=()=>launch(active?data.active:0,active?data.checkpoint:0,active)
 }
 function toHome(){ui('switch');level.scene.start('Title')}
 $('chapters').onclick=()=>{
- const list=chapters.map((c,i)=>[('0'+(i+1))+'　'+c.name+'<span>'+(i>data.unlocked?tr('未开启','Locked'):(data.best[i]?timeLabel(data.best[i])+'　':'')+count(data.seeds[i])+' / 3')+'</span>',i>data.unlocked?null:()=>launch(i,0),'select'])
+ const list=chapters.map((c,i)=>[('0'+(i+1))+'　'+c.name+'<span>'+(i>data.unlocked?tr('未开启','Locked'):(data.best[i]?timeLabel(data.best[i])+'　':'')+count(data.seeds[i])+' / 3')+'</span>',i>data.unlocked?null:i===0?()=>atlas(()=>$('chapters').onclick()):()=>launch(i,0),'select'])
  dialog(tr('林间足迹','Chapters'),'', [...list,[tr('返回','Return'),home,'']],tr('萤火　','Fireflies  ')+total()+tr(' / 9　 ·　 从章节起点重游',' / 9   ·   Restart a chapter'))
 }
 $('help').onclick=help
-function launch(i,cp){
+function launch(i,cp,keepZone=false){
+ if(keepZone&&!i&&cp)data.fullRun=false
+ if(!keepZone||i){data.zone=0;data.woodTime=0;data.woodFalls=0;data.fullRun=true}
+ const z=i?0:data.zone
+ tune(z===guardian?2:z&&![4,6,8,11,14].includes(z)?1:0)
  sound();ui('switch')
  data.active=i;data.checkpoint=cp;save()
- game.scene.getScenes(true)[0].scene.start('Trail',{i,cp})
+ game.scene.getScenes(true)[0].scene.start('Trail',{i,cp,z})
 }
 $('pause').onclick=()=>pause()
 function pause(){
@@ -101,16 +107,21 @@ function pause(){
  const s=level;s.physics.pause();s.tweens.pauseAll()
  const resume=()=>{ui('play');s.physics.resume();s.tweens.resumeAll();sound()}
  const lessons=en?(touch?['Tap twice to leap again','Double arrow to dash','Hold the wing to glide']:['Space twice to double jump','Shift to dash','Hold Space to glide']):touch?['连按羽翼二段跳','双箭头冲刺','长按羽翼滑翔']:['连按空格二段跳','Shift 冲刺','长按空格滑翔']
- dialog(tr('暂歇','Rest Awhile'),lessons.slice(0,s.idx+1).join(' · ')+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
- [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)],[tr('返回主界面','Main Menu'),toHome]],s.c.name+'　 ·　 '+timeLabel(s.elapsed)+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
+ dialog(tr('暂歇','Rest Awhile'),(s.z?pulseKey()+tr(' 回响破障　·　风井按住跳跃',' Echo   ·   Hold jump in wells'):lessons.slice(0,s.idx+1).join(' · '))+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
+ [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome]],(s.idx? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
 }
 function complete(s){
+ if(!s.idx){
+  if(s.z!==guardian)return woodResult(s)
+  s.elapsed+=data.woodTime;s.falls+=data.woodFalls;s.fromSave=!data.fullRun
+  data.reach=guardian+1;data.zone=0
+ }
  const i=s.idx,last=i===2,perfect=total()===9
  data.unlocked=Math.max(data.unlocked,i+1)
  if(!s.fromSave&&(!data.best[i]||s.elapsed<data.best[i]))data.best[i]=s.elapsed
  data.active=last?-1:i+1;data.checkpoint=0;save()
- const title=last?(perfect?tr('万萤归海','A Sea of Stars'):tr('晨光初至','First Light')):s.c.name+tr(' · 完',' · Complete')
- const detail=last?(perfect?tr('九盏萤火在风中相认。<br>这一夜，整片森林都亮了起来。','Nine fireflies find one another on the wind.<br>Tonight the whole forest shines.'):s.c.story+tr('<br>重游各章，集齐九枚萤火再来这里。','<br>Return to this gate with all nine fireflies.')):s.c.story
+ const title=last?(perfect?tr('万萤归海','A Sea of Stars'):tr('晨光初至','First Light')):chapters[i].name+tr(' · 完',' · Complete')
+ const detail=last?(perfect?tr('九盏萤火在风中相认。<br>这一夜，整片森林都亮了起来。','Nine fireflies find one another on the wind.<br>Tonight the whole forest shines.'):s.c.story+tr('<br>重游各章，集齐九枚萤火再来这里。','<br>Return to this gate with all nine fireflies.')):i?s.c.story:woods[guardian][en?6:5]
  const result=()=>dialog(title,detail,[[last?tr('返回主界面','Main Menu'):tr('前往','To ')+chapters[i+1]?.name,last?toHome:()=>launch(i+1,0)],[tr('重游本章','Play Again'),()=>launch(i,0)],...(!last?[[tr('返回主界面','Main Menu'),toHome]]:[])],
  (s.fromSave?tr('续玩 ','Resumed  '):tr('用时 ','Time  '))+timeLabel(s.elapsed)+tr('　 ·　 跌落与受伤 ','   ·   Falls  ')+s.falls+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',toHome)
  if(!last)return result()
@@ -202,9 +213,9 @@ class Title extends Phaser.Scene{
 }
 class Trail extends Phaser.Scene{
  constructor(){super('Trail')}
- create({i,cp}){
+ create({i,cp,z=0}){
   level=this
-  Object.assign(this,{idx:i,c:chapters[i],cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
+  Object.assign(this,{z,stag:null,idx:i,c:z?woodMap(z):chapters[i],cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
   const c=this.c
   this.tweens.resumeAll();this.physics.resume()
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
@@ -233,11 +244,11 @@ class Trail extends Phaser.Scene{
   this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
   this.light=glow(this,0,0,128,0xffb133,.53).setDepth(8)
   this.shadow=this.add.ellipse(0,0,60,9,0x021721,.49).setDepth(7)
-  makeMechanisms(this);this.resetAtLamp()
+  makeMechanisms(this);populate(this);this.resetAtLamp()
   ui('play')
-  $('area').textContent=areaName(i)
+  $('clue').textContent='';show('pulse',true);$('pulse').classList.toggle('late',!!i);$('area').textContent=areaName(i)
   show('dash',i>0);this.refreshHUD()
-  this.tip(cp?tr('从金灯旁醒来　 ·　 ','Back at the lantern   ·   ')+c.name:c.start,3000)
+  this.tip(z?woodHelp(z):cp?tr('从金灯旁醒来　 ·　 ','Back at the lantern   ·   ')+c.name:c.start,3000)
   if(cp&&i>0)this.giveHint(0)
   this.time.delayedCall(3200,()=>{if(this.elapsed<4800&&this.b.x<420&&state==='play')this.giveHint(0)})
   this.renderHero(0)
@@ -296,7 +307,7 @@ class Trail extends Phaser.Scene{
    $('seeds').innerHTML=[1,2,4].map(bit=>'<svg class="'+(mask&bit?'on':'')+'"><use href="#seed"/></svg>').join('')
    this.lastCount=mask
   }
-  let status=this.idx?(this.canDash?tr('流光就绪','Dash ready'):tr('流光恢复中','Recharging')):tr('二段跳','Double jump')
+  let status=this.z?pulseKey()+tr(' 回响　·　记忆 ',' Echo   ·   Memory ')+memoryCount()+' / 3':this.idx?(this.canDash?tr('流光就绪','Dash ready'):tr('流光恢复中','Recharging')):pulseKey()+tr(' 回响　·　二段跳',' Echo   ·   Double jump')
   if($('ability').textContent!==status)$('ability').textContent=status
   $('dash').style.opacity=this.canDash?1:.4
   const p=clamp((this.b.center.x-135)/(this.finish-135)*100,0,100)+'%'
@@ -315,7 +326,7 @@ class Trail extends Phaser.Scene{
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
   this.cam.scrollX=clamp(x-415,0,this.c.width-1280)
   Object.assign(this,{coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
-  restoreDevices(this)
+  this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
@@ -357,12 +368,15 @@ move(dt,t){
     this.buffer=0;this.coyote=0;b.setVelocityY(second?-671:-715)
     fx(second?660:355,second?1318:780,.22,.028);burst(this,b.center.x,b.bottom,second?16:8,second?0xffdb7c:0x9bffff,second?82:36)
    }
-   if(this.idx===2&&held.jump){
+   if((this.idx===2||this.z)&&held.jump){
     let wind=this.winds.find(w=>b.center.x>w.left&&b.center.x<w.right)
     if(wind){
+     wind.charge=this.elapsed-wind.last<55?wind.charge+dt:dt
+     wind.last=this.elapsed
+     if(wind.charge>=.28)wind.ridden=true
      const lift=clamp((wind.high-b.center.y)*4,-490,50)
      b.setVelocityY(Math.min(lift,b.velocity.y));this.extra=true;this.canDash=true;this.gliding=true
-    }else if(b.velocity.y>105){b.setVelocityY(105);this.gliding=true}
+    }else if(this.idx===2&&b.velocity.y>105){b.setVelocityY(105);this.gliding=true}
    }
   }
   devices(this,dt,t)
@@ -385,13 +399,13 @@ move(dt,t){
     }
    }else if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
-    if(!o.lit&&dx<64&&dy>-104&&dy<9){
+    if(!o.lit&&dx<86&&dy>-136&&dy<9){
      this.cp=data.checkpoint=o.l.i;o.lit=true;save();bell()
      burst(this,o.x,o.y-69,23);this.tip(persistent?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
     }
    }else if(o.tag==='end'){
     o.aura.alpha=.43+Math.sin(t*2)*.21
-    if(dx<64&&dy>-187&&dy<4){
+    if(!this.stag?.life&&dx<64&&dy>-187&&dy<4){
      this.leaving=1.06;this.physics.pause();bell()
      burst(this,x,y,50,0xb8ffed,205)
      this.tweens.add({targets:this.hero,y:o.y-103,alpha:0,scale:0,duration:810})
@@ -444,7 +458,10 @@ move(dt,t){
    if((this.dying-=dt)<=0){this.resetAtLamp();this.cam.fadeIn(350,3,19,44)}
    else return
   }
-  this.move(dt,t);pressed={}
+  if(this.z)echoes(this,t,dt)
+  else resonate(this,dt)
+  if(!this.dying)creatures(this,t,dt)
+  if(!this.dying)this.move(dt,t);pressed={}
   if(!this.dying&&!this.leaving)this.renderHero(t)
   const target=clamp(this.b.center.x-432,0,this.c.width-1280)
   this.cam.scrollX+=(target-this.cam.scrollX)*(1-Math.exp(-7.9*dt))

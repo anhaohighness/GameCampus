@@ -80,3 +80,19 @@ button svg{width:31px;height:31px;stroke:currentColor;stroke-linecap:round;strok
 #tools button:focus-visible,.menu button:focus-visible,#dialog button:focus-visible{outline:1px solid #f8d391;outline-offset:3px}
 
 #pad #hook{bottom:183px;right:186px;border-color:#fed480}#pad #hook.ready{color:#ffdb78;box-shadow:0 0 24px #fec74296}#dialog p{line-height:1.57}#dialog button.primary{margin-top:12px}
+
+#clue{position:absolute;top:84px;left:50%;transform:translateX(-50%);font:22px Georgia,'Microsoft Yahei',serif;letter-spacing:2px;color:#ffeab6;text-shadow:0 1px 5px #080e20;padding:6px 25px;background:linear-gradient(90deg,transparent,#042239de 12% 88%,transparent);white-space:nowrap}
+#clue:empty{display:none}
+#pad #pulse{right:202px;bottom:45px;border-color:#87eee1;color:#a8fff6;opacity:.48}
+#pad #pulse.ready{opacity:1;box-shadow:0 0 24px #52e2db7a}
+#dialog .atlas{display:grid;grid-template-columns:repeat(4,245px);gap:9px;margin:22px auto 18px}
+#dialog .place{display:flex;align-items:center;min-width:0;width:245px;margin:0;padding:0 10px;height:58px;border:1px solid #9bb2bc61;background:#04253996;text-indent:0;font:21px 'Microsoft YaHei',serif;letter-spacing:1px}
+:lang(en) #dialog .place{font:18px eb-garamond,serif;letter-spacing:.3px}
+#dialog .place i{font:16px Georgia;color:#edc88b;margin:0 14px 0 2px}
+#dialog .cleared{border-color:#86e7db9c;color:#9ff4e2}
+#dialog .place:hover:enabled{background:#135e698f}
+#dialog:has(.atlas) h2{font-size:55px;margin:8px}
+#dialog:has(button:nth-of-type(5)) button{height:58px}
+#dialog:has(button:nth-of-type(5)) h2{margin:6px;font-size:62px}
+
+#pad #pulse.late{right:38px;bottom:213px;width:97px;height:97px}
