@@ -1,5 +1,26 @@
 # Working on Dancing Star
 
+## Current gameplay priority — G1 plan, 2026-12-27
+
+For the next gameplay/level implementation, read these before changing runtime code:
+
+1. `design/gameplay/phase-1/PLAN.md` — phase-one scope, movement rules and room-by-room designs for stages 01–03.
+2. `design/gameplay/phase-1/tasks.json` — G1-01 through G1-11, dependencies, outputs and current evidence/status.
+3. `design/gameplay/phase-1/ACCEPTANCE.md` — compatibility, route checks, local diagnostics and first-time playtesting.
+4. `design/gameplay/phase-1/ROADMAP.md` — later phases and specifically missing deliverables.
+
+The current gameplay delivery is a plan, not an implemented or playtested update.
+Prioritize an isolated three-stage preview over expanding the campaign or adding
+mechanics. Preserve the v1.5 default build, routes and `lumentide1` save. The preview
+uses its own build profile and `lumentide-phase1-preview1` save, ends after Ashwing,
+and must not silently change the rest of the campaign. Candidate attack timings
+are provisional and scoped to that preview.
+
+Start implementation at G1-01 and follow task dependencies. Do not mark a task
+validated without actual evidence; first-time player and real-device checks cannot
+be replaced by an author's scripted clear. Full art integration remains tracked
+separately below and must not expand the G1 acceptance scope.
+
 ## Art and scrolling handoff — 2026-12-27
 
 Before changing background selection, camera/background scrolling, boss presentation,
@@ -14,8 +35,8 @@ moves gently as the protagonist progresses. Preserve the painterly fairy-tale st
 and the existing hero/boss identities. Do not revert to putting every landmark on
 the right. Ashwing is the existing spiky bat creature, not a new phoenix.
 
-This delivery contains source art and a work plan. Game runtime integration is still
-pending. Start with tasks ART-01 through ART-05 in `IMPLEMENTATION.md`, preserve
+This art delivery contains source art and a work plan. Art runtime integration is still
+pending. For art integration work, follow ART-01 through ART-05 in `IMPLEMENTATION.md`, preserve
 existing saves, physics and the `dawn` chapter exception, and record which acceptance
 checks actually passed. Existing background/canopy/foreground scrolling already
 exists; extend it rather than adding a second competing scroll transform.

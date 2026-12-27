@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "plan_id": "G1",
+  "title": "前三关可玩样章",
+  "date": "2026-12-27",
+  "status": "planned_not_implemented",
+  "source_commit": "5f7703ddad142d6f02c286485a33d92c397a50221c557931e375ad2983bb1c75",
+  "documents": {
+    "plan": "PLAN.md",
+    "roadmap": "ROADMAP.md",
+    "acceptance": "ACCEPTANCE.md"
+  },
+  "profile": {
+    "id": "phase1",
+    "stages": [
+      0,
+      1,
+      2
+    ],
+    "output": "dist/phase1-preview.html",
+    "storage_key": "lumentide-phase1-preview1",
+    "legacy_storage_key": "lumentide1",
+    "legacy_policy": "Do not read or write the legacy key from the preview."
+  },
+  "tasks": [
+    {
+      "id": "G1-01",
+      "title": "建立独立预览构建、规则配置与存档隔离",
+      "depends_on": [],
+      "owner_role": "工程",
+      "files": [
+        "build.cjs",
+        "game.js",
+        "chapters.js",
+        "woods.js",
+        "journey.js"
+      ],
+      "outputs": [
+        "原版无参数构建与 phase1 显式构建",
+        "独立预览产物 dist/phase1-preview.html",
+        "预览存档 lumentide-phase1-preview1 与路线修订号"
+      ],
+      "acceptance": [
+        "预览不读写 lumentide1",
+        "预览只包含新版01/02/03且结束后不进入旧版04",
+        "原版构建和原版存档行为兼容"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-02",
+      "title": "稳定落地恢复、空中跳跃与牵丝输入",
+      "depends_on": [
+        "G1-01"
+      ],
+      "owner_role": "工程",
+      "files": [
+        "game.js",
+        "mechanisms.js",
+        "fight.js"
+      ],
+      "outputs": [
+        "预览规则中的完整落地恢复",
+        "边缘、侧碰、缓冲、连按与松手后的输入检查"
+      ],
+      "acceptance": [
+        "轻羽未获得前不能二段跳",
+        "一次普通空中阶段最多一次二段跳",
+        "真实落地清除旧冷却但侧碰和顶碰不恢复"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-03",
+      "title": "收敛随机掉落并实现攻击反馈与候选恢复时间",
+      "depends_on": [
+        "G1-01"
+      ],
+      "owner_role": "工程与策划",
+      "files": [
+        "fight.js",
+        "game.js"
+      ],
+      "outputs": [
+        "预览中仅保留回血掉落与回血援助",
+        "0.32秒蓄力、1.2秒命中恢复、0.6秒落空恢复的候选配置",
+        "可辨别的蓄满/不足/命中/落空/恢复反馈"
+      ],
+      "acceptance": [
+        "原版道具和2.4秒基线配置保留",
+        "单次扇刃只结算一次伤害",
+        "轻点机关不误用战斗恢复"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-04",
+      "title": "重编01初月径四个教学房间",
+      "depends_on": [
+        "G1-01",
+        "G1-02"
+      ],
+      "owner_role": "关卡与工程",
+      "files": [
+        "chapters.js",
+        "woods.js",
+        "journey.js"
+      ],
+      "outputs": [
+        "G1-01-A至D的精确房间和碰撞坐标",
+        "轻羽奖励点与奖励后检查点",
+        "4至6屏的灰盒路线与备选起跳验证"
+      ],
+      "acceptance": [
+        "无强制战斗/牵丝/音序/双陷阱",
+        "奖励只检查接触目标而非顺序踩完台阶",
+        "首次失败可补救且已得奖励不丢"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-05",
+      "title": "重编02沉钟滩安全试荡与高低两路",
+      "depends_on": [
+        "G1-04"
+      ],
+      "owner_role": "关卡与工程",
+      "files": [
+        "woods.js",
+        "journey.js",
+        "mechanisms.js",
+        "echo.js"
+      ],
+      "outputs": [
+        "G1-02-A至D几何与检查点",
+        "安全试荡、必要单锚点摆荡、高低两路",
+        "至多一组不挡主线的可选三音钟"
+      ],
+      "acceptance": [
+        "两条合理路线都能到出口",
+        "目标落点和接应平台可见",
+        "不引入双锚点首次教学或必做长音序"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-06",
+      "title": "重编03折枝谷与烬羽读招循环",
+      "depends_on": [
+        "G1-02",
+        "G1-03",
+        "G1-05"
+      ],
+      "owner_role": "关卡与战斗工程",
+      "files": [
+        "woods.js",
+        "journey.js",
+        "fight.js",
+        "game.js"
+      ],
+      "outputs": [
+        "G1-03-A至E房间和Boss入口检查点",
+        "预警/锁定/俯冲/疲惫/恢复的可读循环",
+        "保持五次有效命中的候选基线与一次窗口单次伤害"
+      ],
+      "acceptance": [
+        "首次回响教学不叠加坠落/锯轮/计时门",
+        "锁定后攻击不持续追踪落点",
+        "失败不重跑前半关且不靠加血平衡缩短的攻击恢复"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-07",
+      "title": "完善房间镜头、提示与双端输入反馈",
+      "depends_on": [
+        "G1-04",
+        "G1-05",
+        "G1-06"
+      ],
+      "owner_role": "表现与交互工程",
+      "files": [
+        "game.js",
+        "lang.js",
+        "shell.html",
+        "style.css"
+      ],
+      "outputs": [
+        "双向目标可见的房间镜头与平滑前视",
+        "中英提示与触屏/键盘对应文本",
+        "台缘、锚点与攻击预警的可读性截图"
+      ],
+      "acceptance": [
+        "无甩镜头、短场景黑边与除零",
+        "触屏控件不遮挡下一必需落点",
+        "同一时刻不叠多条首次教学"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-08",
+      "title": "加入仅限本地的最小诊断与可导出记录",
+      "depends_on": [
+        "G1-01",
+        "G1-06"
+      ],
+      "owner_role": "工程",
+      "files": [
+        "game.js",
+        "fight.js",
+        "echo.js"
+      ],
+      "outputs": [
+        "ACCEPTANCE.md规定的关键事件",
+        "包含源提交、配置和房间ID的本地JSON或JSONL导出"
+      ],
+      "acceptance": [
+        "不引入外部遥测/账号/后端",
+        "输入拒绝记录真实原因",
+        "完成、退出、卡住和未通关记录不被过滤"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-09",
+      "title": "完成原版兼容、预览路线与浏览器回归",
+      "depends_on": [
+        "G1-07",
+        "G1-08"
+      ],
+      "owner_role": "工程与测试",
+      "files": [
+        "tests/routes.cjs",
+        "tests/battle.cjs",
+        "tests/checks.cjs"
+      ],
+      "outputs": [
+        "旧档夹具和原版/预览分开的回归结果",
+        "真实输入下不同起跳与松手时机的记录",
+        "浏览器和实际触屏检查；缺失环境如实标记"
+      ],
+      "acceptance": [
+        "不以放宽断言让失败消失",
+        "旧lumentide1内容运行预览前后不变",
+        "明确区分自动可达性、浏览器功能与真机结果"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-10",
+      "title": "六名首次玩家试玩、修订并复测",
+      "depends_on": [
+        "G1-09"
+      ],
+      "owner_role": "试玩组织与关卡策划",
+      "files": [],
+      "outputs": [
+        "目标3名键盘和3名触屏玩家的原始观察",
+        "规则复述、必要摆荡和读招理解记录",
+        "阻断问题清单与修订/复测证据"
+      ],
+      "acceptance": [
+        "未招募或设备不足则记录受阻，不虚构结果",
+        "未通关与退出者保留在记录中",
+        "按ACCEPTANCE.md的候选目标判断并说明小样本局限"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G1-11",
+      "title": "归档第一期可玩预览与真实验证报告",
+      "depends_on": [
+        "G1-10"
+      ],
+      "owner_role": "工程与策划",
+      "files": [
+        "README.md",
+        "design/gameplay/phase-1/PLAN.md",
+        "design/gameplay/phase-1/ACCEPTANCE.md",
+        "design/gameplay/phase-1/tasks.json"
+      ],
+      "outputs": [
+        "独立离线预览HTML",
+        "源提交、构建命令、校验值、实际测试范围和已知问题",
+        "更新本任务清单的实际状态与证据"
+      ],
+      "acceptance": [
+        "不覆盖旧正式发布包",
+        "G1-01至09只有实测后才能标验证通过",
+        "真人验证未完成时不将一期标记为完成"
+      ],
+      "status": "planned",
+      "evidence": []
+    }
+  ]
+}
