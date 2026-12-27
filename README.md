@@ -1,5 +1,7 @@
 ![舞星 · The Dancing Star · 1.5](docs/aurora.svg)
 
+叙事写作基线 v0.1（草案，尚未接入试玩）：[故事与历史背景](design/narrative/README.md) · [角色设定](design/narrative/CHARACTERS.md) · [逐关文案](design/narrative/COPY.md) · [对话与扩关伏笔](design/narrative/DIALOGUE.md)。为三章十二关后续叙事施工准备，不改变现有试玩与存档。
+
 ## 灯与丝 · 独立试玩
 
 [Windows x64](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/DancingStar-Relay.exe.zip)　·　[Android APK](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/DancingStar-Relay.apk)　·　[离线 HTML](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/relay-preview.html.zip)　·　[iOS Xcode 工程](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/DancingStar-Relay-iOS.zip)　·　[前三关教学样章](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/phase1-preview.html.zip)

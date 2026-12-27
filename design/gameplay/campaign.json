@@ -354,5 +354,12 @@
     "final_boss_stage": "C3-04",
     "palette": "dawn",
     "policy": "最终鹿战位于新版第三章结尾；黎明为结尾光照表现，不另加篇章或地域"
+  },
+  "narrative": {
+    "revision": "narrative-v0.1",
+    "status": "authoring_draft_runtime_not_integrated",
+    "docs": "../narrative/README.md",
+    "source": "../narrative/story.json",
+    "changes_stage_counts": false
   }
 }

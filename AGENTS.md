@@ -1,5 +1,25 @@
 # Working on Dancing Star
 
+## Narrative authoring baseline — 2026-12-28
+
+Before writing dialogue, lore, ending text or story-led level extensions, read
+`design/narrative/README.md`, `WORLD.md`, `CHARACTERS.md`, `COPY.md`, `DIALOGUE.md`
+and `story.json` in that directory. Existing story facts and new draft additions
+are separated in WORLD. Narrative v0.1 is an authoring draft, not an integrated
+dialogue system or a claim that current previews already show the new text.
+
+Use campaign semantic stage IDs and the allowed fact-reveal order. The old
+lantern-bearer is deceased; the moth is a new traveler, not an assumed reincarnation.
+The Moon Keeper and the old Forest Keeper are the same character. Mainline facts
+must remain available without optional memories. Preserve the two-ending direction
+and do not turn incomplete collecting into punishment or resurrect the traveler.
+
+Keep v1.5, phase1 and relay progress separate. Existing preview implementations and
+PREVIEW-CHECKS evidence must not be reverted by this writing work. The four expansion
+hooks are unregistered pitches, not four added stages; the campaign remains 3×4
+main stages plus three memory stages. Draft trigger names and fact IDs need explicit
+runtime adapters before use. Do not silently replace legacy text or rebuild releases.
+
 ## Campaign architecture — revised 2026-12-27
 
 Read `design/gameplay/CAMPAIGN.md` and `design/gameplay/campaign.json` for the
