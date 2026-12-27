@@ -1,5 +1,20 @@
 # Working on Dancing Star
 
+## Campaign architecture — revised 2026-12-27
+
+Read `design/gameplay/CAMPAIGN.md` and `design/gameplay/campaign.json` for the
+redesigned campaign: 3 chapters, 4 main stages each (12 total), 3 optional memory
+stages, and 4 boss encounters included in the main stages. Rooms, checkpoints,
+boss arenas and G1–G5 development phases do not add to the stage/chapter count.
+Legacy chapter II/III are each one continuous scene, not already-designed groups
+of small stages; their geometry is source material for re-authoring.
+
+This is an architecture plan, not an implemented runtime change. Preserve v1.5
+routes/builds/saves. New semantic IDs must not be converted to legacy z/idx/cp by
+arithmetic; use explicit mappings. Ashwing stays at C1-03 and the final Moon Keeper
+moves to C3-04 in the redesigned campaign. G1 remains the same isolated C1-01/02/03
+preview; finish its existing tasks before expanding to the remaining nine stages.
+
 ## Current gameplay priority — G1 plan, 2026-12-27
 
 For the next gameplay/level implementation, read these before changing runtime code:

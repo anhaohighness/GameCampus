@@ -1,5 +1,7 @@
 # 月照林 · 第一章设计与验收
 
+> 新版章节结构已单独修正为[三章十二关](design/gameplay/CAMPAIGN.md)：每章 4 个主线小关，另有 3 条记忆支线，Boss 不额外计关。本文件中的十四段主路等数字仍是 v1.5 的历史实现，不是新版总纲；当前运行时尚未按新总纲重编。
+
 > 本文记录 v1.5 的现有路线与规则。新的[第一期可玩性方案](design/gameplay/phase-1/PLAN.md)、[验收](design/gameplay/phase-1/ACCEPTANCE.md)与[后续待办](design/gameplay/phase-1/ROADMAP.md)单独归档，目前尚未施工。方案中的候选参数和新路线不能当作本文现有实现；一期预览不覆盖旧路线和旧存档。
 
 ## 折返、攀升与回落 · 1.5

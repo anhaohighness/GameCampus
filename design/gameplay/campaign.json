@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "campaign_id": "campaign-v2-3x4",
+  "date": "2026-12-27",
+  "status": "architecture_planned_not_implemented",
+  "reviewed_source_commit": "2c4b8314391887f2ef20d6e699b2622e55da52e28b9d09dd5a13ddfea65f1e17",
+  "counting": {
+    "chapters": 3,
+    "main_stages": 12,
+    "memory_side_stages": 3,
+    "boss_encounters": 4,
+    "total_named_stages": 15,
+    "boss_arenas_count_as_extra_stages": false,
+    "checkpoints_count_as_stages": false,
+    "development_phases_count_as_chapters": false
+  },
+  "chapters": [
+    {
+      "id": "C1",
+      "title": "月照林",
+      "stages": [
+        {
+          "id": "C1-01",
+          "title": "初月径",
+          "order": 1,
+          "region": "autumn",
+          "goal": "看懂落点，获得并使用二段跳",
+          "legacy_wood_z": [
+            0
+          ],
+          "phase1": true,
+          "rooms": [
+            "G1-01-A",
+            "G1-01-B",
+            "G1-01-C",
+            "G1-01-D"
+          ],
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_ready_geometry_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C1-02",
+          "title": "沉钟滩",
+          "order": 2,
+          "region": "autumn",
+          "goal": "安全学习牵丝，并选择松手和落点",
+          "legacy_wood_z": [
+            1
+          ],
+          "phase1": true,
+          "rooms": [
+            "G1-02-A",
+            "G1-02-B",
+            "G1-02-C",
+            "G1-02-D"
+          ],
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_ready_geometry_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C1-03",
+          "title": "折枝谷",
+          "order": 3,
+          "region": "autumn",
+          "goal": "诱导攻击、躲避并回响反击",
+          "legacy_wood_z": [
+            2
+          ],
+          "phase1": true,
+          "rooms": [
+            "G1-03-A",
+            "G1-03-B",
+            "G1-03-C",
+            "G1-03-D",
+            "G1-03-E"
+          ],
+          "boss": "ashwing",
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_ready_geometry_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C1-04",
+          "title": "雨刻廊",
+          "order": 4,
+          "region": "rain",
+          "goal": "用已学移动能力完成出林过渡与章节收束",
+          "legacy_wood_z": [
+            3
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "回声晶窟",
+      "stages": [
+        {
+          "id": "C2-01",
+          "title": "萤火渡",
+          "order": 5,
+          "region": "rain",
+          "goal": "安全学习冲刺，并把它用于明确的跨越选择",
+          "legacy_wood_z": [
+            4
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C2-02",
+          "title": "灰羽庭",
+          "order": 6,
+          "region": "rain",
+          "goal": "通过逆流风井抵达庭院，读浪头并靠近反击",
+          "legacy_wood_z": [
+            5,
+            6
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": "tidebreaker",
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C2-03",
+          "title": "镜湖",
+          "order": 7,
+          "region": "frost",
+          "goal": "先安全理解冰面制动，再提前选择落点",
+          "legacy_wood_z": [
+            7
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C2-04",
+          "title": "眠根深处",
+          "order": 8,
+          "region": "frost",
+          "goal": "诱导落冰，管理位置与退路，迎战织母",
+          "legacy_wood_z": [
+            9
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": "frostweaver",
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "朝云渡",
+      "stages": [
+        {
+          "id": "C3-01",
+          "title": "悬日栈道",
+          "order": 9,
+          "region": "moon",
+          "goal": "安全学习滑翔，再沿风井与空中落点前进",
+          "legacy_wood_z": [
+            8
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C3-02",
+          "title": "白枝塔",
+          "order": 10,
+          "region": "moon",
+          "goal": "将潮阶上升与高塔攀升组织成一次能力组合",
+          "legacy_wood_z": [
+            10,
+            11
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C3-03",
+          "title": "月蚀前庭",
+          "order": 11,
+          "region": "moon",
+          "goal": "在安全练习和独立考验中学会金光反弹",
+          "legacy_wood_z": [
+            12
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": null,
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        },
+        {
+          "id": "C3-04",
+          "title": "守月之鹿",
+          "order": 12,
+          "region": "moon",
+          "goal": "用已学识别与弹反完成最终对决并走向黎明",
+          "legacy_wood_z": [
+            13
+          ],
+          "phase1": false,
+          "rooms": null,
+          "boss": "moonkeeper",
+          "status": "planned_not_implemented",
+          "room_layout_status": "room_design_pending",
+          "runtime_index": null
+        }
+      ]
+    }
+  ],
+  "memories": [
+    {
+      "id": "M1",
+      "title": "遗枝·摇篮",
+      "legacy_wood_z": 14,
+      "legacy_unlock_z": 2,
+      "unlocks_after": "C1-03",
+      "returns_to": "C1-04",
+      "status": "planned_not_implemented"
+    },
+    {
+      "id": "M2",
+      "title": "井底·家书",
+      "legacy_wood_z": 15,
+      "legacy_unlock_z": 5,
+      "unlocks_after": "C2-02",
+      "returns_to": "C2-03",
+      "status": "planned_not_implemented"
+    },
+    {
+      "id": "M3",
+      "title": "暗河·告别",
+      "legacy_wood_z": 16,
+      "legacy_unlock_z": 9,
+      "unlocks_after": "C3-02",
+      "returns_to": "C3-03",
+      "status": "planned_not_implemented"
+    }
+  ],
+  "legacy_route_reuse": [
+    {
+      "chapter_index": 0,
+      "name": "月照林原始路线",
+      "destination_stages": [
+        "C1-01"
+      ],
+      "policy": "原始路线是旧初月径的底层来源，不另加一关"
+    },
+    {
+      "chapter_index": 1,
+      "name": "回声晶窟连续路线",
+      "destination_stages": [
+        "C2-01",
+        "C2-02",
+        "C2-03",
+        "C2-04"
+      ],
+      "base_platforms": 19,
+      "checkpoints": 3,
+      "policy": "按教学目标重新编排，不按金灯机械切割，不额外保留为第五关"
+    },
+    {
+      "chapter_index": 2,
+      "name": "朝云渡连续路线",
+      "destination_stages": [
+        "C3-01",
+        "C3-02",
+        "C3-03",
+        "C3-04"
+      ],
+      "base_platforms": 20,
+      "checkpoints": 4,
+      "policy": "滑翔/风井/双锚点等作为房间素材重组；四金灯不等于四小关"
+    }
+  ],
+  "boss_legacy_mapping": [
+    {
+      "boss": "ashwing",
+      "legacy_z": 2,
+      "planned_stage_id": "C1-03"
+    },
+    {
+      "boss": "tidebreaker",
+      "legacy_z": 6,
+      "planned_stage_id": "C2-02"
+    },
+    {
+      "boss": "frostweaver",
+      "legacy_z": 9,
+      "planned_stage_id": "C2-04"
+    },
+    {
+      "boss": "moonkeeper",
+      "legacy_z": 13,
+      "planned_stage_id": "C3-04"
+    }
+  ],
+  "phase1": {
+    "stages": [
+      "C1-01",
+      "C1-02",
+      "C1-03"
+    ],
+    "rooms": 13,
+    "bosses": 1,
+    "profile": "phase1",
+    "storage_key": "lumentide-phase1-preview1",
+    "scope_unchanged": true
+  },
+  "migration": {
+    "status": "pending_design_and_implementation",
+    "legacy_profile": "v1.5",
+    "legacy_save_key": "lumentide1",
+    "policy": "保留旧版数据、构建和存档；新版完整战役单独修订与建档，显式映射语义ID，禁止把新序号直接当作旧z/idx/cp",
+    "automatic_migration_allowed": false
+  },
+  "ending": {
+    "final_boss_stage": "C3-04",
+    "palette": "dawn",
+    "policy": "最终鹿战位于新版第三章结尾；黎明为结尾光照表现，不另加篇章或地域"
+  }
+}

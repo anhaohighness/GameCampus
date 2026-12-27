@@ -1,5 +1,7 @@
 ![舞星 · The Dancing Star · 1.5](docs/aurora.svg)
 
+新版关卡总纲（待施工）：**3 大篇章、每章 4 小关，共 12 个主线关＋3 条记忆支线；4 场 Boss 战计入主线。** 查看[章节与十二关设计](design/gameplay/CAMPAIGN.md)、[语义关卡与旧内容映射](design/gameplay/campaign.json)。这是新版设计目标，现有 v1.5 代码与存档保持不变。
+
 第一期可玩性方案（尚未施工）：[前三关房间设计与规则](design/gameplay/phase-1/PLAN.md) · [施工任务](design/gameplay/phase-1/tasks.json) · [验收与试玩](design/gameplay/phase-1/ACCEPTANCE.md) · [后续阶段与待补内容](design/gameplay/phase-1/ROADMAP.md)。下一次 Codex 施工先读 [AGENTS.md](AGENTS.md)；一期采用独立预览构建和存档，保留 v1.5。
 
 美术交接 V3：[四场战斗与四境长图](design/art/v3/index.html) · [Codex 施工任务与验收](design/art/v3/IMPLEMENTATION.md) · [18 张素材清单](design/art/v3/manifest.json)。本批为原图与接入方案，游戏运行时接入待完成；后续施工先读根目录 [AGENTS.md](AGENTS.md)。

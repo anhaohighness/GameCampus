@@ -8,7 +8,9 @@
   "documents": {
     "plan": "PLAN.md",
     "roadmap": "ROADMAP.md",
-    "acceptance": "ACCEPTANCE.md"
+    "acceptance": "ACCEPTANCE.md",
+    "campaign": "../CAMPAIGN.md",
+    "campaign_manifest": "../campaign.json"
   },
   "profile": {
     "id": "phase1",
@@ -20,7 +22,13 @@
     "output": "dist/phase1-preview.html",
     "storage_key": "lumentide-phase1-preview1",
     "legacy_storage_key": "lumentide1",
-    "legacy_policy": "Do not read or write the legacy key from the preview."
+    "legacy_policy": "Do not read or write the legacy key from the preview.",
+    "campaign_id": "campaign-v2-3x4",
+    "campaign_stage_ids": [
+      "C1-01",
+      "C1-02",
+      "C1-03"
+    ]
   },
   "tasks": [
     {
