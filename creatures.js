@@ -71,7 +71,7 @@ function creatures(s,t,dt){
   }
   const d=Math.hypot(m.px-x,m.py-y)
   if(d<485&&!m.taught&&!s.idx&&!s.z&&m.kind===0){
-   m.taught=true;s.tip(pulseKey()+tr(' 释放回响，震散近处的甲虫',' to repel a beetle at close range.'),2700)
+   m.taught=true;s.tip(pulseKey()+tr(' 蓄力变金，松手击退前方甲虫',' · Hold until gold, then release.'),2700)
   }
   m.timer-=dt
   const a=1-clamp(m.timer/(m.span||1),0,1)
@@ -112,15 +112,15 @@ function creatures(s,t,dt){
    const p=m.bolt;p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt
    const dist=Math.hypot(p.x-x,p.y-y)
    g.fillStyle(0xff5275).fillCircle(p.x,p.y,13).fillStyle(0xffeda7).fillCircle(p.x,p.y,7)
-   if(p.life<0||(s.pulse>0&&dist<195)||s.dashing>0&&dist<40)m.bolt=null
-   else if(dist<31){s.revive();return}
+   if(p.life<0||s.dashing>0&&dist<40)m.bolt=null
+   else if(dist<31){hurt(s);return}
   }
-  if((s.pulse>0&&d<194)||d<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
-   if(d<46&&s.dashing<=0&&!(s.pulse>0))b.setVelocityY(-538)
-   m.gone=true;m.aura.visible=false;burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
+  if(d<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
+   if(d<46&&s.dashing<=0)b.setVelocityY(-538)
+   drop(s,m.px,m.py);m.gone=true;m.aura.visible=false;burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
    continue
   }
-  if(d<39&&m.phase!=='rest'&&m.phase!=='return'){s.revive();return}
+  if(d<39&&m.phase!=='rest'&&m.phase!=='return'){hurt(s);return}
   drawEnemy(g,m,t)
  }
 }

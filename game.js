@@ -6,6 +6,7 @@ fit();window.addEventListener('resize',fit)
 const data={zone:0,reach:0,memories:0,woodFalls:0,woodTime:0,fullRun:true,unlocked:0,active:-1,checkpoint:0,seeds:[0,0,0],best:[0,0,0],muted:false}
 let persistent=true
 try{Object.assign(data,JSON.parse(localStorage.getItem('lumentide1')||'{}'))}catch{persistent=false}
+if(data.feather==null)data.feather=!!(data.reach||data.zone||data.unlocked||data.checkpoint||data.active>=0)
 if(!data.forestVersion){data.best[0]=0;data.forestVersion=1}
 function save(){try{localStorage.setItem('lumentide1',JSON.stringify(data))}catch{persistent=false}}
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1),total=()=>data.seeds.reduce((v,n)=>v+count(n),0)
@@ -13,7 +14,7 @@ const timeLabel=ms=>Math.floor(ms/60000)+'′'+String(Math.floor(ms/1000)%60).pa
 const filigree=document.querySelector('.filigree').outerHTML
 let touch=matchMedia('(pointer:coarse)').matches
 let state='boot',level=null,game,primary,back,held={},pressed={},ctx,started=false
-const tracks=[score,...suite].map((url,i)=>{const a=new Audio(url);a.loop=true;a.volume=[.82,.84,.57][i];return a})
+const tracks=[score,...suite].map((url,i)=>{const a=new Audio(url);a.loop=true;a.volume=[.82,.84,.57,.72][i];return a})
 let bgm=tracks[0]
 /*LANG*/
 function sound(){
@@ -35,8 +36,9 @@ icon()
 $('audio').onclick=()=>{data.muted=!data.muted;icon();save();sound()}
 if(!document.documentElement.requestFullscreen||/; wv\)/.test(navigator.userAgent))show('expand',false)
 $('expand').onclick=async()=>{if(desktop){window.chrome.webview.postMessage('fullscreen');return}try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}}catch{}}
-function clearKeys(){held={};pressed={};document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'))}
-const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyW:'jump',KeyF:'pulse',KeyE:'hook',KeyX:'dash',ShiftLeft:'dash',ShiftRight:'dash'}
+bindStick()
+function clearKeys(){releaseStick();if(level)level.casting=false;held={};pressed={};document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'))}
+const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyW:'jump',KeyQ:'wing',KeyF:'pulse',KeyE:'hook',KeyX:'dash',ShiftLeft:'dash',ShiftRight:'dash'}
 function push(k){if(!held[k])pressed[k]=true;held[k]=true;$(k).classList.add('held')}
 function lift(k){held[k]=false;$(k).classList.remove('held')}
 addEventListener('keydown',e=>{
@@ -89,17 +91,18 @@ function home(){
 function toHome(){ui('switch');level.scene.start('Title')}
 $('chapters').onclick=()=>{
  const list=chapters.map((c,i)=>[('0'+(i+1))+'　'+c.name+'<span>'+(i>data.unlocked?tr('未开启','Locked'):(data.best[i]?timeLabel(data.best[i])+'　':'')+count(data.seeds[i])+' / 3')+'</span>',i>data.unlocked?null:i===0?()=>atlas(()=>$('chapters').onclick()):()=>launch(i,0),'select'])
- dialog(tr('林间足迹','Chapters'),'', [...list,[tr('返回','Return'),home,'']],tr('萤火　','Fireflies  ')+total()+tr(' / 9　 ·　 从章节起点重游',' / 9   ·   Restart a chapter'))
+ dialog(tr('林间足迹','Chapters'),'', [[tr('序幕 · 烬羽试炼','Prelude · Ashwing'),()=>launch(0,0,false,true)],...list,[tr('返回','Return'),home,'']],tr('萤火　','Fireflies  ')+total()+tr(' / 9　 ·　 从章节起点重游',' / 9   ·   Restart a chapter'))
 }
 $('help').onclick=help
-function launch(i,cp,keepZone=false){
+function launch(i,cp,keepZone=false,practice=false){
+ const trial=practice||(!i&&!(keepZone&&data.zone)&&!data.feather)
  if(keepZone&&!i&&cp)data.fullRun=false
  if(!keepZone||i){data.zone=0;data.woodTime=0;data.woodFalls=0;data.fullRun=true}
  const z=i?0:data.zone
  tune(z===guardian?2:z&&![4,6,8,11,14].includes(z)?1:0)
  sound();ui('switch')
  data.active=i;data.checkpoint=cp;save()
- game.scene.getScenes(true)[0].scene.start('Trail',{i,cp,z})
+ game.scene.getScenes(true)[0].scene.start('Trail',{i,cp:trial?0:cp,z,trial})
 }
 $('pause').onclick=()=>pause()
 function pause(){
@@ -107,10 +110,11 @@ function pause(){
  const s=level;s.physics.pause();s.tweens.pauseAll()
  const resume=()=>{ui('play');s.physics.resume();s.tweens.resumeAll();sound()}
  const lessons=en?(touch?['Tap twice to leap again','Double arrow to dash','Hold the wing to glide']:['Space twice to double jump','Shift to dash','Hold Space to glide']):touch?['连按羽翼二段跳','双箭头冲刺','长按羽翼滑翔']:['连按空格二段跳','Shift 冲刺','长按空格滑翔']
- dialog(tr('暂歇','Rest Awhile'),(s.z?pulseKey()+tr(' 回响破障　·　风井按住跳跃',' Echo   ·   Hold jump in wells'):lessons.slice(0,s.idx+1).join(' · '))+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
- [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome]],(s.idx? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
+ dialog(tr('暂歇','Rest Awhile'),(s.trial?tr('面朝敌人，按住攻击至金色后松开。','Face the hunter. Charge until gold, then release.'):s.z?pulseKey()+tr(' 回响破障　·　风井按住跳跃',' Echo   ·   Hold jump in wells'):lessons.slice(0,s.idx+1).join(' · '))+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
+ [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true,s.trial)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome]],(s.idx||s.trial? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
 }
 function complete(s){
+ if(s.trial)return dialog(tr('轻羽觉醒','Feather Awakened'),tr('起跳后再按一次跳跃。轻羽冷却 1.25 秒，落地恢复次数。','Jump again in midair. Land to recharge after a 1.25s cooldown.'),[[tr('踏入月照林','Enter the Wood'),()=>launch(0,0)],[tr('返回主界面','Main Menu'),toHome]])
  if(!s.idx){
   if(s.z!==guardian)return woodResult(s)
   s.elapsed+=data.woodTime;s.falls+=data.woodFalls;s.fromSave=!data.fullRun
@@ -213,9 +217,9 @@ class Title extends Phaser.Scene{
 }
 class Trail extends Phaser.Scene{
  constructor(){super('Trail')}
- create({i,cp,z=0}){
+ create({i,cp,z=0,trial=false}){
   level=this
-  Object.assign(this,{z,stag:null,idx:i,c:z?woodMap(z):chapters[i],cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
+  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:trial?prologue():z?woodMap(z):chapters[i],cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
   const c=this.c
   this.tweens.resumeAll();this.physics.resume()
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
@@ -244,19 +248,22 @@ class Trail extends Phaser.Scene{
   this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
   this.light=glow(this,0,0,128,0xffb133,.53).setDepth(8)
   this.shadow=this.add.ellipse(0,0,60,9,0x021721,.49).setDepth(7)
-  makeMechanisms(this);populate(this);this.resetAtLamp()
+  makeMechanisms(this);populate(this);setupFight(this);this.resetAtLamp()
   ui('play')
   $('clue').textContent='';show('pulse',true);$('pulse').classList.toggle('late',!!i);$('area').textContent=areaName(i)
-  show('dash',i>0);this.refreshHUD()
-  this.tip(z?woodHelp(z):cp?tr('从金灯旁醒来　 ·　 ','Back at the lantern   ·   ')+c.name:c.start,3000)
+  show('dash',i>0);this.refreshHUD();battleHUD(this)
+  this.tip(trial?tr(touch?'拖动左侧摇杆，轻按羽翼，跳上右侧擂台':'按 D 向右，空格跳上擂台。按住 F 蓄力，变金后松开',touch?'Drag the stick and tap jump to cross.':'Move right with D. Space to jump. Hold F and release at gold.'):z?woodHelp(z):cp?tr('从金灯旁醒来　 ·　 ','Back at the lantern   ·   ')+c.name:c.start,3000)
   if(cp&&i>0)this.giveHint(0)
-  this.time.delayedCall(3200,()=>{if(this.elapsed<4800&&this.b.x<420&&state==='play')this.giveHint(0)})
+  this.time.delayedCall(3200,()=>{if(!trial&&this.elapsed<4800&&this.b.x<420&&state==='play')this.giveHint(0)})
   this.renderHero(0)
  }
  ledge(l){
   const {x,y,w,k,tag}=l,mid=x+w/2
-  const h=Math.max(87,w*[.305,.33,.34][k])
-  const land=this.add.image(mid,y,'p'+k).setOrigin(.5,[.456,.413,.327][k]).setDisplaySize(w*1.038,h).setDepth(4)
+  const id=l.material=this.trial?[0,1,11][l.i]:tag==='lamp'?0:((l.i??this.c.ledges.indexOf(l))+this.z*5+this.idx*3)%12
+  const count=w>800?3:1,span=w/count
+  const tile=j=>this.add.image(x+span*(j+.5),y,'ledge'+id).setOrigin(.5,surfaces[id][3]).setDisplaySize(span*(count===1?1.067:1.16),clamp(span*.50,81,209)).setDepth(4)
+  const land=tile(0)
+  for(let j=1;j<count;j++)tile(j).setFlipX(j===1)
   if(this.idx===1)land.setTint(0xc6beff)
   if(this.idx===2)land.setTint(0xffdfb8)
   const floor=this.add.zone(mid,y+13,w,26)
@@ -307,7 +314,7 @@ class Trail extends Phaser.Scene{
    $('seeds').innerHTML=[1,2,4].map(bit=>'<svg class="'+(mask&bit?'on':'')+'"><use href="#seed"/></svg>').join('')
    this.lastCount=mask
   }
-  let status=this.z?pulseKey()+tr(' 回响　·　记忆 ',' Echo   ·   Memory ')+memoryCount()+' / 3':this.idx?(this.canDash?tr('流光就绪','Dash ready'):tr('流光恢复中','Recharging')):pulseKey()+tr(' 回响　·　二段跳',' Echo   ·   Double jump')
+  let status=this.z?pulseKey()+tr('　·　记忆 ','   ·   Memory ')+memoryCount()+' / 3':this.idx?(this.canDash?tr('流光就绪','Dash ready'):tr('流光恢复中','Recharging')):pulseKey()+tr(' 长按蓄力 · 松开斩击',' Hold · Release to strike')
   if($('ability').textContent!==status)$('ability').textContent=status
   $('dash').style.opacity=this.canDash?1:.4
   const p=clamp((this.b.center.x-135)/(this.finish-135)*100,0,100)+'%'
@@ -326,20 +333,20 @@ class Trail extends Phaser.Scene{
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
   this.cam.scrollX=clamp(x-415,0,this.c.width-1280)
   Object.assign(this,{coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
-  this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this)
+  this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
   if(this.dying||this.leaving)return
   if(!manual)this.falls++
-  this.thread.clear();this.dying=.47;this.hero.visible=false;this.shadow.visible=false;this.light.visible=false
+  this.mark.clear();this.label.visible=false;this.thread.clear();this.dying=.47;this.hero.visible=false;this.shadow.visible=false;this.light.visible=false
   this.b.stop();this.b.setAllowGravity(false)
   burst(this,this.b.center.x,Math.min(678,this.b.center.y),23,manual?0xadefff:0xff919d,130)
   if(!manual){this.cam.shake(140,.004);fx(330,72,.46,.074)}
   this.cam.fadeOut(390,3,19,44)
  }
 move(dt,t){
-  const b=this.b,ground=b.blocked.down||b.touching.down,dir=Number(!!held.right)-Number(!!held.left)
+  const b=this.b,ground=b.blocked.down||b.touching.down,dir=(Number(!!held.right)-Number(!!held.left))||stickAxis
   this.ink.clear();this.thread.clear()
   this.cool-=dt;this.coyote-=dt;this.buffer-=dt
   if(swing(this,dt,dir)){devices(this,dt,t);this.interact(t);return}
@@ -349,7 +356,7 @@ move(dt,t){
   }
   this.wasGround=ground
   if(pressed.jump)this.buffer=.14
-  if(dir&&this.dashing<=0)this.face=dir
+  if(dir&&this.dashing<=0)this.face=Math.sign(dir)
   if(this.idx&&pressed.dash&&this.canDash&&this.cool<=0){
    this.canDash=false;this.dashing=.192;this.cool=.32;this.coyote=0
    fx(660,117,.27,.053,0,'triangle');burst(this,b.center.x,b.center.y,14,0x60faff)
@@ -360,12 +367,13 @@ move(dt,t){
    if(this.dashing<=0){b.setAllowGravity(true);b.setVelocity(this.face*375,0)}
   }else{
    if(ground)this.fly=0
-   const goal=dir*365,acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===dir&&Math.abs(b.velocity.x)>365?780:dir?3100:ground?3650:2130)*dt
+   const brake=this.slick?0:surfaces[Math.max(0,floorType(this))][2]
+   const goal=dir*(this.boosted?460:365),acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===Math.sign(dir)&&Math.abs(b.velocity.x)>365?780:dir?3100:ground?brake:2130)*dt
    b.setVelocityX(b.velocity.x+clamp(goal-b.velocity.x,-acc,acc))
-   if(this.buffer>0&&(this.coyote>0||this.extra)){
+   if(this.buffer>0&&(this.coyote>0||(data.feather&&!this.bird?.life&&this.extra&&this.jumpCD<=0))){
     let second=this.coyote<=0
-    if(second)this.extra=false
-    this.buffer=0;this.coyote=0;b.setVelocityY(second?-671:-715)
+    if(second){this.extra=false;this.jumpCD=1.25}
+    this.buffer=0;this.coyote=0;b.setVelocityY(second?-580:-715)
     fx(second?660:355,second?1318:780,.22,.028);burst(this,b.center.x,b.bottom,second?16:8,second?0xffdb7c:0x9bffff,second?82:36)
    }
    if((this.idx===2||this.z)&&held.jump){
@@ -378,6 +386,7 @@ move(dt,t){
      b.setVelocityY(Math.min(lift,b.velocity.y));this.extra=true;this.canDash=true;this.gliding=true
     }else if(this.idx===2&&b.velocity.y>105){b.setVelocityY(105);this.gliding=true}
    }
+   if(this.flying>0)b.setVelocityY(held.jump?-285:87)
   }
   devices(this,dt,t)
   if(b.bottom>746)this.revive()
@@ -405,23 +414,23 @@ move(dt,t){
     }
    }else if(o.tag==='end'){
     o.aura.alpha=.43+Math.sin(t*2)*.21
-    if(!this.stag?.life&&dx<64&&dy>-187&&dy<4){
+    if(!this.bird?.life&&!this.stag?.life&&dx<64&&dy>-187&&dy<4){
      this.leaving=1.06;this.physics.pause();bell()
      burst(this,x,y,50,0xb8ffed,205)
      this.tweens.add({targets:this.hero,y:o.y-103,alpha:0,scale:0,duration:810})
      this.cam.flash(670,162,250,236)
     }
    }else if(o.tag==='thorn'){
-    if(dx<73&&dy>-58&&dy<6){this.revive();break}
+    if(dx<73&&dy>-58&&dy<6){hurt(this);break}
    }else{
     const danger=hunt(this,o,t)
     if(Math.hypot(x-o.img.x,y-o.img.y)<46){
      if(this.dashing>0||(b.velocity.y>60&&y<o.img.y-12)){
       burst(this,o.img.x,o.img.y,18,0xff92f0,102);fx(500,145,.26)
-      o.img.destroy();o.aura.destroy();o.gone=true
+      drop(this,o.img.x,o.img.y);o.img.destroy();o.aura.destroy();o.gone=true
       if(this.dashing<=0)b.setVelocityY(-580)
       this.canDash=true;this.cool=0;this.extra=true
-     }else if(danger){this.revive();break}
+     }else if(danger){hurt(this);break}
     }
    }
   }
@@ -437,6 +446,14 @@ move(dt,t){
   let bob=!air&&run?Math.sin(t*38)*2:0
   this.hero.setTexture('m'+idx).setDisplaySize(size,size+(idx===0?Math.sin(t*3)*3:0)).setFlipX(this.face<0)
    .setPosition(x-this.face*(idx?12:5),y+bob+(idx===4?-1:idx===3?-6:0))
+  if(this.casting){
+   const u=Math.min(1,this.charge/.32)
+   this.hero.setAngle(-this.face*12*u).setDisplaySize(size+6*u,size-12*u)
+   this.light.setTint(u<1?0x7cfbff:0xffc55e).setAlpha(.54).setDisplaySize(155+30*Math.sin(23*t),160)
+  }else{
+   this.hero.setAngle(0)
+   this.light.setTint(0xffb133).setAlpha(.53).setDisplaySize(128,128)
+  }
   this.light.setPosition(x,y-30)
   this.shadow.setPosition(x,y+1).setVisible(!air)
   if(this.trail<t&&(run||air)){
@@ -458,8 +475,8 @@ move(dt,t){
    if((this.dying-=dt)<=0){this.resetAtLamp();this.cam.fadeIn(350,3,19,44)}
    else return
   }
-  if(this.z)echoes(this,t,dt)
-  else resonate(this,dt)
+  combat(this,t,dt)
+  if(this.z&&!this.dying)echoes(this,t,dt)
   if(!this.dying)creatures(this,t,dt)
   if(!this.dying)this.move(dt,t);pressed={}
   if(!this.dying&&!this.leaving)this.renderHero(t)
@@ -467,7 +484,7 @@ move(dt,t){
   this.cam.scrollX+=(target-this.cam.scrollX)*(1-Math.exp(-7.9*dt))
   this.bg.setPosition(-this.cam.scrollX/(this.c.width-1280)*430,-117+Math.sin(t*.19)*7)
   if((this.hintTime-=delta)<0)$('hint').style.opacity=0
-  this.refreshHUD()
+  this.refreshHUD();battleHUD(this)
  }
 }
 game=new Phaser.Game({type:Phaser.AUTO,parent:'world',width:1280,height:720,backgroundColor:'#06192a',

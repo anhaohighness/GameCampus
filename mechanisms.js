@@ -2,6 +2,7 @@
 function makeMechanisms(s){
  const path=s.c.path
  s.rings=[];s.gates=[];s.fragile=[];s.ink=s.add.graphics().setDepth(8);s.thread=s.add.graphics().setDepth(11)
+ if(s.trial)return
  const ring=(i,dx,y,required=true)=>{
   const x=path[i].x+path[i].w+dx
   const a={x,y,required,i,lit:false,halo:glow(s,x,y,128,0xffb449).setDepth(7)}
@@ -67,7 +68,8 @@ function swing(s,dt,dir){
  }
  const a=s.attached
  if(!a)return false
- if(!held.hook||pressed.jump||pressed.dash){stopTether(s);return false}
+ s.buffer=0;pressed.jump=false;pressed.dash=false
+ if(!held.hook){stopTether(s);return false}
  const h=dt/3
  for(let j=0;j<3;j++){
   s.omega+=h*(-1850*Math.sin(s.angle)/s.length+dir*2.45*Math.cos(s.angle)-.13*s.omega)

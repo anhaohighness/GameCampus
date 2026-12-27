@@ -62,22 +62,22 @@ function keeperFight(s,t,dt){
   const remove=()=>{p.img.destroy();a.shots.splice(a.shots.indexOf(p),1)}
   if(p.back){
    if(p.x>=sx){
-    remove();a.life--;burst(s,sx,sy,36,0xffefa1,190);bell();s.cam.shake(110,.004)
+    remove();a.life--;s.helpTimer=0;burst(s,sx,sy,36,0xffefa1,190);bell();s.cam.shake(110,.004)
     if(!a.life){
      for(const ball of a.shots)ball.img.destroy()
      a.shots=[];a.mask.visible=a.aura.visible=false
      s.cam.flash(670,251,241,188);tune(1);break
     }
    }
-  }else if(p.gold&&d<199&&s.pulse>0){
-   p.back=true;p.v=882;fx(580,1280,.33)
+  }else if(p.gold&&d<199&&s.parry>0){
+   s.parry=0;tag(s,tr('弹反！','PARRY!'),'#fff092');p.back=true;p.v=882;fx(580,1280,.33)
   }else if(d<(p.gold?43:58)){
    remove()
-   if(a.inv<=0){a.hearts--;a.inv=1.25;s.cam.shake(157,.009);fx(333,98,.26);if(!a.hearts){s.revive();break}}
+   hurt(s);if(s.dying)break
   }else if(p.x<-60)remove()
  }
- for(let i=0;i<6;i++)g.fillStyle(i<a.life?0xffdb8c:0x28405a,.96).fillRoundedRect(491+i*51,68,45,7,3)
- for(let i=0;i<a.hearts;i++)g.fillStyle(0x90ffdd,.98).fillEllipse(52+i*25,113,17,11)
+
+
  if(a.inv>0)g.lineStyle(3,0xff8167,.75).strokeCircle(x,y,45)
  return tr('金光按 ','Gold   ')+pulseKey()+tr(' 反弹　·　红刺跳过',' to parry   ·   Jump over red')
 }

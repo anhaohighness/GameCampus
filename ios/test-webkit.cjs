@@ -32,26 +32,30 @@ const start=require('./serve.cjs')
   await p.tap('#play')
   await p.waitForFunction(()=>window.starSuspend&&state==='play'&&level.b.blocked.down)
   console.log('ready',native,await p.evaluate(()=>[en,touch,game.renderer.type,document.title]))
-  const layout=await p.evaluate(()=>['#stage','#pause','#pulse','#jump','#hook','#left'].map(k=>{
+  const layout=await p.evaluate(()=>['#stage','#pause','#pulse','#jump','#hook','#stick'].map(k=>{
    const r=document.querySelector(k).getBoundingClientRect()
    return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height),r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1]
   }))
   console.log('controls',layout)
   assert(layout.every(r=>r[4]&&r[2]>0))
   await p.evaluate(()=>{
-   for(const [i,k] of ['right','jump'].entries()){
+   for(const [i,k] of ['stick','jump'].entries()){
     const el=document.getElementById(k)
     // WebKit's automation protocol provides tap only. Exercise both held inputs together.
     el.setPointerCapture=()=>{}
-    el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:i+1}))
+    el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:i+1,clientX:el.getBoundingClientRect().right-3,clientY:el.getBoundingClientRect().top+el.getBoundingClientRect().height/2}))
    }
   })
-  await p.waitForFunction(()=>held.right&&held.jump&&level.b.center.x>168&&level.b.bottom<515)
-  await p.evaluate(()=>{for(const k of ['right','jump'])document.getElementById(k).dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'touch'}))})
-  await p.tap('#pulse')
+  await p.waitForFunction(()=>stickAxis&&held.jump&&level.b.center.x>168&&level.b.bottom<515)
+  await p.evaluate(()=>{for(const k of ['stick','jump'])document.getElementById(k).dispatchEvent(new PointerEvent('pointerup',{pointerId:1,bubbles:true,pointerType:'touch'}))})
+  const atk=await p.locator('#pulse').boundingBox()
+  await p.mouse.move(atk.x+atk.width/2,atk.y+atk.height/2)
+  await p.mouse.down()
+  await p.waitForFunction(()=>level.chargeReady)
+  await p.mouse.up()
   await p.waitForFunction(()=>level.rest>0)
   await p.evaluate(()=>window.starSuspend())
-  assert(await p.evaluate(()=>state==='modal'&&bgm.paused&&!held.right))
+  assert(await p.evaluate(()=>state==='modal'&&bgm.paused&&!stickAxis))
   await p.evaluate(()=>window.starActivate())
   await p.tap('#dialog button.primary')
   await p.waitForFunction(()=>state==='play')

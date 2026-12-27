@@ -9,7 +9,7 @@ const path=require('path')
  await p.waitForSelector('#play',{timeout:8500})
  await p.click('#play');await p.waitForSelector('#hud')
  await p.evaluate(()=>{
-  game.loop.stop()
+  game.loop.stop();data.feather=true
   let clock=performance.now()
   function step(n=1){while(n-->0)game.headlessStep(clock+=1000/60,1000/60)}
   const act=(k,on)=>{if(on&&!held[k])push(k);if(!on&&held[k])lift(k)}
@@ -94,7 +94,7 @@ const path=require('path')
     }
     walk(s.finish);step(chapter===2?465:85)
     if(state!=='modal')throw Error('no exit '+state)
-    return [z,chapter,'OK',Math.round(s.elapsed),s.falls,s.stag?.hearts,s.pack.length,s.objects.filter(o=>o.tag==='bat').length,s.gates.length,c.choirs?.length,c.wind?.length,c.orbs?.length]
+    return [z,chapter,'OK',Math.round(s.elapsed),s.falls,s.hp,s.pack.length,s.objects.filter(o=>o.tag==='bat').length,s.gates.length,c.choirs?.length,c.wind?.length,c.orbs?.length]
    }catch(e){return [z,chapter,at,e.message,dx(),Math.round(b.bottom),c.path[at]?.tag||'',c.path[at]?.x,c.path[at]?.y, s.stag?.life]}
   }
  })

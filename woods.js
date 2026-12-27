@@ -64,7 +64,13 @@ function woodMap(z){
     default:{
      if(!/^[123]+$/.test(token))throw Error('Bad melody')
      lantern()
-     const bells=[0,1,2].map(j=>add(120,218,j===1?352:448))
+     const design=[
+      [[106,242,422],[133,162,333],[115,207,445]],
+      [[119,183,394],[97,256,486],[136,168,380]],
+      [[129,171,457],[114,212,370],[104,245,302]],
+      [[115,235,353],[127,176,454],[102,193,398]]
+     ][(z+c.choirs.length)%4]
+     const bells=design.map(shape=>add(...shape))
      c.choirs.push({bells,code:token,end:x+45})
      add(126,330,455,'lamp')
     }

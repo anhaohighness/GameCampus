@@ -9,14 +9,15 @@ const path=require('path'),assert=require('node:assert/strict')
  await p.waitForSelector('#play')
  await p.click('#play');await p.waitForSelector('#hud')
  const shot=async name=>{await p.waitForTimeout(790);await p.screenshot({path:'docs/'+name+'.jpg',quality:88})}
- await p.evaluate(()=>{data.reach=13;data.memories=3;visit(13)})
+ await p.evaluate(()=>{data.feather=true;data.reach=13;data.memories=3;visit(13)})
  await shot('keeper')
  await p.click('#pause');await p.locator('#dialog button').nth(3).click()
  await shot('map')
  await p.click('[data-land="1"]');await p.waitForFunction(()=>level.z===1)
  await p.evaluate(()=>{level.cp=level.c.choirs[0].bells[0].i-1;data.checkpoint=level.cp;save();level.resetAtLamp()})
  await p.click('#language');await p.waitForTimeout(850);await shot('chimes')
- await p.tap('#pulse');await p.waitForTimeout(80)
+ const box=await p.locator('#pulse').boundingBox()
+ await p.mouse.move(box.x+50,box.y+50);await p.mouse.down();await p.waitForFunction(()=>level.charge>=.32);await p.mouse.up();await p.waitForTimeout(80)
  assert(await p.evaluate(()=>level.rest>0))
  const cp=await p.evaluate(()=>level.cp)
  await p.reload();await p.click('#play');await p.waitForSelector('#hud')
@@ -56,8 +57,8 @@ const path=require('path'),assert=require('node:assert/strict')
     pause();const frozen=s.elapsed;steps(20);check(frozen===s.elapsed,'pause');primary()
    }
    if(z===13){
-    check(s.stag.hearts===5,'memory bonus')
-    s.revive();steps(46);check(s.stag.life===6&&s.stag.hearts===5,'boss reset')
+    check(s.hp===140,'memory bonus')
+    s.revive();steps(46);check(s.stag.life===6&&s.hp===140,'boss reset')
    }
   }
   return {tested,tally}

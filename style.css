@@ -96,3 +96,32 @@ button svg{width:31px;height:31px;stroke:currentColor;stroke-linecap:round;strok
 #dialog:has(button:nth-of-type(5)) h2{margin:6px;font-size:62px}
 
 #pad #pulse.late{right:38px;bottom:213px;width:97px;height:97px}
+
+/* Ashwing • combat HUD */
+#stats{position:absolute;top:99px;left:42px;width:285px;text-shadow:0 1px 4px #001022;background:linear-gradient(100deg,#031a31e3,#09233ba8 73%,transparent);border-left:2px solid #ffe1a3;padding:6px 10px;color:#ffe8b7;font:16px Georgia,'Microsoft YaHei',serif}
+.band,.status{display:flex;align-items:center;gap:10px;height:24px}
+.band b{width:24px;text-align:center;font-size:15px}
+.band div,#bossline div{height:9px;background:#041323;border:1px solid #ecdcaf66;border-radius:6px;overflow:hidden;width:128px}
+.band i,#bossbar{display:block;height:100%;background:linear-gradient(90deg,#ce414f,#ffaf86);border-radius:inherit;transition:width .12s}
+#castbar{transition:none}
+.status{color:#b9f8ec;font-size:15px}
+#reserve,#buff{color:#ffe38f}
+#bossline{position:absolute;top:57px;left:50%;transform:translateX(-50%);text-align:center;letter-spacing:4px;color:#ffe8b8;font:18px cinzel,'Microsoft YaHei';text-shadow:0 1px 6px #190b20}
+#bossline div{width:346px;margin-top:4px;height:10px}
+#bossbar{background:linear-gradient(90deg,#cc425c,#ff996c,#ffeaad)}
+#bossline:not([hidden])~#clue{top:102px}
+#intro{position:absolute;inset:0;color:#ffdb9c;text-shadow:0 3px 20px #050311;text-align:center;padding-top:148px;letter-spacing:6px;font:22px cinzel,'Microsoft YaHei';background:linear-gradient(#080920db,#240e28a8 30%,transparent 60%,#0e0619ad);animation:herald 2.35s both}
+#intro b{display:inline-block;font:63px Brush,cinzel-decorative;color:#fff2cb;border-bottom:1px solid #ffd7a588;padding:4px 54px 9px}
+@keyframes herald{0%{opacity:0;transform:scale(1.22)}22%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
+#pad #left,#pad #right{display:none}
+#stick{position:absolute;left:54px;bottom:44px;width:176px;height:176px;border:2px solid #d8fff58a;border-radius:50%;pointer-events:auto;display:grid;place-items:center;backdrop-filter:blur(9px);background:radial-gradient(#9ce5fa10 48%,#c5fcff28 50%,#0816366e 54%,#93f5e52e);box-shadow:0 10px 26px #00112e5c,inset 0 1px 9px #c9ffee55}
+#thumb{width:76px;height:76px;border-radius:50%;border:2px solid #d4ffffac;background:linear-gradient(140deg,#c8fffdbb,#64afce55 60%,#07293ba8);box-shadow:0 4px 17px #0314228a,inset 0 0 10px #b8fdfc75}
+#pad #wing{right:343px;bottom:40px;border-color:#ffe493;font-size:48px;width:85px;height:85px}
+#pad [data-wait]:not([data-wait=""]):after{content:attr(data-wait);position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#01152ecc;border-radius:50%;font:bold 32px Georgia}
+#pad #pulse:not(.ready){opacity:.84}
+#pad #pulse.held.ready{color:#ffed99;box-shadow:0 0 24px #ffc078}
+
+.menu button,#dialog button{transition:transform .18s,box-shadow .25s,background-color .25s}
+@media(hover:hover){.menu button:hover,#dialog button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 3px 24px #64ecd52b}}
+#dialog button:not(:disabled):active,.menu button:active{transform:scale(.97)}
+#stats{border-radius:3px}

@@ -1,7 +1,7 @@
 // Chapter I state is independent of the three legacy chapter slots.
 const woodTitle=z=>woods[z][en?1:0]
 const memoryCount=()=>count(data.memories)
-const pulseKey=()=>touch?tr('波纹键','Ripple'): 'F'
+const pulseKey=()=>touch?tr('扇刃键','Blade'): 'F'
 function tune(which){
  if(bgm===tracks[which])return
  bgm.pause();bgm=tracks[which];bgm.currentTime=0
@@ -44,7 +44,7 @@ function resetWood(s){
  if(s.stag){
   const a=s.stag
   for(const p of a.shots)p.img.destroy()
-  Object.assign(a,{shots:[],life:6,hearts:3+memoryCount(),turn:0,wait:2.5,inv:0,age:0})
+  Object.assign(a,{shots:[],life:6,turn:0,wait:2.5,inv:0,age:0})
   a.mask.visible=true;a.aura.visible=true
  }
 }
@@ -87,25 +87,10 @@ function ward(s,x,color){
   const vy=s.b.velocity.y;s.b.reset(x-25,s.b.center.y);s.b.setVelocity(0,vy)
  }
 }
-function resonate(s,dt){
- const b=s.b,x=b.center.x,y=b.center.y
- s.pulse-=dt;s.rest-=dt
- const fire=pressed.pulse&&s.rest<=0
- if(fire){
-  s.pulse=.38;s.rest=.72;fx(350,860,.32,.05)
-  burst(s,x,y,14,0xaafff0,152)
-  for(const o of s.objects)if(!o.gone&&o.tag==='bat'&&Math.hypot(x-o.img.x,y-o.img.y)<197){
-   o.gone=true;o.img.destroy();o.aura.destroy();burst(s,o.x,o.y-80,17,0x98ffe9)
-  }
- }
- $('pulse').classList.toggle('ready',s.rest<=0)
- return fire
-}
 function echoes(s,t,dt){
  const b=s.b,x=b.center.x,y=b.center.y,g=s.haloInk
  g.clear()
- const fire=resonate(s,dt)
- if(s.pulse>0)g.lineStyle(4,0x9bfffa,s.pulse*2).strokeCircle(x,y,198-205*s.pulse).lineStyle(2,0xffe6b7,s.pulse).strokeCircle(x,y,190)
+ const fire=s.useDevice
  let clue=''
  for(const w of s.winds){
   if(!w.ridden&&x>w.left-385&&x<w.right+90){
@@ -136,7 +121,7 @@ function echoes(s,t,dt){
   if(l.open||Math.abs(p.x-x)>940)continue
   p.y=l.y-105+Math.sin(t*3)*22
   g.lineStyle(2,0xffba6c,.85).strokeCircle(p.x,p.y,33+Math.cos(4*t)*4)
-  if(s.pulse>0&&Math.hypot(p.x-x,p.y-y)<201){
+  if(s.useDevice&&Math.hypot(p.x-x,p.y-y)<201){
    l.open=true;p.visible=false;burst(s,p.x,p.y,25,0xffbf5d);bell()
   }else{
    ward(s,p.x+55,0xff7557)
@@ -150,7 +135,7 @@ function echoes(s,t,dt){
 function woodHelp(z){
  if(z===guardian)return tr('守月之鹿　·　靠近的金光用回响反弹，跳过红刺','Moon Keeper   ·   Echo near gold. Leap over red.')
  if(z===1)return pulseKey()+tr(' 释放回响　·　站到石钟下，依次敲响',' to echo. Stand at the bells and play the sequence.')
- if(z===2)return tr('裂台变红前起跳，回响也能震散刺蝠','Jump before the ledge breaks. Echo repels bats.')
+ if(z===2)return tr('裂台变红前起跳，蓄力斩可击落刺蝠','Jump before the ledge breaks. Charge a strike against bats.')
  if(z===5||z===15)return tr('风井里按住跳跃，借风向上','Hold jump in the blue current to rise.')
  return woodTitle(z)+'　·　'+pulseKey()+tr(' 释放回响',' for Echo')
 }
