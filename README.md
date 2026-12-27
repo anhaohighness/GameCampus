@@ -1,5 +1,7 @@
 ![舞星 · The Dancing Star · 1.5](docs/aurora.svg)
 
+美术交接 V3：[四场战斗与四境长图](design/art/v3/index.html) · [Codex 施工任务与验收](design/art/v3/IMPLEMENTATION.md) · [18 张素材清单](design/art/v3/manifest.json)。本批为原图与接入方案，游戏运行时接入待完成；后续施工先读根目录 [AGENTS.md](AGENTS.md)。
+
 <p align="center"><b>有些路，要转身才能看见。</b><br>从暮秋走进雨岩峡，踏过镜霜湖，奔向月晶境。</p>
 <p align="center">
   <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.5.0/DancingStar.exe"><img width="23%" alt="Windows EXE · x64" src="docs/Windows.svg"></a>
