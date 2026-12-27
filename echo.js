@@ -54,6 +54,7 @@ function setupWood(s){
  s.chimes=[]
  s.bg.setTint(c.hue)
  const mist=s.add.graphics().setDepth(1).setScrollFactor(0)
+ if(preview)mist.visible=false
  const dusk=c.bg==='cave'?0x74ffff:0xffde9f
  // Concentric etched arcs and pendants silhouetted against each sky.
  const X=270+(s.z*317)%730,Y=180+(s.z*37)%100
@@ -81,6 +82,7 @@ function setupWood(s){
 }
 function ward(s,x,color){
  const g=s.haloInk
+ if(preview)sealArt(s,x,tr('弹反金光','Parry gold'))
  g.lineStyle(24,color,.13).lineBetween(x,0,x,720).lineStyle(2,color).lineBetween(x,0,x,720)
  for(let y=0;y<740;y+=66)g.strokeCircle(x,y+(s.elapsed/32)%66,7)
  if(s.b.center.x>x-24&&s.b.center.x<x+65){
@@ -111,8 +113,8 @@ function echoes(s,t,dt){
   }
   if(q.played<q.code.length){
    clue=pulseKey()+'   '+q.code.split('').map((v,i)=>i<q.played?'✓':i===q.played?'〔'+['I','II','III'][v-1]+'〕':['I','II','III'][v-1]).join('  ')
-   ward(s,q.end,0xefa2fc)
-   if(!q.taught){q.taught=true;s.tip(tr('依上方顺序，站到对应石钟下按 ','Stand at each bell in the order above. Press ')+pulseKey(),5000)}
+   if(!q.optional)ward(s,q.end,0xefa2fc)
+   if(!q.taught){q.taught=true;s.tip(q.optional?tr('可选 · 依次敲钟，或直接走向月门','Optional bells. You may go straight to the gate.'):tr('依上方顺序，站到对应石钟下按 ','Stand at each bell in the order above. Press ')+pulseKey(),5000)}
   }
  }
  for(const k of s.chimes)k.radiance.alpha=+k.q.code[k.q.played]===k.j+1?.74+.2*Math.sin(t*6):.23

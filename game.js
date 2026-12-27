@@ -4,11 +4,13 @@ const clamp=Phaser.Math.Clamp,rand=Phaser.Math.FloatBetween
 const fit=()=>{$('stage').style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+') translate(-50%,-50%)'}
 fit();window.addEventListener('resize',fit)
 const data={zone:0,reach:0,memories:0,woodFalls:0,woodTime:0,fullRun:true,unlocked:0,active:-1,checkpoint:0,seeds:[0,0,0],best:[0,0,0],muted:false}
+const saveKey=profile==='phase1'?'lumentide-phase1-preview1':profile==='relay'?'lumentide-relay-preview1':'lumentide1'
 let persistent=true
-try{Object.assign(data,JSON.parse(localStorage.getItem('lumentide1')||'{}'))}catch{persistent=false}
+try{Object.assign(data,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{persistent=false}
+if(preview){restorePreview();data.feather=!!data.feather||profile==='relay'}
 if(data.feather==null)data.feather=!!(data.reach||data.zone||data.unlocked||data.checkpoint||data.active>=0)
 if(!data.forestVersion){data.best[0]=0;data.forestVersion=1}
-function save(){try{localStorage.setItem('lumentide1',JSON.stringify(data))}catch{persistent=false}}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{persistent=false}}
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1),total=()=>data.seeds.reduce((v,n)=>v+count(n),0)
 const timeLabel=ms=>Math.floor(ms/60000)+'′'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'″'
 const filigree=document.querySelector('.filigree').outerHTML
@@ -94,20 +96,22 @@ function home(){
  tune(0);ui('home')
  const active=data.active>=0
  $('play').textContent=caption()
- primary=$('play').onclick=()=>launch(active?data.active:0,active?data.checkpoint:0,active,!!(active&&data.duel))
+ primary=$('play').onclick=()=>preview?previewStart(active?data.zone:previewOrder[0],active?data.checkpoint:0,!!(active&&data.duel)):launch(active?data.active:0,active?data.checkpoint:0,active,!!(active&&data.duel))
 }
-function toHome(){ui('switch');level.scene.start('Title')}
+function toHome(){if(preview&&level&&!level.loggedEnd)logPreview(level,'run_end',{reason:'home'});ui('switch');level.scene.start('Title')}
 $('chapters').onclick=()=>{
+ if(preview)return previewSelect(home)
  const list=chapters.map((c,i)=>[('0'+(i+1))+'　'+c.name+'<span>'+(i>data.unlocked?tr('未开启','Locked'):(data.best[i]?timeLabel(data.best[i])+'　':'')+count(data.seeds[i])+' / 3')+'</span>',i>data.unlocked?null:i===0?()=>atlas(()=>$('chapters').onclick()):()=>launch(i,0),'select'])
  dialog(tr('林间足迹','Chapters'),'', [...list,[tr('返回','Return'),home,'']],tr('萤火　','Fireflies  ')+total()+tr(' / 9　 ·　 从章节起点重游',' / 9   ·   Restart a chapter'))
 }
 $('help').onclick=help
 function launch(i,cp,keepZone=false,practice=false){
+ if(preview&&level?.c&&level.leaving<=0&&!level.loggedEnd)logPreview(level,'run_end',{reason:'switch'})
  const trial=!!(practice&&!i&&wardens[data.zone]);data.duel=trial
  if(keepZone&&!i&&cp)data.fullRun=false
  if(!keepZone||i){data.zone=0;data.woodTime=0;data.woodFalls=0;data.fullRun=true}
  const z=i?0:data.zone
- tune(regions[regionOf(z,i)].music)
+ tune(preview?(z===guardian?2:regionOf(z,i)%2):regions[regionOf(z,i)].music)
  sound();ui('switch')
  data.active=i;data.checkpoint=cp;save()
  game.scene.getScenes(true)[0].scene.start('Trail',{i,cp:trial?0:cp,z,trial})
@@ -149,6 +153,7 @@ function endSession(){
  const android=location.href==='file:///android_asset/index.html'
  if(android){location.href='dancingstar://close';return}
  if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})
+ if(preview&&level&&!level.loggedEnd)logPreview(level,'run_end',{reason:'quit'})
  game.destroy(true);level=null
  const apple=window.starNative||/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
  const guide=apple?tr('从屏幕底部向上轻扫即可返回主屏幕。<br>有主屏幕按钮的机型也可以按一下该按钮。','Swipe up from the bottom edge to go Home.<br>On devices with a Home button, press it once.'):tr('现在可以关闭此标签页。','You can now close this tab.')
@@ -160,11 +165,19 @@ function pause(){
  if(state!=='play')return
  const s=level;s.physics.pause();s.tweens.pauseAll()
  const resume=()=>{ui('play');s.physics.resume();s.tweens.resumeAll();sound()}
+ if(preview){
+  const hint=()=>{resume();s.tip(hintFor(s));logPreview(s,'hint_requested',{id:s.roomID})}
+  return dialog(tr('暂歇','Rest Awhile'),hintFor(s),[
+   [tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],
+   [tr('重看提示','Show Hint'),hint],[tr('选择关卡','Choose Trail'),()=>previewSelect(resume)],
+   [tr('返回主界面','Main Menu'),toHome],[tr('退出游戏','Quit Game'),()=>confirmQuit(()=>{ui('play');pause()}),'exitAction']],profileTitle()+' · '+woodTitle(s.z),resume)
+ }
  const lessons=en?(touch?['Tap twice to leap again','Double arrow to dash','Hold the wing to glide']:['Space twice to double jump','Shift to dash','Hold Space to glide']):touch?['连按羽翼二段跳','双箭头冲刺','长按羽翼滑翔']:['连按空格二段跳','Shift 冲刺','长按空格滑翔']
  dialog(tr('暂歇','Rest Awhile'),(s.trial?tr('面朝敌人，按住攻击至金色后松开。','Face the hunter. Charge until gold, then release.'):s.z?pulseKey()+tr(' 回响破障　·　风井按住跳跃',' Echo   ·   Hold jump in wells'):!data.feather?tr('单跳 · 依次落到金色路标处','Jump onto each gold ledge in order'):lessons.slice(0,s.idx+1).join(' · '))+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
  [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true,s.trial)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome],[tr('退出游戏','Quit Game'),()=>confirmQuit(()=>{ui('play');pause()}),'exitAction']],(s.idx||s.trial? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
 }
 function complete(s){
+ if(preview){s.loggedEnd=true;logPreview(s,'room_exit',{result:'clear'});logPreview(s,'run_end',{reason:'clear'});if(s.trial||!wardens[s.z])return previewEnd(s)}
  if(!s.idx&&wardens[s.z]&&!s.trial){
   data.woodTime+=s.elapsed;data.woodFalls+=s.falls
   return launch(0,0,true,true)
@@ -274,7 +287,7 @@ class Trail extends Phaser.Scene{
  constructor(){super('Trail')}
  create({i,cp,z=0,trial=false}){
   level=this
-  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:buildRoute(z,i,trial),cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
+  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:preview?previewRoute(z,trial):buildRoute(z,i,trial),cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
   const c=this.c
   this.tweens.resumeAll();this.physics.resume()
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
@@ -283,6 +296,7 @@ class Trail extends Phaser.Scene{
   // Wide overlapping canopies move at distinct depths. The collision layer stays unobstructed.
   for(let x=-260,j=0;x<c.width*1.3+490;x+=860,j++){
    const near=this.add.image(x,740+(j%3)*28,'leaves').setOrigin(0,1).setDisplaySize(1120,156)
+   if(preview)near.y+=88
    near.setFlip(j%2===1,true).setScrollFactor(1.18).setDepth(13).setAlpha(.87)
    if(x<c.width*.56+1150){
     const canopy=this.add.image(x,-71-(j%3)*31,'leaves').setOrigin(0,0).setDisplaySize(1100,225)
@@ -295,7 +309,7 @@ class Trail extends Phaser.Scene{
   for(let j of c.wind||[])this.wind(c.path[j])
   this.cam=this.cameras.main;this.cam.setBounds(0,0,c.width,720)
   this.cam.fadeIn(720,2,20,43)
-  if(!trial&&!cp&&!i&&[0,3,7,10].includes(z)){
+  if(!preview&&!trial&&!cp&&!i&&[0,3,7,10].includes(z)){
    const song=[['雨眠之地','Where the Rain Sleeps'],['水的记忆','Water Remembers'],['荆棘之冠','Crown of Thorns'],['烬羽','Ashwing']][c.theme.music]
    const text=c.theme.title[en?1:0]+'    ·    ♫  '+song[en?1:0]
    const title=this.add.text(640,158,text,{font:'24px Georgia,"Microsoft YaHei"',color:'#ffe2a2',stroke:'#0c2237',strokeThickness:6}).setOrigin(.5).setScrollFactor(0).setDepth(16)
@@ -313,15 +327,20 @@ class Trail extends Phaser.Scene{
   ui('play')
   $('clue').textContent='';show('pulse',true);$('pulse').classList.toggle('late',!!i);$('area').textContent=areaName(i)
   show('dash',i>0);this.refreshHUD();battleHUD(this)
-  this.tip(trial?tr(touch?'拖动左侧摇杆，轻按羽翼，跳上右侧擂台':'按 D 向右，空格跳上擂台。按住 F 蓄力，变金后松开',touch?'Drag the stick and tap jump to cross.':'Move right with D. Space to jump. Hold F and release at gold.'):z?woodHelp(z):cp?tr('从金灯旁醒来　 ·　 ','Back at the lantern   ·   ')+c.name:c.start,3000)
+  if(preview){
+   logPreview(this,'run_start',{checkpoint:cp})
+   this.tip(data.notice?tr('路线已更新，从本关起点出发','Route revised. Starting at the trailhead.'):hintFor(this))
+   if(data.notice){data.notice=false;save()}
+   scenery(this,0,0)
+  }else this.tip(trial?tr(touch?'拖动左侧摇杆，轻按羽翼，跳上右侧擂台':'按 D 向右，空格跳上擂台。按住 F 蓄力，变金后松开',touch?'Drag the stick and tap jump to cross.':'Move right with D. Space to jump. Hold F and release at gold.'):z?woodHelp(z):cp?tr('从金灯旁醒来　 ·　 ','Back at the lantern   ·   ')+c.name:c.start,3000)
   if(cp&&i>0)this.giveHint(0)
-  this.time.delayedCall(3200,()=>{if(!trial&&this.elapsed<4800&&this.b.x<420&&state==='play')this.giveHint(0)})
+  this.time.delayedCall(3200,()=>{if(!preview&&!trial&&this.elapsed<4800&&this.b.x<420&&state==='play')this.giveHint(0)})
   this.renderHero(0)
  }
  ledge(l){
   const {x,y,w,k,tag}=l,mid=x+w/2
   const id=l.material=this.c.plates?.includes(l.i)?5:this.c.theme.mat
-  const count=w>800?3:1,span=w/count
+  const count=preview?Math.ceil(w/475):w>800?3:1,span=w/count
   const tile=j=>this.add.image(x+span*(j+.5),y,'ledge'+id).setOrigin(.5,surfaces[id][3]).setDisplaySize(span*(count===1?1.067:1.16),clamp(span*.50,81,209)).setDepth(4)
   const land=tile(0)
   for(let j=1;j<count;j++)tile(j).setFlipX(j===1)
@@ -376,12 +395,14 @@ class Trail extends Phaser.Scene{
    this.lastCount=mask
   }
   let status=this.z?pulseKey()+tr('　·　记忆 ','   ·   Memory ')+memoryCount()+' / 3':this.idx?(this.canDash?tr('流光就绪','Dash ready'):tr('流光恢复中','Recharging')):pulseKey()+tr(' 长按蓄力 · 松开斩击',' Hold · Release to strike')
+  if(preview){$('seeds').style.display='none';status=this.bird?.life&&this.bird.phase!=='sleep'||this.stag?.life?(data.muted?tr('音乐已静音','Music muted'):'♫ '+(bgm===tracks[3]?tr('烬羽','Ashwing'):tr('荆棘之冠','Crown of Thorns'))):profileTitle()}
   if($('ability').textContent!==status)$('ability').textContent=status
   $('dash').style.opacity=this.canDash?1:.4
   const p=clamp((this.b.center.x-135)/(this.finish-135)*100,0,100)+'%'
   $('route').firstElementChild.style.width=p;$('route').lastElementChild.style.left=p
  }
  tip(msg,life=3300){
+  if(preview)logPreview(this,'hint_shown',{id:this.roomID,text:msg})
   $('hint').textContent=msg;$('hint').style.opacity=1;this.hintTime=life
  }
  giveHint(i){
@@ -399,10 +420,12 @@ class Trail extends Phaser.Scene{
   this.cam.scrollX=clamp(x-415,0,this.c.width-1280)
   Object.assign(this,{coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
   this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this);resetRooms(this)
+  if(preview)rewindTrail(this)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
   if(this.dying||this.leaving)return
+  if(preview)logPreview(this,manual?'manual_retry':'death',{hazard:this.hp?'fall':'hit',checkpoint:this.cp})
   if(!manual)this.falls++
   this.mark.clear();this.label.visible=false;this.thread.clear();this.dying=.47;this.hero.visible=false;this.shadow.visible=false;this.light.visible=false
   this.b.stop();this.b.setAllowGravity(false)
@@ -413,10 +436,13 @@ class Trail extends Phaser.Scene{
 move(dt,t){
   const b=this.b,ground=b.blocked.down||b.touching.down,dir=(Number(!!held.right)-Number(!!held.left))||stickAxis
   this.ink.clear();this.thread.clear()
-  this.cool-=dt;this.coyote-=dt;this.buffer-=dt
+  this.cool-=dt;this.coyote-=dt;const lastBuffer=this.buffer;this.buffer-=dt
+  if(preview&&this.attached&&held.hook&&(pressed.jump||pressed.dash))logPreview(this,'input_rejected',{action:pressed.jump?'jump':'dash',reason:'attached'})
+  if(preview&&lastBuffer>0&&this.buffer<=0&&!ground&&this.coyote<=0&&(!data.feather||!this.extra||this.jumpCD>0))logPreview(this,'input_rejected',{action:'jump',reason:!data.feather?'locked':!this.extra?'spent':'cooldown'})
   if(swing(this,dt,dir)){devices(this,dt,t);this.interact(t);return}
   if(ground&&b.velocity.y>=0&&this.dashing<=0){
    this.coyote=.105;this.extra=true;this.canDash=true
+   if(preview)this.jumpCD=0
    if(!this.wasGround)burst(this,b.center.x,b.bottom,6,0x98fff2,35)
   }
   this.wasGround=ground
@@ -473,7 +499,7 @@ move(dt,t){
     }
    }else if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
-    if(!o.lit&&dx<86&&dy>-136&&dy<9){
+    if(!o.lit&&dx<86&&dy>-136&&dy<9&&(!preview||onLedge(this,o.l)&&o.l.i>this.cp&&(this.z||o.l.i<7||data.feather))){
      this.cp=data.checkpoint=o.l.i;o.lit=true;save();bell()
      burst(this,o.x,o.y-69,23);this.tip(persistent?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
     }
@@ -537,17 +563,21 @@ move(dt,t){
   this.air(t);this.weather(t)
   if(this.leaving){if((this.leaving-=dt)<=0)complete(this);return}
   if(this.dying){
-   if((this.dying-=dt)<=0){this.resetAtLamp();this.cam.fadeIn(350,3,19,44)}
+   if((this.dying-=dt)<=0){this.resetAtLamp();if(preview)logPreview(this,'respawn_ready',{checkpoint:this.cp});this.cam.fadeIn(350,3,19,44)}
    else return
   }
+  if(preview)for(const label of this.walls.values())label.visible=false
   combat(this,t,dt)
   if(this.z&&!this.trial&&!this.dying)echoes(this,t,dt)
   if(!this.dying)creatures(this,t,dt)
   if(!this.dying)this.move(dt,t);pressed={}
   if(!this.dying&&!this.leaving)this.renderHero(t)
+  if(preview)scenery(this,dt,t)
+  else{
   const target=clamp(this.b.center.x-495,0,this.c.width-1280)
   this.cam.scrollX+=(target-this.cam.scrollX)*(1-Math.exp(-7.9*dt))
   this.bg.setPosition(-this.cam.scrollX/(this.c.width-1280)*430,-117+Math.sin(t*.19)*7)
+  }
   if((this.hintTime-=delta)<0)$('hint').style.opacity=0
   this.refreshHUD();battleHUD(this)
  }

@@ -97,6 +97,17 @@ button svg{width:31px;height:31px;stroke:currentColor;stroke-linecap:round;strok
 
 #pad #pulse.late{right:38px;bottom:213px;width:97px;height:97px}
 
+.sample #dialog:has(.folio) h2{font-size:39px;margin:0}
+.sample #dialog:has(.folio) p{margin:6px 0 3px;font-size:19px}
+.sample #dialog:has(.folio) .filigree{display:none}
+.sample #dialog .folio{display:block;margin:6px auto;width:848px;border:1px solid #fdcf8a;box-shadow:0 8px 35px #000b}
+.sample #dialog:has(.folio) button{display:inline-block;height:51px;min-width:165px;width:205px;font-size:20px}
+.sample #stats{top:114px}
+.sample #dialog .atlas{grid-template-columns:repeat(2,255px)}
+.sample #clue{top:104px;font-size:19px}
+.sample #hint{font-size:21px}
+.sample .roman{letter-spacing:3px}
+.sample #hud:has(#pad:not([hidden])) #hint{bottom:47px;max-width:540px}
 /* Ashwing • combat HUD */
 #stats{position:absolute;top:99px;left:42px;width:285px;text-shadow:0 1px 4px #001022;background:linear-gradient(100deg,#031a31e3,#09233ba8 73%,transparent);border-left:2px solid #ffe1a3;padding:6px 10px;color:#ffe8b7;font:16px Georgia,'Microsoft YaHei',serif}
 .band,.status{display:flex;align-items:center;gap:10px;height:24px}

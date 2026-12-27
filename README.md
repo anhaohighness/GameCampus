@@ -1,10 +1,22 @@
 ![舞星 · The Dancing Star · 1.5](docs/aurora.svg)
 
-新版关卡总纲（待施工）：**3 大篇章、每章 4 小关，共 12 个主线关＋3 条记忆支线；4 场 Boss 战计入主线。** 查看[章节与十二关设计](design/gameplay/CAMPAIGN.md)、[语义关卡与旧内容映射](design/gameplay/campaign.json)。这是新版设计目标，现有 v1.5 代码与存档保持不变。
+## 灯与丝 · 独立试玩
 
-第一期可玩性方案（尚未施工）：[前三关房间设计与规则](design/gameplay/phase-1/PLAN.md) · [施工任务](design/gameplay/phase-1/tasks.json) · [验收与试玩](design/gameplay/phase-1/ACCEPTANCE.md) · [后续阶段与待补内容](design/gameplay/phase-1/ROADMAP.md)。下一次 Codex 施工先读 [AGENTS.md](AGENTS.md)；一期采用独立预览构建和存档，保留 v1.5。
+[Windows x64](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/DancingStar-Relay.exe.zip)　·　[Android APK](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/DancingStar-Relay.apk)　·　[离线 HTML](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/relay-preview.html.zip)　·　[iOS Xcode 工程](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/DancingStar-Relay-iOS.zip)　·　[前三关教学样章](https://github.com/anhaohighness/GameCampus/raw/main/builds/light-and-thread/phase1-preview.html.zip)
 
-美术交接 V3：[四场战斗与四境长图](design/art/v3/index.html) · [Codex 施工任务与验收](design/art/v3/IMPLEMENTATION.md) · [18 张素材清单](design/art/v3/manifest.json)。本批为原图与接入方案，游戏运行时接入待完成；后续施工先读根目录 [AGENTS.md](AGENTS.md)。
+![雨刻廊悬灯与封印](docs/preview-rain-wick.jpg)
+
+想先荡绳就从 **雨刻廊** 开始。靠近悬灯轻点 F，走到岸边按住 E，摆到青光亮起时松手，马上再按住 E 抓下一环。触屏用扇刃和星环键。金灯保存进度。选关里的「守卫图鉴」可翻看四场交锋插画。
+
+[独立机关设计](design/gameplay/RELAY.md) · [实现和验证记录](design/gameplay/PREVIEW-CHECKS.md) · [产物校验](builds/light-and-thread/SHA256SUMS.txt)
+
+## 原版与战役规划
+
+新版关卡总纲（整编中）：**3 大篇章、每章 4 小关，共 12 个主线关＋3 条记忆支线；4 场 Boss 战计入主线。** 查看[章节与十二关设计](design/gameplay/CAMPAIGN.md)、[语义关卡与旧内容映射](design/gameplay/campaign.json)。这是新版设计目标，现有 v1.5 代码与存档保持不变。
+
+第一期可玩性方案（已出独立试玩，待真人验证）：[前三关房间设计与规则](design/gameplay/phase-1/PLAN.md) · [施工任务](design/gameplay/phase-1/tasks.json) · [验收与试玩](design/gameplay/phase-1/ACCEPTANCE.md) · [后续阶段与待补内容](design/gameplay/phase-1/ROADMAP.md)。下一次 Codex 施工先读 [AGENTS.md](AGENTS.md)；一期采用独立预览构建和存档，保留 v1.5。
+
+美术交接 V3：[四场战斗与四境长图](design/art/v3/index.html) · [Codex 施工任务与验收](design/art/v3/IMPLEMENTATION.md) · [18 张素材清单](design/art/v3/manifest.json)。机关试玩版已接入全景及守卫图鉴，正式战役整编待完成；后续施工先读根目录 [AGENTS.md](AGENTS.md)。
 
 <p align="center"><b>有些路，要转身才能看见。</b><br>从暮秋走进雨岩峡，踏过镜霜湖，奔向月晶境。</p>
 <p align="center">

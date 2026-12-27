@@ -64,6 +64,7 @@ function keeperFight(s,t,dt){
    if(p.x>=sx){
     remove();a.life--;s.helpTimer=0;burst(s,sx,sy,36,0xffefa1,190);bell();s.cam.shake(110,.004)
     if(!a.life){
+     if(preview)tune(s.c.theme.music)
      for(const ball of a.shots)ball.img.destroy()
      a.shots=[];a.mask.visible=a.aura.visible=false
      s.cam.flash(670,251,241,188);break

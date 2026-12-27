@@ -75,7 +75,7 @@ const boons=[
  ['流璃','Slip','≈',0x79cdff],['星翎','Wings','✦',0xfed378]
 ]
 function drop(s,x,y,forced=-1){
- const r=Math.random(),type=forced>=0?forced:r<.025?3:r<.105?2:r<.225?1:r<.405?0:-1
+ const r=Math.random(),type=preview?(forced>=0||r<.18?0:-1):forced>=0?forced:r<.025?3:r<.105?2:r<.225?1:r<.405?0:-1
  if(type<0)return
  let l=s.c.ledges.filter(l=>l.floor.body.enable&&x>=l.x-55&&x<=l.x+l.w+55).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0]
  if(!l)l=s.c.path.reduce((a,b)=>Math.abs(x-a.x-a.w/2)<Math.abs(x-b.x-b.w/2)?a:b)
@@ -174,7 +174,7 @@ function combat(s,t,dt){
  gifts(s,dt)
  const nearBell=s.z&&s.chimes?.some(k=>Math.abs(x-k.x)<116&&Math.abs(b.bottom-k.l.y)<32)
  const nearEmber=s.z&&s.c.orbs.some(i=>{const l=s.c.path[i];return !l.open&&Math.hypot(x-l.core.x,y-l.core.y)<201})
- s.useDevice=!!pressed.pulse&&(nearBell||nearEmber)
+ s.useDevice=!!pressed.pulse&&(nearBell||nearEmber||(preview&&litTarget(s)))
  if(pressed.pulse&&s.stag?.life&&!s.attached){
   s.parry=.29;s.useDevice=true;fx(503,712,.12,.034)
  }
@@ -191,7 +191,7 @@ function combat(s,t,dt){
   }else{
    s.casting=false
    if(s.charge>=.32){
-    s.pulse=.21;s.rest=2.4;s.landed=false
+    s.pulse=.21;if(!preview)s.rest=2.4;s.landed=false
     s.blade={x,y:y-10,face:s.face,radius:204}
     fx(750,133,.22,.06,0,'triangle')
     const hit=(px,py)=>{
@@ -207,17 +207,20 @@ function combat(s,t,dt){
      if(insideBlade(s,m.px,m.py)){hit(m.px,m.py);drop(s,m.px,m.py);m.gone=true;m.aura.visible=false;m.bolt=null}
     }
     const a=s.bird
-    if(a&&a.life>0&&a.phase==='fight'&&insideBlade(s,a.img.x,a.img.y)){
+    if(a&&a.life>0&&a.phase==='fight'&&(!preview||s.z!==2||a.mode==='rest'&&!a.spent)&&insideBlade(s,a.img.x,a.img.y)){
+     if(preview){a.spent=true;logPreview(s,'boss_hit',{cycle:a.round})}
      hit(a.img.x,a.img.y);a.life--;a.hit=.25;s.helpTimer=0
      if(!a.life){
+      if(preview){tune(s.c.theme.music);$('clue').textContent=''}
       s.trialWon=true;a.phase='done';a.img.visible=a.aura.visible=false
       s.cam.flash(430,255,222,149);bell()
       s.tip(tr('守卫已退 · 二段跳登上右侧月门','Jump twice to reach the gate.'),6400)
      }
     }
+    if(preview){s.rest=s.recovery=s.landed?1.2:.6;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
     else{tag(s,tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
-   }else tag(s,tr('蓄力不足','Too early'),'#ffa47d')
+   }else{tag(s,tr('蓄力不足','Too early'),'#ffa47d');if(preview)logPreview(s,'attack_resolved',{result:'short',recovery:0})}
   }
  }
  bladeArt(s,t)
@@ -227,6 +230,7 @@ function raptor(s,dt){
  if(!a.life)return
  if(a.phase==='sleep'){
   if(x<490)return
+  if(preview){tune(s.z===9?2:3);a.mode=null;a.spent=false}
   a.phase='intro';a.clock=2.35;s.hintTime=0;a.img.visible=a.aura.visible=true
   $('intro').innerHTML=woodTitle(s.z)+'　/　'+String(s.z+1).padStart(2,'0')+'<br><b>'+wardens[s.z][en?1:0]+'</b>'
   $('intro').hidden=false
@@ -240,11 +244,12 @@ function raptor(s,dt){
   a.img.setDisplaySize(251-37*u,136+18*Math.sin(u*52))
   if(a.clock<=0){
    $('intro').hidden=true;a.phase='fight';a.clock=0;a.origin=834
-   s.tip(s.z===6?tr('铠钳挥出浪潮时起跳，落地近身蓄力','Jump the wave, then charge at close range.'):s.z===9?tr('冰柱会锁定脚下，横移避开再回身出招','Step out of the marked lane. Turn and strike.'):tr('面向它，蓄力至金色再松手。看见红线就侧移！','Face it. Release at gold. Dodge when the red line appears!'),4100)
+   s.tip(preview&&s.z===2?hintFor(s):s.z===6?tr('铠钳挥出浪潮时起跳，落地近身蓄力','Jump the wave, then charge at close range.'):s.z===9?tr('冰柱会锁定脚下，横移避开再回身出招','Step out of the marked lane. Turn and strike.'):tr('面向它，蓄力至金色再松手。看见红线就侧移！','Face it. Release at gold. Dodge when the red line appears!'),4100)
   }
  }else{
   a.age+=dt;a.hit-=dt;a.clock+=dt
   if(s.z!==2)warden(s,dt)
+  else if(preview)huntAshwing(s,a,dt)
   else{
   const fast=a.life<=2,span=fast?3.42:4.26
   if(a.clock>=span){a.clock=0;a.round++;a.origin=a.img.x;a.aim=null}
@@ -280,7 +285,7 @@ function battleHUD(s){
  $('vital').style.width=(100*s.hp/s.maxHP)+'%'
  $('health').textContent=s.hp+' / '+s.maxHP
  const sec=n=>(Math.ceil(n*10)/10).toFixed(1)
- const f=s.casting?Math.min(1,s.charge/.32):1-s.rest/2.4
+ const f=s.casting?Math.min(1,s.charge/.32):1-s.rest/(preview?s.recovery||1.2:2.4)
  $('castbar').style.width=100*f+'%'
  $('castbar').style.background=s.casting?'#ffcc6a':'#76f2df'
  $('reload').textContent=s.casting?(f>=1?tr('松手','Release'):tr('蓄力','Charge')):s.rest?sec(s.rest)+'s':tr('就绪','Ready')

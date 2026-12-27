@@ -4,7 +4,7 @@ const fs=require('node:fs'), path=require('node:path')
 process.chdir(__dirname)
 if(fs.existsSync('../build.cjs'))require('../build.cjs')
 process.chdir(__dirname)
-let page=fs.readFileSync('../dist/index.html','utf8')
+let page=fs.readFileSync(process.argv[2]==='--profile'?'../dist/'+process.argv[3]+'-preview.html':'../dist/index.html','utf8')
 function substitute(before,after){
  if(!page.includes(before))throw new Error('iOS integration point changed: '+before.slice(0,48))
  page=page.replace(before,()=>after)
@@ -32,18 +32,18 @@ const fit=()=>{
  stage.style.transform='scale('+Math.min(w/1280,h/720)+') translate(-50%,-50%)'
 }
 `)
-substitute("try{Object.assign(data,JSON.parse(localStorage.getItem('lumentide1')||'{}'))}catch{persistent=false}",`
-const nativeSave=window.starNative&&window.webkit?.messageHandlers?.saveGame
+substitute("try{Object.assign(data,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{persistent=false}",`
+const nativeSave=(!preview||window.starProfile===profile)&&window.starNative&&window.webkit?.messageHandlers?.saveGame
 try{
- const initial=window.starSaveSeed?new TextDecoder().decode(Uint8Array.from(atob(window.starSaveSeed),c=>c.charCodeAt(0))):localStorage.getItem('lumentide1')
+ const initial=nativeSave&&window.starSaveSeed?new TextDecoder().decode(Uint8Array.from(atob(window.starSaveSeed),c=>c.charCodeAt(0))):localStorage.getItem(saveKey)
  if(initial)Object.assign(data,JSON.parse(initial))
 }catch{persistent=!!nativeSave}
 `)
-substitute("function save(){try{localStorage.setItem('lumentide1',JSON.stringify(data))}catch{persistent=false}}",`
+substitute("function save(){try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{persistent=false}}",`
 function save(){
  const snapshot=JSON.stringify(data)
  let written=false
- try{localStorage.setItem('lumentide1',snapshot);written=true}catch{}
+ try{localStorage.setItem(saveKey,snapshot);written=true}catch{}
  try{if(nativeSave){nativeSave.postMessage(snapshot);written=true}}catch{}
  persistent=written
 }

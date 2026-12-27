@@ -3,7 +3,7 @@
   "plan_id": "G1",
   "title": "前三关可玩样章",
   "date": "2026-12-27",
-  "status": "planned_not_implemented",
+  "status": "preview_pending_playtest",
   "source_commit": "5f7703ddad142d6f02c286485a33d92c397a50221c557931e375ad2983bb1c75",
   "documents": {
     "plan": "PLAN.md",
@@ -53,8 +53,10 @@
         "预览只包含新版01/02/03且结束后不进入旧版04",
         "原版构建和原版存档行为兼容"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-02",
@@ -77,8 +79,10 @@
         "一次普通空中阶段最多一次二段跳",
         "真实落地清除旧冷却但侧碰和顶碰不恢复"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-03",
@@ -101,8 +105,10 @@
         "单次扇刃只结算一次伤害",
         "轻点机关不误用战斗恢复"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-04",
@@ -127,8 +133,10 @@
         "奖励只检查接触目标而非顺序踩完台阶",
         "首次失败可补救且已得奖励不丢"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-05",
@@ -153,8 +161,10 @@
         "目标落点和接应平台可见",
         "不引入双锚点首次教学或必做长音序"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-06",
@@ -181,8 +191,10 @@
         "锁定后攻击不持续追踪落点",
         "失败不重跑前半关且不靠加血平衡缩短的攻击恢复"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-07",
@@ -209,8 +221,10 @@
         "触屏控件不遮挡下一必需落点",
         "同一时刻不叠多条首次教学"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-08",
@@ -234,8 +248,10 @@
         "输入拒绝记录真实原因",
         "完成、退出、卡住和未通关记录不被过滤"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_pending_playtest",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-09",
@@ -260,8 +276,10 @@
         "旧lumentide1内容运行预览前后不变",
         "明确区分自动可达性、浏览器功能与真机结果"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "partially_checked",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     },
     {
       "id": "G1-10",
@@ -281,7 +299,7 @@
         "未通关与退出者保留在记录中",
         "按ACCEPTANCE.md的候选目标判断并说明小样本局限"
       ],
-      "status": "planned",
+      "status": "pending_human_playtest",
       "evidence": []
     },
     {
@@ -307,8 +325,10 @@
         "G1-01至09只有实测后才能标验证通过",
         "真人验证未完成时不将一期标记为完成"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "preview_archived_not_final",
+      "evidence": [
+        "../PREVIEW-CHECKS.md"
+      ]
     }
   ]
 }

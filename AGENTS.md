@@ -24,7 +24,7 @@ For the next gameplay/level implementation, read these before changing runtime c
 3. `design/gameplay/phase-1/ACCEPTANCE.md` — compatibility, route checks, local diagnostics and first-time playtesting.
 4. `design/gameplay/phase-1/ROADMAP.md` — later phases and specifically missing deliverables.
 
-The current gameplay delivery is a plan, not an implemented or playtested update.
+The phase1 and relay builds now exist. Read design/gameplay/PREVIEW-CHECKS.md before resuming. G1 first-time human validation is still pending.
 Prioritize an isolated three-stage preview over expanding the campaign or adding
 mechanics. Preserve the v1.5 default build, routes and `lumentide1` save. The preview
 uses its own build profile and `lumentide-phase1-preview1` save, ends after Ashwing,
@@ -50,8 +50,7 @@ moves gently as the protagonist progresses. Preserve the painterly fairy-tale st
 and the existing hero/boss identities. Do not revert to putting every landmark on
 the right. Ashwing is the existing spiky bat creature, not a new phoenix.
 
-This art delivery contains source art and a work plan. Art runtime integration is still
-pending. For art integration work, follow ART-01 through ART-05 in `IMPLEMENTATION.md`, preserve
+The relay preview integrates the four panoramas and a four-page guardian gallery. Full campaign integration and device testing remain pending. For art integration work, follow ART-01 through ART-05 in `IMPLEMENTATION.md`, preserve
 existing saves, physics and the `dawn` chapter exception, and record which acceptance
 checks actually passed. Existing background/canopy/foreground scrolling already
 exists; extend it rather than adding a second competing scroll transform.

@@ -15,25 +15,30 @@ const english = [
 let en=data.language==='en'
 const tr=(zh,english)=>en?english:zh
 const desktop=!!(window.chrome?.webview&&location.hostname==='star.local')
-const areaName=(i)=>level?.trial?wardens[level.z][en?1:0]:!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
+const areaName=(i)=>preview&&level?(profile==='phase1'?'1 · 0'+(level.z+1)+'  ':'')+woodTitle(level.z):level?.trial?wardens[level.z][en?1:0]:!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
 function caption(){
  return data.active>=0?tr('继续旅程','Continue'):data.unlocked===3?tr('重游林海','Begin Anew'):tr('开始旅程','Begin Journey')
 }
 function localize(){
  const lang=en?'en':'zh-CN'
  document.documentElement.lang=lang
- document.title=tr('舞星','The Dancing Star')
+ document.title=tr('舞星','The Dancing Star')+(preview?' · '+profileTitle():'')
  document.querySelector('h1').innerHTML=tr('舞星','<em>The</em>Dancing<br>Star')
  document.querySelector('.roman').textContent=tr('THE DANCING STAR','Tanzender Stern')
  Object.entries({language:tr('EN','中文'),chapters:tr('章节选择','Chapters'),controls:tr('操作说明','Controls'),help:tr('旅途指南','Field Guide'),play:caption(),boot:document.title,rotate:tr('请将手机横过来，开启旅程','Turn your device sideways to begin.'),credit:tr('题记　·　尼采','Epigraph   ·   Nietzsche'),quit:tr('退出游戏','Quit Game')}).forEach(([id,s])=>$(id).textContent=s)
  Object.entries({audio:tr('切换声音','Toggle sound'),pause:tr('暂停','Pause'),expand:tr('全屏','Fullscreen'),left:tr('向左','Left'),right:tr('向右','Right'),jump:tr('跳跃','Jump'),dash:tr('冲刺','Dash'),language:tr('切换为英文','Switch to Chinese')}).forEach(([id,s])=>$(id).setAttribute('aria-label',s))
+ if(preview){
+  document.body.classList.add('sample')
+  $('chapters').textContent=tr('选择关卡','Choose Trail')
+  document.querySelector('.roman').textContent=profileTitle()
+ }
  chapters.forEach((c,i)=>Object.assign(c,(en?english:chinese)[i]))
  document.body.classList.toggle('desktop',desktop)
  show('quit',true)
  if(desktop)window.chrome.webview.postMessage(lang)
  if(state==='play'){
   $('area').textContent=areaName(level.idx)
-  if(!level.z)level.c.hints=chapters[level.idx].hints
+  if(!preview&&!level.z)level.c.hints=chapters[level.idx].hints
   level.refreshHUD()
   level.tip(tr('已切换为中文','English selected'),1200)
  }
@@ -47,6 +52,7 @@ $('credit').onclick=()=>dialog(tr('舞星','The Dancing Star'),
  '<br><br>'+tr('尼采《查拉图斯特拉如是说》序言，第五节','Friedrich Nietzsche · Thus Spoke Zarathustra · Prologue, § 5'),
  [[tr('返回','Return'),home]],tr('配乐　·　雨眠之地 / 水的记忆 / 荆棘之冠 / 烬羽','Music   ·   Where the Rain Sleeps / Water Remembers / Crown of Thorns / Ashwing'))
 function help(){
+ if(preview)return dialog(profileTitle(),tr('金灯自动存档，悬灯需要轻点回响。<br>金环变青后松手，再按住接下一环。<br>避开红线，等烬羽收翼再反击。','Gold lanterns save. Tap Echo to light hanging lamps.<br>Release on blue and hold again for the next ring.<br>Dodge red. Strike when Ashwing folds its wings.'),[[tr('返回','Return'),home],[tr('导出本地试玩记录','Export Local Log'),exportPreview]],tr('记录只保存在本机','Stored on this device only'),home)
  const description=en?
  (touch?'Drag the stick to move. Tap the feather to jump.<br>In Chapter II, tap the double arrow to dash. In III, hold the wing to glide.':
  'A / D or ← → to move. Space to jump.<br>In Chapter II, dash with Shift or X. In III, hold Space to glide.<br>Esc to pause   ·   R to return to a lantern   ·   M for sound'+(desktop?'   ·   F11 for fullscreen':''))+

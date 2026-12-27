@@ -2,7 +2,7 @@
 function makeMechanisms(s){
  const path=s.c.path
  s.rings=[];s.gates=[];s.fragile=[];s.ink=s.add.graphics().setDepth(8);s.thread=s.add.graphics().setDepth(11)
- if(s.trial)return
+ if(s.trial){if(preview)initTrail(s);return}
  const ring=(i,dx,y,required=true)=>{
   const x=path[i].x+path[i].w+dx
   const a={x,y,required,i,lit:false,halo:glow(s,x,y,128,0xffb449).setDepth(7)}
@@ -12,6 +12,7 @@ function makeMechanisms(s){
  const pad=(i,seconds)=>{
   const l=path[i];s.gates.push({i,x:l.x+l.w+110,pad:l.x+l.w-85,y:l.y,seconds,left:0})
  }
+ if(preview)return initTrail(s,ring)
  if(s.z){
   for(const [i,twin] of s.c.bridges){
    if(twin){ring(i,248,192);ring(i,766,104)}
@@ -53,7 +54,7 @@ function swing(s,dt,dir){
  s.rehook-=dt;s.fly-=dt
  if(!held.hook)s.latchReady=true
  if(!s.attached&&held.hook&&s.latchReady&&s.dashing<=0){
-  const list=s.rings.filter(a=>!(a===s.lastRing&&a.lit&&dir>=0&&x>a.x&&s.rings.some(n=>n.i===a.i&&n.x>x&&!n.lit))&&Math.abs(x-a.x)<365&&y>a.y+14&&Math.hypot(y-a.y,x-a.x)<482&&(a!==s.lastRing||s.rehook<=0))
+  const list=s.rings.filter(a=>(!preview||readyRing(a))&&!(a===s.lastRing&&a.lit&&dir>=0&&x>a.x&&s.rings.some(n=>n.i===a.i&&n.x>x&&!n.lit))&&Math.abs(x-a.x)<365&&y>a.y+14&&Math.hypot(y-a.y,x-a.x)<482&&(a!==s.lastRing||s.rehook<=0))
   list.sort((a,b)=>Math.abs(a.x-x)+(a.lit?300:0)-Math.abs(b.x-x)-(b.lit?300:0))
   const a=list[0]
   if(a){
@@ -68,6 +69,7 @@ function swing(s,dt,dir){
  }
  const a=s.attached
  if(!a)return false
+ if(preview&&!held.hook){stopTether(s);return false}
  s.buffer=0;pressed.jump=false;pressed.dash=false
  if(!held.hook){stopTether(s);return false}
  const h=dt/3
@@ -81,7 +83,8 @@ function swing(s,dt,dir){
  b.reset(px,py);b.setAllowGravity(false);s.face=s.omega<0?-1:1
  if(s.angle>=.43&&!a.lit){
   a.lit=true;burst(s,a.x,a.y,20,0x73ffff);fx(880,1397,.36,.042)
-  if(a.required)s.tip(tr('星锁已开　·　松手飞出','Seal opened   ·   Release the thread'),1240)
+  if(preview&&a.wick&&a.slot<a.wick.count-1)s.tip(tr('松手，再按住接下一环','Release, then hold again'),1200)
+  else if(a.required)s.tip(tr('星锁已开　·　松手飞出','Seal opened   ·   Release the thread'),1240)
  }
  s.thread.lineStyle(7,0xffda78,.23).lineBetween(a.x,a.y,px,py)
  s.thread.lineStyle(2.6,a.lit?0x96fffc:0xffedb0,1).lineBetween(a.x,a.y,px,py)
@@ -93,11 +96,26 @@ function advise(s,msg){
 }
 function devices(s,dt,t){
  const b=s.b,x=b.center.x,y=b.center.y,ink=s.ink
+ if(preview){
+  previewDevices(s,dt,t)
+  if(s.bird?.life&&s.bird.phase!=='sleep')for(const x of [454,1341])sealArt(s,x,tr('决斗中','Duel'))
+  if(s.stag?.life)sealArt(s,715,tr('弹反金光','Parry gold'))
+ }
  updateRooms(s,t)
  if(s.dying)return
  const ground=b.blocked.down||b.touching.down
  let ready=false
  for(const a of s.rings){
+  if(preview){
+   a.halo.visible=readyRing(a)
+   if(!a.halo.visible){
+    if(a.wick.clear&&Math.abs(a.x-x)<1100){
+     ink.lineStyle(2,0xafe6ff,.52).strokeCircle(a.x,a.y,21).lineBetween(a.x,0,a.x,a.y-21)
+     ink.fillStyle(0xe3fbff,.85).fillCircle(a.x,a.y,5)
+    }
+    continue
+   }
+  }
   const d=Math.hypot(a.x-x,a.y-y),can=d<482&&Math.abs(a.x-x)<365&&y>a.y+14
   ready=ready||can
   let color=a.lit?0x71fff2:0xffd37d
@@ -117,6 +135,7 @@ function devices(s,dt,t){
  $('hook').classList.toggle('ready',ready||!!s.attached)
  for(const g of s.gates){
   if(Math.abs(g.x-x)>1250)continue
+  if(preview&&g.a?.wick&&!readyRing(g.a))continue
   if(!g.a){
    const on=ground&&Math.abs(x-g.pad)<79&&Math.abs(b.bottom-g.y)<7
    if(on&&!g.left){fx(412,824,.31);s.tip(tr('踏板已亮　·　趁光门开启穿过','Plate lit   ·   Cross before the gate closes'),1620)}
@@ -135,6 +154,9 @@ function devices(s,dt,t){
    advise(s,g.a?tr('星锁未开　·　牵住金环，向右荡','Hold the golden ring and swing right.'):tr('先踩金色踏板','Step on the gold plate first.'))
   }
   g.passed=b.center.x>=g.x+14
+  if(preview&&!open){
+   sealArt(s,g.x,(g.a.wick?(g.a.slot+1)+' / '+g.a.wick.count+'  ':'')+tr('荡过星环','Swing through'));continue
+  }
   if(open){
    const fraction=g.a?1:g.left/g.seconds
    ink.lineStyle(2,color,.38).lineBetween(g.x,0,g.x,80)
