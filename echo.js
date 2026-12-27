@@ -16,7 +16,7 @@ function atlas(exit){
  const chart=woods.map((row,i)=>{
   const side=i>guardian,k=i-14,done=side?data.memories&(1<<k):i<data.reach
   const open=side?data.reach>glades[k]:i<=data.reach
-  const tag=side?'✦':String(i+1).padStart(2,'0')
+  const tag=side?'✦':(wardens[i]||i===guardian?'♛ ':'')+String(i+1).padStart(2,'0')
   return '<button class="place '+(done?'cleared':'')+'" '+(open?'':'disabled')+' data-land="'+i+'"><i>'+tag+'</i>'+woodTitle(i)+(done?' ✓':'')+'</button>'
  }).join('')
  dialog(tr('月照林','Moonlit Wood'),'<span class="atlas">'+chart+'</span>',[[tr('返回','Return'),exit]],tr('选择地点重新出发　 ·　 记忆 ','Travel from a trailhead   ·   Memories ')+memoryCount()+' / 3',exit)
@@ -33,7 +33,7 @@ function woodResult(s){
  if(at>=0)actions.push([tr('探寻记忆　','Seek   ')+woodTitle(14+at),()=>visit(14+at,0,true)])
  actions.push([tr('林间地图','Forest Map'),()=>atlas(()=>woodResultMenu()),''],[tr('返回主界面','Main Menu'),toHome])
  function woodResultMenu(){
-  dialog(woodTitle(z),woods[z][en?6:5]+(side?tr('<br>守关战额外获得一片护心叶。','<br>One more leaf of health in the final battle.'):''),actions,
+  dialog(woodTitle(z),woods[z][en?6:5]+(side?tr('<br>守鹿战生命上限增加 20。','<br>Gain 20 max HP against the Keeper.'):''),actions,
    tr('本段 ','Trail ')+timeLabel(s.elapsed)+tr('　·　累计 ','   ·   Journey ')+timeLabel(data.woodTime)+tr('　·　记忆 ','   ·   Memories ')+memoryCount()+' / 3',toHome)
  }
  woodResultMenu()
@@ -133,6 +133,7 @@ function echoes(s,t,dt){
 }
 
 function woodHelp(z){
+ if(z===3||z===7||z===10)return regions[regionOf(z,0)].title[en?1:0]+tr('　·　留意地面制动距离','  ·  Watch your stopping distance.')
  if(z===guardian)return tr('守月之鹿　·　靠近的金光用回响反弹，跳过红刺','Moon Keeper   ·   Echo near gold. Leap over red.')
  if(z===1)return pulseKey()+tr(' 释放回响　·　站到石钟下，依次敲响',' to echo. Stand at the bells and play the sequence.')
  if(z===2)return tr('裂台变红前起跳，蓄力斩可击落刺蝠','Jump before the ledge breaks. Charge a strike against bats.')

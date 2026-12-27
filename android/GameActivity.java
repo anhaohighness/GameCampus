@@ -29,7 +29,11 @@ public final class GameActivity extends Activity {
   w.setBlockNetworkLoads(true);
   w.setMediaPlaybackRequiresUserGesture(false);
   web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){return true;}
+   @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){
+    if(r.isForMainFrame() && "file:///android_asset/index.html".equals(v.getUrl())
+       && "dancingstar://close".equals(r.getUrl().toString())) finishAndRemoveTask();
+    return true;
+   }
   });
   setContentView(web);
   web.loadUrl("file:///android_asset/index.html");

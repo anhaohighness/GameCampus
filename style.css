@@ -125,3 +125,21 @@ button svg{width:31px;height:31px;stroke:currentColor;stroke-linecap:round;strok
 @media(hover:hover){.menu button:hover,#dialog button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 3px 24px #64ecd52b}}
 #dialog button:not(:disabled):active,.menu button:active{transform:scale(.97)}
 #stats{border-radius:3px}
+
+/* Keep the five actions aligned independently of the title font on WebKit. */
+#home #title{top:34px;height:662px;width:540px;left:48px}
+#home h1{line-height:1.06}
+:lang(en) #home h1{font-size:73px;line-height:.99}
+#home .menu{position:absolute;left:50%;transform:translateX(-50%);top:285px;margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;width:400px}
+#home .menu button{flex:none;display:block;white-space:nowrap;width:345px;min-width:0;height:64px;margin:0;padding:0 12px;line-height:1.2;text-align:center}
+#home .menu button:not(.primary){border-radius:6px;background:linear-gradient(90deg,transparent,#061a2cab 21% 79%,transparent)}
+#home .menu button:not(.primary):hover{background:linear-gradient(90deg,transparent,#15546dbd,transparent)}
+#home .menu #quit,#dialog .exitAction{color:#ffca9f;font-size:23px}
+#home .menu #quit{border-top:1px solid #f0c69066;width:259px}
+#dialog .keys{display:flex;flex-direction:column;gap:7px;text-align:left}
+.keys>span{display:flex;align-items:center;padding:12px 38px;background:#103852a1;border:1px solid #74d8da30;border-radius:10px}
+.keys b{color:#f8da9d;min-width:130px}
+#dialog:has(.keys) h2{margin-top:0}
+#dialog .exitAction{border-bottom:1px solid #f3b78874}
+#dialog:has(.exitAction) button{height:59px}
+#dialog:has(.exitAction) p{margin:8px auto 13px}

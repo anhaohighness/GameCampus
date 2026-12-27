@@ -18,6 +18,7 @@ const tracks=[score,...suite].map((url,i)=>{const a=new Audio(url);a.loop=true;a
 let bgm=tracks[0]
 /*LANG*/
 function sound(){
+ if(state==='stopped')return
  if(data.muted||document.hidden){bgm.pause();return}
  started=true
  if(bgm.paused)bgm.play().catch(()=>{})
@@ -42,6 +43,7 @@ const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Arrow
 function push(k){if(!held[k])pressed[k]=true;held[k]=true;$(k).classList.add('held')}
 function lift(k){held[k]=false;$(k).classList.remove('held')}
 addEventListener('keydown',e=>{
+ if(state==='stopped'){if(!e.repeat&&e.code==='Enter')primary?.();return}
  if((e.code==='F11'||(e.altKey&&e.code==='Enter'))&&desktop){e.preventDefault();if(!e.repeat)$('expand').click();return}
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(keymap[e.code]||e.code==='Enter')e.preventDefault()
@@ -65,7 +67,13 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touch=true;show('
 addEventListener('contextmenu',e=>e.preventDefault())
 addEventListener('blur',()=>{clearKeys();if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();if(state==='play')pause()}else if(started)sound()})
-function goBack(){if(state==='play')pause();else if(state==='home')return false;else back?.();return true}
+function goBack(){
+ if(state==='play')pause()
+ else if(state==='home')confirmQuit(home)
+ else if(state==='stopped')return false
+ else back?.()
+ return true
+}
 window.mobileBack=goBack
 function ui(next){
  state=next;clearKeys();back=primary=null
@@ -86,35 +94,82 @@ function home(){
  tune(0);ui('home')
  const active=data.active>=0
  $('play').textContent=caption()
- primary=$('play').onclick=()=>launch(active?data.active:0,active?data.checkpoint:0,active)
+ primary=$('play').onclick=()=>launch(active?data.active:0,active?data.checkpoint:0,active,!!(active&&data.duel))
 }
 function toHome(){ui('switch');level.scene.start('Title')}
 $('chapters').onclick=()=>{
  const list=chapters.map((c,i)=>[('0'+(i+1))+'　'+c.name+'<span>'+(i>data.unlocked?tr('未开启','Locked'):(data.best[i]?timeLabel(data.best[i])+'　':'')+count(data.seeds[i])+' / 3')+'</span>',i>data.unlocked?null:i===0?()=>atlas(()=>$('chapters').onclick()):()=>launch(i,0),'select'])
- dialog(tr('林间足迹','Chapters'),'', [[tr('序幕 · 烬羽试炼','Prelude · Ashwing'),()=>launch(0,0,false,true)],...list,[tr('返回','Return'),home,'']],tr('萤火　','Fireflies  ')+total()+tr(' / 9　 ·　 从章节起点重游',' / 9   ·   Restart a chapter'))
+ dialog(tr('林间足迹','Chapters'),'', [...list,[tr('返回','Return'),home,'']],tr('萤火　','Fireflies  ')+total()+tr(' / 9　 ·　 从章节起点重游',' / 9   ·   Restart a chapter'))
 }
 $('help').onclick=help
 function launch(i,cp,keepZone=false,practice=false){
- const trial=practice||(!i&&!(keepZone&&data.zone)&&!data.feather)
+ const trial=!!(practice&&!i&&wardens[data.zone]);data.duel=trial
  if(keepZone&&!i&&cp)data.fullRun=false
  if(!keepZone||i){data.zone=0;data.woodTime=0;data.woodFalls=0;data.fullRun=true}
  const z=i?0:data.zone
- tune(z===guardian?2:z&&![4,6,8,11,14].includes(z)?1:0)
+ tune(regions[regionOf(z,i)].music)
  sound();ui('switch')
  data.active=i;data.checkpoint=cp;save()
  game.scene.getScenes(true)[0].scene.start('Trail',{i,cp:trial?0:cp,z,trial})
 }
 $('pause').onclick=()=>pause()
+function showControls(){
+ const rows=touch?[
+  ['移动','拖动左侧摇杆，推得越远跑得越快','Move','Drag the left stick to change speed.'],
+  ['跳跃','轻点羽翼。取得轻羽后，空中再点一次','Jump','Tap the feather. Tap again after unlocking it.'],
+  ['攻击','长按扇刃至金色再松手，点按可敲钟','Attack','Hold until gold and release. Tap to ring bells.'],
+  ['摆荡','按住星环，变青后松手，再按跳跃','Swing','Hold the ring. Release on blue before jumping.'],
+  ['暂停','轻点右上角暂停，可返回主界面或退出','Pause','Tap Pause to return home or quit.']
+ ]:[
+  ['移动','A / D 或左右方向键','Move','A / D or arrow keys'],
+  ['跳跃','空格。取得轻羽后，空中再按一次','Jump','Space. Press again after unlocking Feather.'],
+  ['攻击','长按 F 至金色再松手，轻点 F 敲钟','Attack','Hold F until gold. Tap F to ring bells.'],
+  ['摆荡','按住 E，变青后松手，再按跳跃','Swing','Hold E. Release on blue before jumping.'],
+  ['暂停','Esc 或 P，可返回主界面或退出','Pause','Esc or P to return home or quit.']
+ ]
+ const list=rows.map(([a,b,c,d])=>'<span><b>'+tr(a,c)+'</b>'+tr(b,d)+'</span>').join('')
+ dialog(tr('操作说明','Controls'),'<span class="keys">'+list+'</span>',[[tr('返回主界面','Main Menu'),home]],touch?tr('触屏操作','Touch'):tr('键盘操作','Keyboard'))
+}
+function confirmQuit(cancel){
+ const msg=persistent?
+  (data.active<0?tr('结束本次游戏，保留已有记录。','End this session and keep your progress.'):
+   data.duel?tr('下次继续时，从本场首领战开始。','Continue from the start of this boss fight next time.'):
+   data.checkpoint?tr('下次继续时，从最近点亮的金灯出发。','Continue from the last lantern next time.'):
+   tr('下次继续时，从当前路段起点出发。','Continue from the start of this trail next time.')):
+  tr('当前设备无法保存，退出会丢失本次进度。','Saving is unavailable. Unsaved progress will be lost.')
+ dialog(tr('退出游戏？','Quit Game?'),msg,[[tr('取消','Cancel'),cancel],[tr('确认退出','Quit Game'),endSession,'exitAction']],'',cancel)
+}
+function endSession(){
+ if(state==='stopped')return
+ save()
+ ui('stopped');started=false
+ for(const track of tracks)track.pause()
+ if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})
+ if(desktop){window.chrome.webview.postMessage('quit');return}
+ const android=location.href==='file:///android_asset/index.html'
+ if(android){location.href='dancingstar://close';return}
+ if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})
+ game.destroy(true);level=null
+ const apple=window.starNative||/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const guide=apple?tr('从屏幕底部向上轻扫即可返回主屏幕。<br>有主屏幕按钮的机型也可以按一下该按钮。','Swipe up from the bottom edge to go Home.<br>On devices with a Home button, press it once.'):tr('现在可以关闭此标签页。','You can now close this tab.')
+ show('veil',true)
+ $('dialog').innerHTML=filigree+'<h2>'+tr('游戏已结束','Journey Ended')+'</h2><p>'+guide+'</p><button class="primary" id="restartApp">'+tr('重新打开游戏','Reopen Game')+'</button>'
+ $('restartApp').onclick=primary=()=>location.reload()
+}
 function pause(){
  if(state!=='play')return
  const s=level;s.physics.pause();s.tweens.pauseAll()
  const resume=()=>{ui('play');s.physics.resume();s.tweens.resumeAll();sound()}
  const lessons=en?(touch?['Tap twice to leap again','Double arrow to dash','Hold the wing to glide']:['Space twice to double jump','Shift to dash','Hold Space to glide']):touch?['连按羽翼二段跳','双箭头冲刺','长按羽翼滑翔']:['连按空格二段跳','Shift 冲刺','长按空格滑翔']
- dialog(tr('暂歇','Rest Awhile'),(s.trial?tr('面朝敌人，按住攻击至金色后松开。','Face the hunter. Charge until gold, then release.'):s.z?pulseKey()+tr(' 回响破障　·　风井按住跳跃',' Echo   ·   Hold jump in wells'):lessons.slice(0,s.idx+1).join(' · '))+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
- [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true,s.trial)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome]],(s.idx||s.trial? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
+ dialog(tr('暂歇','Rest Awhile'),(s.trial?tr('面朝敌人，按住攻击至金色后松开。','Face the hunter. Charge until gold, then release.'):s.z?pulseKey()+tr(' 回响破障　·　风井按住跳跃',' Echo   ·   Hold jump in wells'):!data.feather?tr('单跳 · 依次落到金色路标处','Jump onto each gold ledge in order'):lessons.slice(0,s.idx+1).join(' · '))+'<br>'+tr(touch?'按住星环摆荡，松手飞出':'按住 E 摆荡，松手飞出',touch?'Hold the ring to swing. Release to fly.':'Hold E to swing. Release to fly.'),
+ [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true,s.trial)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome],[tr('退出游戏','Quit Game'),()=>confirmQuit(()=>{ui('play');pause()}),'exitAction']],(s.idx||s.trial? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
 }
 function complete(s){
- if(s.trial)return dialog(tr('轻羽觉醒','Feather Awakened'),tr('起跳后再按一次跳跃。轻羽冷却 1.25 秒，落地恢复次数。','Jump again in midair. Land to recharge after a 1.25s cooldown.'),[[tr('踏入月照林','Enter the Wood'),()=>launch(0,0)],[tr('返回主界面','Main Menu'),toHome]])
+ if(!s.idx&&wardens[s.z]&&!s.trial){
+  data.woodTime+=s.elapsed;data.woodFalls+=s.falls
+  return launch(0,0,true,true)
+ }
+ data.duel=false
  if(!s.idx){
   if(s.z!==guardian)return woodResult(s)
   s.elapsed+=data.woodTime;s.falls+=data.woodFalls;s.fromSave=!data.fullRun
@@ -219,12 +274,12 @@ class Trail extends Phaser.Scene{
  constructor(){super('Trail')}
  create({i,cp,z=0,trial=false}){
   level=this
-  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:trial?prologue():z?woodMap(z):chapters[i],cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
+  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:buildRoute(z,i,trial),cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
   const c=this.c
   this.tweens.resumeAll();this.physics.resume()
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
   this.add.rectangle(640,360,1280,720,0x031932,[.24,.31,.24][i]).setScrollFactor(0)
-  this.air=fireflies(this,88)
+  this.air=fireflies(this,61);this.weather=climate(this)
   // Wide overlapping canopies move at distinct depths. The collision layer stays unobstructed.
   for(let x=-260,j=0;x<c.width*1.3+490;x+=860,j++){
    const near=this.add.image(x,740+(j%3)*28,'leaves').setOrigin(0,1).setDisplaySize(1120,156)
@@ -232,14 +287,20 @@ class Trail extends Phaser.Scene{
    if(x<c.width*.56+1150){
     const canopy=this.add.image(x,-71-(j%3)*31,'leaves').setOrigin(0,0).setDisplaySize(1100,225)
     canopy.setFlipX(j%2===1).setScrollFactor(.53).setDepth(2).setAlpha(.92)
-    if(i===2)canopy.setTint(0xffbeb4)
+    canopy.setTint(c.region===0?0xf58947:c.hue)
    }
   }
   this.floors=this.physics.add.staticGroup()
   for(let l of c.ledges)this.ledge(l)
   for(let j of c.wind||[])this.wind(c.path[j])
   this.cam=this.cameras.main;this.cam.setBounds(0,0,c.width,720)
-  this.cam.fadeIn(580,2,20,43)
+  this.cam.fadeIn(720,2,20,43)
+  if(!trial&&!cp&&!i&&[0,3,7,10].includes(z)){
+   const song=[['雨眠之地','Where the Rain Sleeps'],['水的记忆','Water Remembers'],['荆棘之冠','Crown of Thorns'],['烬羽','Ashwing']][c.theme.music]
+   const text=c.theme.title[en?1:0]+'    ·    ♫  '+song[en?1:0]
+   const title=this.add.text(640,158,text,{font:'24px Georgia,"Microsoft YaHei"',color:'#ffe2a2',stroke:'#0c2237',strokeThickness:6}).setOrigin(.5).setScrollFactor(0).setDepth(16)
+   this.tweens.add({targets:title,delay:1950,duration:950,alpha:0,y:125,onComplete:()=>title.destroy()})
+  }
   this.physics.world.setBounds(0,23,c.width,1000)
   this.bodyObj=this.add.zone(100,200,34,48)
   this.physics.add.existing(this.bodyObj)
@@ -259,7 +320,7 @@ class Trail extends Phaser.Scene{
  }
  ledge(l){
   const {x,y,w,k,tag}=l,mid=x+w/2
-  const id=l.material=this.trial?[0,1,11][l.i]:tag==='lamp'?0:((l.i??this.c.ledges.indexOf(l))+this.z*5+this.idx*3)%12
+  const id=l.material=this.c.plates?.includes(l.i)?5:this.c.theme.mat
   const count=w>800?3:1,span=w/count
   const tile=j=>this.add.image(x+span*(j+.5),y,'ledge'+id).setOrigin(.5,surfaces[id][3]).setDisplaySize(span*(count===1?1.067:1.16),clamp(span*.50,81,209)).setDepth(4)
   const land=tile(0)
@@ -324,6 +385,10 @@ class Trail extends Phaser.Scene{
   $('hint').textContent=msg;$('hint').style.opacity=1;this.hintTime=life
  }
  giveHint(i){
+  if(!this.idx&&!this.z&&!i&&!this.seen.has(i)){
+   this.tip(tr(touch?'用摇杆和羽翼跳上金色台面，向左折返取得轻羽':'A / D 移动，空格单跳。沿金色台面向左折返取得轻羽','Follow gold ledges. Climb back left to earn a second jump.'),3900)
+   this.seen.add(0);return
+  }
   const h=this.c.hints.find(a=>a[0]===i)
   if(!h||this.seen.has(i))return
   this.seen.add(i);this.tip(touch&&h[2]?h[2]:h[1],4350)
@@ -333,7 +398,7 @@ class Trail extends Phaser.Scene{
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
   this.cam.scrollX=clamp(x-415,0,this.c.width-1280)
   Object.assign(this,{coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
-  this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this)
+  this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this);resetRooms(this)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
@@ -370,7 +435,7 @@ move(dt,t){
    const brake=this.slick?0:surfaces[Math.max(0,floorType(this))][2]
    const goal=dir*(this.boosted?460:365),acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===Math.sign(dir)&&Math.abs(b.velocity.x)>365?780:dir?3100:ground?brake:2130)*dt
    b.setVelocityX(b.velocity.x+clamp(goal-b.velocity.x,-acc,acc))
-   if(this.buffer>0&&(this.coyote>0||(data.feather&&!this.bird?.life&&this.extra&&this.jumpCD<=0))){
+   if(this.buffer>0&&(this.coyote>0||(data.feather&&this.extra&&this.jumpCD<=0))){
     let second=this.coyote<=0
     if(second){this.extra=false;this.jumpCD=1.25}
     this.buffer=0;this.coyote=0;b.setVelocityY(second?-580:-715)
@@ -469,18 +534,18 @@ move(dt,t){
  update(now,delta){
   if(state!=='play')return
   const dt=Math.min(delta,40)*.001,t=(this.elapsed+=dt*1000)*.001
-  this.air(t)
+  this.air(t);this.weather(t)
   if(this.leaving){if((this.leaving-=dt)<=0)complete(this);return}
   if(this.dying){
    if((this.dying-=dt)<=0){this.resetAtLamp();this.cam.fadeIn(350,3,19,44)}
    else return
   }
   combat(this,t,dt)
-  if(this.z&&!this.dying)echoes(this,t,dt)
+  if(this.z&&!this.trial&&!this.dying)echoes(this,t,dt)
   if(!this.dying)creatures(this,t,dt)
   if(!this.dying)this.move(dt,t);pressed={}
   if(!this.dying&&!this.leaving)this.renderHero(t)
-  const target=clamp(this.b.center.x-432,0,this.c.width-1280)
+  const target=clamp(this.b.center.x-495,0,this.c.width-1280)
   this.cam.scrollX+=(target-this.cam.scrollX)*(1-Math.exp(-7.9*dt))
   this.bg.setPosition(-this.cam.scrollX/(this.c.width-1280)*430,-117+Math.sin(t*.19)*7)
   if((this.hintTime-=delta)<0)$('hint').style.opacity=0

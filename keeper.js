@@ -66,7 +66,7 @@ function keeperFight(s,t,dt){
     if(!a.life){
      for(const ball of a.shots)ball.img.destroy()
      a.shots=[];a.mask.visible=a.aura.visible=false
-     s.cam.flash(670,251,241,188);tune(1);break
+     s.cam.flash(670,251,241,188);break
     }
    }
   }else if(p.gold&&d<199&&s.parry>0){

@@ -15,7 +15,7 @@ const english = [
 let en=data.language==='en'
 const tr=(zh,english)=>en?english:zh
 const desktop=!!(window.chrome?.webview&&location.hostname==='star.local')
-const areaName=(i)=>level?.trial?tr("序幕 · 烬羽试炼","Prelude · Ashwing"):!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
+const areaName=(i)=>level?.trial?wardens[level.z][en?1:0]:!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
 function caption(){
  return data.active>=0?tr('继续旅程','Continue'):data.unlocked===3?tr('重游林海','Begin Anew'):tr('开始旅程','Begin Journey')
 }
@@ -25,20 +25,22 @@ function localize(){
  document.title=tr('舞星','The Dancing Star')
  document.querySelector('h1').innerHTML=tr('舞星','<em>The</em>Dancing<br>Star')
  document.querySelector('.roman').textContent=tr('THE DANCING STAR','Tanzender Stern')
- Object.entries({language:tr('EN','中文'),chapters:tr('章节选择','Chapters'),help:tr('旅途指南','Field Guide'),play:caption(),boot:document.title,rotate:tr('请将手机横过来，开启旅程','Turn your device sideways to begin.'),credit:tr('题记　·　尼采','Epigraph   ·   Nietzsche'),quit:tr('退出游戏','Quit Game')}).forEach(([id,s])=>$(id).textContent=s)
+ Object.entries({language:tr('EN','中文'),chapters:tr('章节选择','Chapters'),controls:tr('操作说明','Controls'),help:tr('旅途指南','Field Guide'),play:caption(),boot:document.title,rotate:tr('请将手机横过来，开启旅程','Turn your device sideways to begin.'),credit:tr('题记　·　尼采','Epigraph   ·   Nietzsche'),quit:tr('退出游戏','Quit Game')}).forEach(([id,s])=>$(id).textContent=s)
  Object.entries({audio:tr('切换声音','Toggle sound'),pause:tr('暂停','Pause'),expand:tr('全屏','Fullscreen'),left:tr('向左','Left'),right:tr('向右','Right'),jump:tr('跳跃','Jump'),dash:tr('冲刺','Dash'),language:tr('切换为英文','Switch to Chinese')}).forEach(([id,s])=>$(id).setAttribute('aria-label',s))
  chapters.forEach((c,i)=>Object.assign(c,(en?english:chinese)[i]))
  document.body.classList.toggle('desktop',desktop)
- show('quit',desktop)
+ show('quit',true)
  if(desktop)window.chrome.webview.postMessage(lang)
  if(state==='play'){
   $('area').textContent=areaName(level.idx)
+  if(!level.z)level.c.hints=chapters[level.idx].hints
   level.refreshHUD()
   level.tip(tr('已切换为中文','English selected'),1200)
  }
 }
 $('language').onclick=()=>{en=!en;data.language=en?'en':'zh';save();localize()}
-$('quit').onclick=()=>{if(desktop)window.chrome.webview.postMessage('quit')}
+$('controls').onclick=showControls
+$('quit').onclick=()=>confirmQuit(home)
 $('credit').onclick=()=>dialog(tr('舞星','The Dancing Star'),
  '<i lang="de">„Man muss noch Chaos in sich haben,<br>um einen tanzenden Stern gebären zu können.“</i><br><br>'+
  tr('人心中还须有混沌，才能生出一颗起舞的星。','One must still have chaos within to give birth to a dancing star.')+
@@ -48,8 +50,8 @@ function help(){
  const description=en?
  (touch?'Drag the stick to move. Tap the feather to jump.<br>In Chapter II, tap the double arrow to dash. In III, hold the wing to glide.':
  'A / D or ← → to move. Space to jump.<br>In Chapter II, dash with Shift or X. In III, hold Space to glide.<br>Esc to pause   ·   R to return to a lantern   ·   M for sound'+(desktop?'   ·   F11 for fullscreen':''))+
- '<br><br>'+(touch?'Hold the ring':'Hold E')+' to swing. Release beyond the anchor to fly.<br>Defeat Ashwing to double jump. Let go before jumping.<br>Avoid thorns. Stomp on thornbats or dash through them.<br>Bring nine fireflies to the final gate for a second ending.':
- (touch?'拖动摇杆移动，轻触羽翼跳跃。<br>第二章轻触双箭头冲刺，第三章长按羽翼滑翔。':'A / D 或 ← → 移动　 ·　 空格跳跃<br>第二章按 Shift 或 X 冲刺　 ·　 第三章长按空格滑翔<br>Esc 暂停　 ·　 R 回到灯旁　 ·　 M 切换声音'+(desktop?'　 ·　 F11 全屏':''))+'<br><br>'+(touch?'按住星环':'按住 E')+' 荡过锚点，星锁变青后松手。<br>击败烬羽后解锁二段跳。挂绳时须先松手再跳。<br>避开荆棘，踩落刺蝠或用冲刺击散它。<br>集齐九枚金色萤火，再穿过最后的月门。'
+ '<br><br>'+(touch?'Hold the ring':'Hold E')+' to swing. Release beyond the anchor to fly.<br>Climb the first gold trail to double jump. Let go before jumping.<br>Avoid thorns. Stomp on thornbats or dash through them.<br>Bring nine fireflies to the final gate for a second ending.':
+ (touch?'拖动摇杆移动，轻触羽翼跳跃。<br>第二章轻触双箭头冲刺，第三章长按羽翼滑翔。':'A / D 或 ← → 移动　 ·　 空格跳跃<br>第二章按 Shift 或 X 冲刺　 ·　 第三章长按空格滑翔<br>Esc 暂停　 ·　 R 回到灯旁　 ·　 M 切换声音'+(desktop?'　 ·　 F11 全屏':''))+'<br><br>'+(touch?'按住星环':'按住 E')+' 荡过锚点，星锁变青后松手。<br>初月径向左折返，登顶解锁二段跳。挂绳时须先松手再跳。<br>避开荆棘，踩落刺蝠或用冲刺击散它。<br>集齐九枚金色萤火，再穿过最后的月门。'
  dialog(tr('旅途指南','Field Guide'),description+'<br>'+pulseKey()+tr(' 长按至金色松开攻击，轻点敲钟、破障、反弹。',' · Hold until gold to attack. Tap for bells, barriers and parries.'),[[tr('知道了','Understood'),home]],persistent?tr('进度自动保存在当前设备','Progress is saved on this device'):tr('当前环境仅保留本次旅程','Progress lasts for this session only'))
 }
 localize()

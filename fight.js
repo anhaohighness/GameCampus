@@ -7,10 +7,10 @@ const surfaces=[
 ]
 function prologue(){
  const path=[[0,330,531],[445,1050,473],[1610,372,296,'end']].map(([x,w,y,tag],i)=>({x,w,y,i,tag,k:i,gap:i?115:0}))
- return {path,ledges:path,width:1982,bg:'forest',hints:[],name:tr('萤灯试炼','First Flight')}
+ return {path,ledges:path,orbs:[],width:1982,bg:'forest',hints:[],name:tr('萤灯试炼','First Flight')}
 }
 function floorType(s){
- const l=s.c.ledges.find(a=>Math.abs(a.y-s.b.bottom)<9&&s.b.center.x>a.x-16&&s.b.center.x<a.x+a.w+16)
+ const l=s.c.ledges.find(a=>a.floor.body.enable&&Math.abs(a.y-s.b.bottom)<9&&s.b.center.x>a.x-16&&s.b.center.x<a.x+a.w+16)
  return l?.material??-1
 }
 let stickAxis=0,stickID=null
@@ -49,9 +49,9 @@ function resetFight(s){
   boosted:0,slick:0,flying:0,helpTimer:0,helpCount:0,chargeReady:false,blade:null})
  if(s.bird){
   const b=s.bird
-  Object.assign(b,{life:s.trialWon?0:5,phase:'sleep',age:0,clock:0,round:0,hit:0})
+  Object.assign(b,{life:s.trialWon?0:wardens[s.z][2],aim:null,side:1,phase:'sleep',age:0,clock:0,round:0,hit:0})
   b.img.setPosition(1220,249).setVisible(false).clearTint();b.aura.visible=false
-  tune(0)
+  if(s.z!==2)b.img.visible=false
  }
  $('bossline').hidden=true;$('intro').hidden=true
 }
@@ -108,10 +108,10 @@ function gifts(s,dt){
   if(take||left<=0){icon.destroy();aura.destroy();s.gifts.splice(s.gifts.indexOf(it),1)}
  }
  const battle=(s.bird&&s.bird.life>0&&!['sleep','intro'].includes(s.bird.phase))||s.stag?.life>0
- if(battle&&(s.helpTimer+=dt)>=(s.stag?9:13)){
+ if(battle&&(s.helpTimer+=dt)>=(s.stag?9:s.z===9?10:s.z===6?11:13)){
   s.helpTimer=0;s.helpCount++
   const center=s.bird?930:343,offset=s.b.center.x<center?155:-155
-  const choice=s.hp<=s.maxHP*.65||s.helpCount%2?0:s.stag?3:1
+  const choice=s.hp<=s.maxHP*.65||s.helpCount%2?0:s.stag||s.z===9?3:1
   drop(s,center+offset,480,choice)
   s.tip(tr('援助落地　·　6 秒内拾取','A gift has fallen. Pick it up in 6s.'),1800)
  }
@@ -197,6 +197,7 @@ function combat(s,t,dt){
     const hit=(px,py)=>{
      s.landed=true;burst(s,px,py,24,0xffcb64,167);labelPop(s,px,py-30,tr('命中','HIT'),'#ffe392')
     }
+    guardHit(s,hit)
     for(const o of s.objects)if(o.tag==='bat'&&!o.gone&&insideBlade(s,o.img.x,o.img.y)){
      hit(o.img.x,o.img.y);drop(s,o.x,o.y);o.gone=true;o.aura.destroy();o.img.destroy()
     }
@@ -210,8 +211,8 @@ function combat(s,t,dt){
      hit(a.img.x,a.img.y);a.life--;a.hit=.25;s.helpTimer=0
      if(!a.life){
       s.trialWon=true;a.phase='done';a.img.visible=a.aura.visible=false
-      s.cam.flash(430,255,222,149);data.feather=true;save();bell();tune(1)
-      s.tip(tr('获得轻羽　·　起跳后再跳一次，登上右侧月门','Feather earned. Jump twice to reach the gate.'),6400)
+      s.cam.flash(430,255,222,149);bell()
+      s.tip(tr('守卫已退 · 二段跳登上右侧月门','Jump twice to reach the gate.'),6400)
      }
     }
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
@@ -227,9 +228,9 @@ function raptor(s,dt){
  if(a.phase==='sleep'){
   if(x<490)return
   a.phase='intro';a.clock=2.35;s.hintTime=0;a.img.visible=a.aura.visible=true
-  $('intro').innerHTML=tr('序幕　/　初次交锋<br><b>烬羽巡猎者</b>','PRELUDE　/　FIRST HUNT<br><b>Ashwing</b>')
+  $('intro').innerHTML=woodTitle(s.z)+'　/　'+String(s.z+1).padStart(2,'0')+'<br><b>'+wardens[s.z][en?1:0]+'</b>'
   $('intro').hidden=false
-  tune(3);s.cam.shake(180,.003)
+  s.cam.shake(180,.003)
  }
  if(x>1324||x<471){const vy=b.velocity.y;b.reset(clamp(x,474,1322),b.center.y);b.setVelocity(0,vy)}
  if(a.phase==='intro'){
@@ -239,10 +240,12 @@ function raptor(s,dt){
   a.img.setDisplaySize(251-37*u,136+18*Math.sin(u*52))
   if(a.clock<=0){
    $('intro').hidden=true;a.phase='fight';a.clock=0;a.origin=834
-   s.tip(tr('面向它，蓄力至金色再松手。看见红线就侧移！','Face it. Release at gold. Dodge when the red line appears!'),4100)
+   s.tip(s.z===6?tr('铠钳挥出浪潮时起跳，落地近身蓄力','Jump the wave, then charge at close range.'):s.z===9?tr('冰柱会锁定脚下，横移避开再回身出招','Step out of the marked lane. Turn and strike.'):tr('面向它，蓄力至金色再松手。看见红线就侧移！','Face it. Release at gold. Dodge when the red line appears!'),4100)
   }
  }else{
   a.age+=dt;a.hit-=dt;a.clock+=dt
+  if(s.z!==2)warden(s,dt)
+  else{
   const fast=a.life<=2,span=fast?3.42:4.26
   if(a.clock>=span){a.clock=0;a.round++;a.origin=a.img.x;a.aim=null}
   const u=a.clock/span
@@ -263,7 +266,9 @@ function raptor(s,dt){
   if(a.hit>0)a.img.setTintFill(0xffffbc)
   else if(u>.35&&u<.79)a.img.setTint(0xff9975)
   else a.img.clearTint()
+  }
  }
+ if(s.z!==2)drawWarden(s)
  a.aura.setPosition(a.img.x,a.img.y)
 }
 function battleHUD(s){
@@ -281,7 +286,7 @@ function battleHUD(s){
  $('reload').textContent=s.casting?(f>=1?tr('松手','Release'):tr('蓄力','Charge')):s.rest?sec(s.rest)+'s':tr('就绪','Ready')
  $('pulse').classList.toggle('ready',s.rest===0)
  $('pulse').dataset.wait=s.rest?sec(s.rest):''
- const leap=!data.feather||s.bird?.life?tr('轻羽未解锁','Locked'):s.jumpCD?sec(s.jumpCD)+'s':s.extra?tr('轻羽就绪','Feather'):tr('落地恢复','Land')
+ const leap=!data.feather?tr('轻羽未解锁','Locked'):s.jumpCD?sec(s.jumpCD)+'s':s.extra?tr('轻羽就绪','Feather'):tr('落地恢复','Land')
  $('leap').textContent=leap;$('jump').dataset.wait=s.jumpCD?sec(s.jumpCD):''
  $('ground').textContent=mat<0?tr('空中','Air'):surfaces[mat][en?1:0]
  $('buff').textContent=[s.flying?tr('飞行 ','Flight ')+sec(s.flying):'',s.slick?tr('零摩擦 ','Slip ')+sec(s.slick):'',s.boosted?tr('加速 ','Gale ')+sec(s.boosted):''].filter(Boolean).join(' · ')
@@ -289,5 +294,5 @@ function battleHUD(s){
  $('reserve').textContent=s.hasWing?tr('Q · 星翎','Q · Wings'):''
  const a=s.bird||s.stag
  $('bossline').hidden=!a||!a.life||a.phase==='sleep'||a.phase==='intro'
- if(a?.life){$('bossname').textContent=s.bird?tr('烬羽巡猎者','ASHWING'):tr('守月之鹿','MOON KEEPER');$('bossbar').style.width=100*a.life/(s.bird?5:6)+'%'}
+ if(a?.life){$('bossname').textContent=s.bird?wardens[s.z][en?1:0]:tr('守月之鹿','MOON KEEPER');$('bossbar').style.width=100*a.life/(s.bird?wardens[s.z][2]:6)+'%'}
 }

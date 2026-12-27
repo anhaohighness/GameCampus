@@ -1,24 +1,54 @@
-![舞星 · The Dancing Star · 1.4](docs/aurora.svg)
+![舞星 · The Dancing Star · 1.5](docs/aurora.svg)
 
-<p align="center"><b>当烬羽俯冲，等刃光染成金色。</b><br>一段穿过月照林、回声晶窟与朝云渡的单人旅程。</p>
+<p align="center"><b>有些路，要转身才能看见。</b><br>从暮秋走进雨岩峡，踏过镜霜湖，奔向月晶境。</p>
 <p align="center">
-  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4.0/DancingStar.exe"><img width="23%" alt="Windows EXE · x64" src="docs/Windows.svg"></a>
-  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4.0/DancingStar.apk"><img width="23%" alt="Android APK · 8+" src="docs/Android.svg"></a>
-  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4.0/DancingStar.html"><img width="23%" alt="Browser HTML · 离线" src="docs/Browser.svg"></a>
-  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4.0/ios/DancingStar-iOS.zip"><img width="23%" alt="iOS XCODE · 16+" src="docs/iOS.svg"></a>
+  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.5.0/DancingStar.exe"><img width="23%" alt="Windows EXE · x64" src="docs/Windows.svg"></a>
+  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.5.0/DancingStar.apk"><img width="23%" alt="Android APK · 8+" src="docs/Android.svg"></a>
+  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.5.0/DancingStar.html"><img width="23%" alt="Browser HTML · 离线" src="docs/Browser.svg"></a>
+  <a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.5.0/ios/DancingStar-iOS.zip"><img width="23%" alt="iOS XCODE · 16+" src="docs/iOS.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.4.0/DancingStar-source.zip">↓ 源码包</a>　 ·　<a href="builds/v1.4.0/SHA256SUMS.txt">校验值</a>　 ·　<a href="docs/iOS.md">iPhone 试玩</a>　 ·　<a href="raptor.mp3">♫ 烬羽</a>　 ·　<a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/anhaohighness/GameCampus/raw/main/builds/v1.5.0/DancingStar-source.zip">↓ 源码包</a>　 ·　<a href="builds/v1.5.0/SHA256SUMS.txt">校验值</a>　 ·　<a href="docs/iOS.md">iPhone 试玩</a>　 ·　<a href="raptor.mp3">♫ 烬羽</a>　 ·　<a href="#english">English</a></p>
 
-![序幕实机画面 · 烬羽巡猎者与蓄力扇刃](docs/duel.jpg)
+![初月径 · 向右，折返，再登上树冠](docs/turn.jpg)
+
+## 先向左，再向上
+
+第一关先用单跳。踩亮金色标记，向右跳上一层，转身落到左上方，再折回右侧登顶。**轻羽在这里解锁**。从树冠下到林间时，第二次跳跃可以帮你修正落点。已有进度的玩家保留轻羽。
 
 <table>
-<tr><td width="50%" valign="top"><img src="docs/chimes.jpg" alt="石钟台与触控摇杆"><h3>Ⅰ　听见石钟</h3>踩上石钟下方的平台，按亮起的音序折返。19 组钟阵有四种地形，冰面上记得提早收力。</td>
-<td width="50%" valign="top"><img src="docs/keeper.jpg" alt="守月之鹿"><h3>Ⅱ　归还月光</h3>金光靠近时轻点反弹，红刺则跃过。找回三条支路的记忆，守月之鹿一战最多可有 160 点生命。</td></tr>
+<tr><td width="50%" valign="top"><img src="docs/relay.jpg" alt="棘眼守卫与双陷阱"><h3>两段危险，一处落脚点</h3>站在左侧蓄力。起跳后看准棘眼进入扇区再松手，踩亮中继板，等锯轮离开落点再起跳。两段陷阱无法靠一次二段跳清掉。</td>
+<td width="50%" valign="top"><img src="docs/chimes.jpg" alt="沉钟滩"><h3>错层石钟与悬压闸</h3>石钟要按音序折返。碰到悬压闸，先看闸底灯色。红光后会下砸，等它回升再抢占中央落脚点。</td></tr>
 </table>
 
-## 第一战 · 烬羽试炼
+## 四位守关者
 
-新存档先进入序幕。已有进度的玩家可以从「章节选择」重玩。跳上木台，等巡猎者靠近正前方，按住 **F** 或扇刃键，扇区变金后松开。它亮起红线时，朝旁边让开。命中五次，取得轻羽，二段跳登上右侧月门。
+第一章主路按第 03、07、10、14 关安排守关战。前三场由本关终点进入，自动记录进场位置。打开林间地图，王冠标记对应守关地点。
+
+<table>
+<tr><td width="50%"><img src="docs/duel.jpg" alt="烬羽"><br><b>03　折枝谷 · 烬羽巡猎者</b><br>红线预判俯冲。引开它，再回身蓄力。</td><td width="50%"><img src="docs/tide.jpg" alt="潮汐铠王"><br><b>07　灰羽庭 · 潮汐铠王</b><br>铠钳敲地掀起浪头。跳过冲击波，再靠近反击。</td></tr>
+<tr><td><img src="docs/frost.jpg" alt="镜霜织母"><br><b>10　眠根深处 · 镜霜织母</b><br>冰柱会锁定站位。提早收力，离开预警带后回身出击。</td><td><img src="docs/keeper.jpg" alt="守月之鹿"><br><b>14　守月之鹿</b><br>反弹金光，跳过红刺。三段记忆最多让你带着 160 HP 进入鹿战。</td></tr>
+</table>
+
+## 四片区域，四首主题曲
+
+| 主路 | 地域 | 常规地板 · 松手制动 | 区域主题 |
+|---|---|---|---|
+| 01–03 | 暮秋林 · 飘叶 | 枫叶 · 66 px | [雨眠之地](rain.mp3) |
+| 04–07 | 雨岩峡 · 雨幕 | 水岩 · 111 px | [水的记忆](water.mp3) |
+| 08–10 | 镜霜湖 · 落雪 | 霜晶 · 145 px | [烬羽](raptor.mp3) |
+| 11–14、回声晶窟与朝云渡 | 月晶境 · 晶屑 | 紫辉 · 87 px | [荆棘之冠](crown.mp3) |
+
+支路继承出发地主题。青铜用于开门踏板，不再轮换随机平台。表内距离按每秒 60 步、满速 365 px/s 实测。同一区域不会因进战、重生或过关更换曲目。
+
+## 菜单与退出
+
+中文和英文主界面都显示五行菜单。选择「操作说明」查看当前设备的操作方式。在主界面点最下面一行「退出游戏」，或在关卡中点暂停 → 退出游戏，再点「确认退出」。取消可返回原菜单。重新打开后从最近金灯、路段起点或守关战入口继续。
+
+iPhone 和 iPad 确认退出后停止游戏和音乐。看到「游戏已结束」后，从屏幕底边向上轻扫即可回到主屏幕；有主屏幕按钮的机型也可以按一下按钮。[Apple 手势说明](https://support.apple.com/zh-cn/guide/ipad/ipadab6772b8/ipados)
+
+[查看中文主界面](docs/ipad-home.jpg) · [查看结束画面](docs/ipad-end.jpg)
+
+## 操作
 
 | 动作 | 键盘 | 触控与时机 |
 |---|---|---|
@@ -39,19 +69,7 @@
 | 回复 35 HP | 6 秒加速 | 4 秒零摩擦 | 存一次飞行，持续 4 秒 |
 | 18% | 12% | 8% | 2.5% |
 
-小怪击败后按表内概率掉落一件，8 秒后消失。若连续 13 秒没打中烬羽，或 9 秒未伤到守月之鹿，场内会落下援助，**6 秒内拾取**。普通受击有 1.3 秒保护，生命耗尽或坠落会回到灯旁。
-
-<details><summary><b>查看 12 种地表的实测制动距离</b></summary>
-
-从同样的 365 px/s 跑速松开方向，使用每秒 60 步物理模拟，取整至游戏像素。游戏左上角会显示当前地表。
-
-<table>
-<tr><td width="25%" align="center"><img src="art/ledge0.webp" width="180" alt="绒苔"><br><b>绒苔</b> · 41 px</td><td width="25%" align="center"><img src="art/ledge1.webp" width="180" alt="秋木"><br><b>秋木</b> · 58 px</td><td width="25%" align="center"><img src="art/ledge2.webp" width="180" alt="霜晶"><br><b>霜晶</b> · 145 px</td><td width="25%" align="center"><img src="art/ledge3.webp" width="180" alt="紫辉"><br><b>紫辉</b> · 87 px</td></tr>
-<tr><td width="25%" align="center"><img src="art/ledge4.webp" width="180" alt="枫叶"><br><b>枫叶</b> · 66 px</td><td width="25%" align="center"><img src="art/ledge5.webp" width="180" alt="青铜"><br><b>青铜</b> · 75 px</td><td width="25%" align="center"><img src="art/ledge6.webp" width="180" alt="水岩"><br><b>水岩</b> · 111 px</td><td width="25%" align="center"><img src="art/ledge7.webp" width="180" alt="伞菌"><br><b>伞菌</b> · 48 px</td></tr>
-<tr><td width="25%" align="center"><img src="art/ledge8.webp" width="180" alt="熔壳"><br><b>熔壳</b> · 35 px</td><td width="25%" align="center"><img src="art/ledge9.webp" width="180" alt="刺根"><br><b>刺根</b> · 32 px</td><td width="25%" align="center"><img src="art/ledge10.webp" width="180" alt="云羽"><br><b>云羽</b> · 54 px</td><td width="25%" align="center"><img src="art/ledge11.webp" width="180" alt="琥珀"><br><b>琥珀</b> · 27 px</td></tr>
-</table>
-
-</details>
+小怪击败后按表内概率掉落一件，8 秒后消失。四场 Boss 战的僵持援助分别在 13、11、10、9 秒未命中时触发，**6 秒内拾取**。普通受击有 1.3 秒保护，生命耗尽或坠落会回到灯旁。
 
 ## 旅程与原声
 
@@ -64,15 +82,15 @@
 ## 选择平台
 
 - **Windows 10 / 11 x64**　将 EXE 放在可写文件夹，使用 .NET Framework 和 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。进度在程序旁的 GameData。客户端未做商业代码签名。
-- **Android 8+**　使用近期的 Android System WebView。正式版包名 studio.lumentide.rain，版本 1.4，沿用旧签名。
+- **Android 8+**　使用近期的 Android System WebView。正式版包名 studio.lumentide.rain，版本 1.5，沿用旧签名。
 - **离线 HTML**　下载后双击文件，在 Chrome 或 Edge 中运行。移动端使用横屏。不同设备的存档独立。
-- **iPhone / iPad 16+**　按钮下载的是含离线资源的 Xcode 项目。可在 Windows 上双击 Play-on-iPhone.cmd 用局域网 Safari 试玩。真机安装需 Apple 签名。[详细步骤](docs/iOS.md) · [工程校验](builds/v1.4.0/ios/SHA256SUMS.txt)
+- **iPhone / iPad 16+**　按钮下载的是含离线资源的 Xcode 项目。可在 Windows 上双击 Play-on-iPhone.cmd 用局域网 Safari 试玩。真机安装需 Apple 签名。[详细步骤](docs/iOS.md) · [工程校验](builds/v1.5.0/ios/SHA256SUMS.txt)
 
 <details><summary><b>开发者 · Phaser 3.90.0 / 构建与测试</b></summary>
 
 ## 重建
 
-在仓库根目录使用 Node.js 20+ 运行 `node build.cjs`，无需安装 npm 依赖。输出 dist/index.html 已内联游戏引擎、字体、图片和配乐，无需服务器。原有章节见 chapters.js。月照林的路线与叙事在 woods.js，回响与地图在 echo.js，守关战见 keeper.js。机关与刺蝠见 mechanisms.js，新增敌人见 creatures.js。战斗、地面与摇杆在 fight.js，主场景在 game.js，界面翻译在 lang.js。
+在仓库根目录使用 Node.js 20+ 运行 `node build.cjs`，无需安装 npm 依赖。输出 dist/index.html 已内联游戏引擎、字体、图片和配乐，无需服务器。原有章节见 chapters.js。月照林的路线与叙事在 woods.js，回响与地图在 echo.js，守关战见 keeper.js。机关与刺蝠见 mechanisms.js，新增敌人见 creatures.js。分区、折返与复合陷阱见 journey.js，战斗、制动与摇杆见 fight.js，主场景在 game.js，界面翻译在 lang.js。
 
 Windows 版需要 64 位 Windows、.NET Framework 4.8 和 [Microsoft.Web.WebView2 1.0.3537.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3537.50) 解压后的 SDK。以下示例假定 SDK 解压至仓库旁的 websdk 文件夹。在仓库根目录使用 PowerShell 7 执行以下命令。
 
@@ -95,6 +113,8 @@ Android 构建需要 Android SDK Build Tools 35、android-35 的 android.jar 和
 
 ## English
 
-Defeat Ashwing to unlock the second jump. Hold F facing the hunter, release when gold, then dodge the red line. Tap F at bells, embers or incoming gold shots. Move with A / D, jump with Space and hold E to swing. Release the thread before jumping. Use Q for a stored four-second flight. Chapter II adds a dash and Chapter III adds gliding. Press L to change language or Esc to pause.
+Select Quit Game at the bottom of the main or pause menu and confirm to stop play and audio. On iPad, swipe up from the bottom to go Home.
+
+Follow the gold steps right, back left and up in the first trail to unlock a second jump. Bosses guard trails 03, 07, 10 and 14. On a twin trap deck, defeat the sentry and land on the bronze plate before the next jump. Hold F facing the hunter, release when gold, then dodge the red line. Tap F at bells, embers or incoming gold shots. Move with A / D, jump with Space and hold E to swing. Release the thread before jumping. Use Q for a stored four-second flight. Chapter II adds a dash and Chapter III adds gliding. Press L to change language or Esc to pause.
 
 Windows, Android and HTML run offline. The iOS download contains an Xcode project and a local Safari preview. Device installation requires signing.

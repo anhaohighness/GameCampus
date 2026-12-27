@@ -9,11 +9,12 @@ const path=require('path')
  await p.waitForSelector('#play',{timeout:8500})
  await p.click('#play');await p.waitForSelector('#hud')
  await p.evaluate(()=>{
-  game.loop.stop();data.feather=true
+  game.loop.stop()
   let clock=performance.now()
   function step(n=1){while(n-->0)game.headlessStep(clock+=1000/60,1000/60)}
   const act=(k,on)=>{if(on&&!held[k])push(k);if(!on&&held[k])lift(k)}
   window.route=(z,chapter=0)=>{
+   if(chapter||z)data.feather=true
    if(chapter)launch(chapter,0)
    else visit(z)
    step(18)
@@ -80,9 +81,67 @@ const path=require('path')
      }
      if(s.stag.life)throw Error('boss timeout')
     }
+    function pocket(r,prev){
+     const aim=(x,go=1)=>{
+      const sign=Math.sign(x-dx())
+      for(let i=0;i<200&&(x-dx())*sign>0;i++)tick(sign)
+     }
+     const cross=(src,dest)=>{
+      const sign=dest.x>src.x?1:-1
+      aim(src.x+(sign>0?src.w-15:15))
+      if(Math.sign(b.velocity.x)!==sign)tick(sign)
+      const point=dest.x+(dest.deck?92:dest.w/2)
+      const dbl=src.y-dest.y>131
+      if(dbl)while(s.jumpCD>0)tick()
+      for(let n=0;n<110;n++){
+       tick(sign*(point-dx())>34?sign:0,n===0&&!(r.kind==='helix'&&dest===r.steps[4])||dbl&&n===21)
+       if(n>6&&b.blocked.down)break
+      }
+      if(Math.abs(b.bottom-dest.y)>5)throw Error('room step '+r.steps.indexOf(dest)+' goal '+[dest.x,dest.y]+' stage '+r.stage)
+     }
+     if(r.fold){
+      for(const d of r.steps){cross(prev,d);prev=d}
+     }else{
+      cross(prev,r.deck)
+      const X=r.X
+      while(s.jumpCD>0||s.rest>0)tick()
+      for(let j=0;j<2;j++)for(let attempt=0;attempt<4;attempt++){
+       while(s.jumpCD>0||!j&&s.rest>0)tick()
+       if(attempt)for(let k=0;k<16;k++)tick()
+       if(!j&&r.press){
+        for(let k=0;k<152;k++){
+         const phase=(s.elapsed*.00046+.13)%1
+         if(phase>.76&&phase<.81)break
+         tick()
+        }
+       }
+       aim(X+(j?585:159))
+       for(let n=0;n<119;n++){
+        const dst=X+(j?996:525)
+        tick(dx()<dst-36?1:0,n===0||n===(j?22:41),!r.press&&!j&&n<39)
+        if(b.blocked.down&&n>5)break
+       }
+       if(r.done&&(!j||dx()>=X+895))break
+       if(attempt===3)throw Error('pair '+j+' at '+(dx()-X)+' dead '+r.dead+' hp '+s.hp)
+       if(dx()>X+265&&!j&&!r.press){
+        while(s.rest>0)tick()
+        tick(1,true,true)
+        for(let v=0;v<30;v++)tick(1,false,true)
+        tick(1)
+        for(let v=0;v<32;v++)tick(dx()<X+514?1:0)
+        if(r.done)break
+       }
+      }
+      cross(r.deck,r.steps.at(-1))
+     }
+     if(!r.done)throw Error('missed lock '+r.stage)
+     return r.steps.at(-1)
+    }
     for(let j=1;j<c.path.length;j++){
      at=j
-     const l=c.path[j-1],d=c.path[j]
+     let l=c.path[j-1],d=c.path[j]
+     const room=c.rooms.find(r=>r.index===j-1)
+     if(room)l=pocket(room,l)
      const q=c.choirs?.find(q=>q.bells[0]===l)
      if(q){play(q);j++;continue}
      if(l.core){walk(l.core.x-38);while(s.rest>0)tick();tick();tick(0,false,true);tick()}
@@ -93,9 +152,13 @@ const path=require('path')
      if(d.tag==='thorn'){walk(d.x+d.w/2-123);jump(d,d,d.x+d.w-41)}
     }
     walk(s.finish);step(chapter===2?465:85)
+    if(!chapter&&wardens[z]){
+     if(!level.trial||level.z!==z)throw Error('no boss')
+     return [z,chapter,'OK','arena',s.elapsed,s.hp]
+    }
     if(state!=='modal')throw Error('no exit '+state)
     return [z,chapter,'OK',Math.round(s.elapsed),s.falls,s.hp,s.pack.length,s.objects.filter(o=>o.tag==='bat').length,s.gates.length,c.choirs?.length,c.wind?.length,c.orbs?.length]
-   }catch(e){return [z,chapter,at,e.message,dx(),Math.round(b.bottom),c.path[at]?.tag||'',c.path[at]?.x,c.path[at]?.y, s.stag?.life]}
+   }catch(e){return [z,chapter,at,e.message,dx(),Math.round(b.bottom),c.path[at]?.tag||'',c.path[at]?.x,c.path[at]?.y, s.stag?.life,s.hp]}
   }
  })
  for(const z of process.argv.slice(2).length?process.argv.slice(2).map(Number):[...Array(17).keys(),-1,-2]){
@@ -104,4 +167,3 @@ const path=require('path')
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,600));process.exitCode=1})
-

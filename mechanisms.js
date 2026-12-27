@@ -20,7 +20,7 @@ function makeMechanisms(s){
   for(const i of s.c.plates)pad(i,Math.max(1.1,2.5-s.z*.11))
   for(const i of s.c.cracks)s.fragile.push({l:path[i],limit:s.z<6?1.25:.94,phase:'solid',clock:0})
   setupWood(s)
- }else if(s.idx===0){ring(0,66,247,false);ring(5,241,132)}
+ }else if(s.idx===0){ring(5,241,132)}
  if(s.idx===1){pad(1,2.7);ring(5,259,184);pad(15,2.3)}
  if(s.idx===2){pad(4,2.1);ring(17,248,192);ring(17,766,104)}
  for(const j of [[],[11,16],[6,15]][s.idx]){
@@ -28,7 +28,7 @@ function makeMechanisms(s){
  }
 }
 function restoreDevices(s){
- if(s.z)resetWood(s)
+ if(s.z&&!s.trial)resetWood(s)
  for(const w of s.winds){w.ridden=false;w.last=-100;w.charge=0}
  s.attached=null;s.fly=0;s.rehook=0;s.lastRing=null;for(let g of s.gates)g.passed=false;s.remind=-1;s.latchReady=true;s.thread.clear()
  for(const a of s.rings)a.lit=false
@@ -93,6 +93,8 @@ function advise(s,msg){
 }
 function devices(s,dt,t){
  const b=s.b,x=b.center.x,y=b.center.y,ink=s.ink
+ updateRooms(s,t)
+ if(s.dying)return
  const ground=b.blocked.down||b.touching.down
  let ready=false
  for(const a of s.rings){
