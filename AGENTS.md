@@ -2,7 +2,7 @@
 
 ## Cocos native client
 
-Use main for development. Run npm run check and npm run check:art in the full checkout. Use npm run build -- <platform> for native exports. For each release, update the README downloads and verification notes together with the versioned builds and record outstanding checks in HANDOFF.md. Keep packaged clients off main.
+Use main for development and handoffs. Append each stage to HANDOFF.md on main and keep its own commit. Do not create a separate handoff branch. Run npm run check and npm run check:art in the full checkout. Use npm run build -- <platform> for native exports. For each release, update the README downloads and verification notes together with the versioned builds and record outstanding checks in HANDOFF.md. Keep packaged clients off main.
 
 For the native migration, open the repository root with Creator 3.8.7 and follow
 NATIVE.md and HANDOFF.md. Use assets/resources/campaign.json for geometry. Run npm test and npm run map after edits. Keep the Windows EXE, Android and iOS clients on the shared scene and

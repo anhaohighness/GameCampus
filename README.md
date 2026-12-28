@@ -32,5 +32,5 @@ npm run build -- ios
 ## 仓库与交接
 
 - `main` 用于开发。游戏脚本位于 [assets/scripts](assets/scripts)，原生模板位于 [native/engine](native/engine)，三端共用 [构建配置](tools/native.json)。
-- [阶段交接记录](HANDOFF.md) 保留五个阶段的改动和验证范围。`handoff/cocos-stages` 用于查阅历史记录。
+- 在 `main` 的[交接记录](HANDOFF.md)查看五个阶段的改动、验证范围和待办事项。后续交接也更新同一份文件。
 - [战役设计](design/gameplay/STAR-RETURN.md) · [剧情](design/narrative/README.md) · [早期设计与素材](design/archive)。旧网页客户端可从历史提交 `1a25469` 查看。
