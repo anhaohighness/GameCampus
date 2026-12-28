@@ -1499,7 +1499,7 @@ function hintFor(s){
  if(s.trial)return s.z===2?tr('红线锁定后躲开，等它低头再蓄力','Dodge the red line. Charge when it bows.'):woodHelp(s.z)
  const key=touch?tr('星环','Ring'):'E'
  switch(s.z){
-  case 0:return data.feather?tr('轻羽已醒 · 在空中再跳一次','Jump again in the air.'):tr('先往右跳，再向左上方折返取轻羽','Leap right, then climb back left to the feather.')
+  case 0:return data.feather?tr('轻羽已醒 · 在空中再跳一次','Jump again in the air.'):tr('跟着金色萤光向右跳','Follow the golden lights to the right.')
   case 1:return tr('按住 ','Hold ')+key+tr('，荡至青光时松手',' and release on blue.')
   case 2:if(campaign)return tr(touch?'按住扇刃，摇杆瞄准，金色时松开':'按住 F，WASD 八向瞄准，变金后松开',touch?'Hold Blade. Aim with the stick and release on gold.':'Hold F. Aim with WASD. Release on gold.')
    return tr('面向刺蝠，按住 ','Face the bat. Hold ')+pulseKey()+tr(' 至金色再松开',' until gold, then release.')
@@ -1661,7 +1661,40 @@ function shiftTile(s,m,dt){
   }
  }else for(let i=-2;i<=2;i++)g.fillStyle(col,.84).fillTriangle(x+37*i-6,y+12,x+37*i+6,y+12,x+37*i,y+23)
 }
+// Show the next leap only from the player's current branch. A jump in
+// progress keeps its cue until landing, so turning in the air never flips it.
+function showRoute(s,t){
+ const routes=s.c.plan.guides
+ if(!routes)return
+ const ground=s.b.support
+ if(ground){
+  const cue=routes.find(([i])=>ground.i===i)
+  if(cue&&cue!==s.routeCue){
+   if(!s.seenCues)s.seenCues=new Set()
+   if(!s.seenCues.has(cue)){s.tip(cue[en?3:2],2100);s.seenCues.add(cue)}
+  }
+  s.routeCue=cue
+ }
+ if(!s.routeCue)return
+ const [source,destination]=s.routeCue
+ if(!s.z&&data.feather&&source>=2&&source<=4)return
+ const from=s.c.path[source],to=s.c.path[destination]
+ if(!to.enabled)return
+ const dir=to.x>from.x?1:-1
+ const a=dir>0?from.x+from.w-36:from.x+36
+ const b=dir>0?to.x+50:to.x+to.w-50
+ const g=s.ink
+ for(let i=1;i<=6;i++){
+  const u=i/7,x=a+(b-a)*u,y=from.y+(to.y-from.y)*u-28-Math.sin(Math.PI*u)*60
+  const k=data.reduced?.72:.65+.32*Math.sin(t*4-i*.9)
+  g.fillStyle(0xffaf37,.22*k).fillCircle(x,y,9)
+  g.fillStyle(0xffeb98,k).fillCircle(x,y,3)
+ }
+ const y=to.y-28
+ g.lineStyle(2.5,0xffefb0,.94).lineBetween(b-dir*8,y-7,b,y).lineBetween(b,y,b-dir*8,y+7)
+}
 function previewDevices(s,dt,t){
+ showRoute(s,t)
  if(campaign)campaignDevices(s,dt,t)
  for(const m of s.shifts)shiftTile(s,m,dt)
  for(const w of s.wicks)hangingLight(s,w,dt,t)
@@ -1674,7 +1707,6 @@ function previewDevices(s,dt,t){
     const x=img.x+d*(42-6*n),y=img.y+13*n
     g.fillStyle(0xffedbe,.97).fillTriangle(x,y,x-20*d,y-3,x+10*d,y-23)
    }
-   if(s.b.center.x>1350&&s.b.center.x<2010)advise(s,tr('沿左上方树枝折返，触碰金羽','Climb back left and touch the golden feather.'))
    if(Math.hypot(s.b.center.x-img.x,s.b.center.y-img.y)<65){
     data.feather=true;save();bell();burst(s,img.x,img.y,29,0xffffc4)
     s.tip(tr('轻羽觉醒 · 空中再跳一次','Feather awakened. Jump again in midair.'))
@@ -1692,7 +1724,7 @@ function scenery(s,dt,t){
  const cam=s.cam,w=cam.width,h=cam.height,range=Math.max(0,s.c.width-w)
  const reduced=data.reduced
  const x=s.b.center.x
- const focus=campaign&&s.c.plan.turn&&x>s.c.plan.turn[0]&&x<s.c.plan.turn[1]?s.c.plan.turn[2]:!s.z&&!data.feather&&x>1360&&x<2120?1570:x+(reduced?0:120*s.face)
+ const focus=campaign&&s.c.plan.turn&&x>s.c.plan.turn[0]&&x<s.c.plan.turn[1]?s.c.plan.turn[2]:!s.z&&!data.feather&&x>1180&&x<2120?1590:x+(reduced?0:120*s.face)
  const target=clamp(focus-w/2,0,range)
  cam.scrollX+=(target-cam.scrollX)*(1-Math.exp(-6.5*dt))
  const tex=s.bg,scale=Math.max(w/tex.width,(h+16)/tex.height)
@@ -1880,6 +1912,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  resetAtLamp(){
   const p=this.c.path[this.cp],x=this.cp?p.x+p.w/2:135
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
+  this.routeCue=null
   this.cam.scrollX=clamp(x-415,0,this.c.width-1280)
   Object.assign(this,{coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
   this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this);resetRooms(this)
