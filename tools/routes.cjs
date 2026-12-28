@@ -9,7 +9,7 @@ function label(x,y,str,size,color){draw(`<text x="${x}" y="${y}" fill="${color}"
 function rect(x,y,w,h,col,r=3){draw(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${col}"/>`)}
 const gold='#ffcf70',green='#73e0bf',paper='#f3eee3',rose='#ff8e78',dim='#93adbf'
 label(52,68,'舞星   /   星归     ·     关卡剖面',38,paper)
-label(52,107,'12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印。',20,dim)
+label(52,107,'12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印，紫色音符对应音墙。',20,dim)
 ;[[paper,'常规平台'],[rose,'碎裂、翻转或消隐'],[green,'下层返回点'],[gold,'存档灯']].forEach(([col,t],i)=>{
  const x=[696,895,1193,1420][i];rect(x,48,33,7,col);label(x+45,58,t,19,col)
 })
@@ -29,6 +29,14 @@ for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).con
   }
  }
  label(65,row+115,c.enemies.length+' 处遭遇',15,dim)
+ if(c.notes){
+  for(const [,i] of c.notes.keys){
+   const a=c.steps[i]
+   label(mid(a)-6,y(a[2])-15,'♪',19,'#ecadff')
+  }
+  const gate=c.steps[c.notes.gate]
+  rect(x0+(gate[0]+gate[1]-40)*w,row+18,3,99,'#ecadff')
+ }
  for(const [i] of c.enemies){
   const a=c.steps[i]
   draw('<circle cx="'+mid(a)+'" cy="'+(y(a[2])-9)+'" r="4" fill="'+rose+'"/>')

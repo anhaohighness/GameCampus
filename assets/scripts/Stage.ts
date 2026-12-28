@@ -96,7 +96,7 @@ export class Stage {
 }
 
 // Both the touch controls and the ribbon read the same live ability state.
-export function canDash(s:any){return !!(s.c.tier&&!s.trial&&!s.stag)}
+export function canDash(s:any){return !!s.c.tier}
 export function travelBadges(s:any,d:any,tr:any){
     const slots:{name:string,kind:string,ready:boolean,lit:boolean}[]=[]
     function add(kind:string,name:string,ready=true,lit=false){slots.push({kind,name,ready,lit})}

@@ -948,11 +948,23 @@
         true
       ]
     ],
-    "notes": [
-      9,
-      10,
-      11
-    ],
+    "notes": {
+      "gate": 67,
+      "keys": [
+        [
+          "swing",
+          3
+        ],
+        [
+          "guard",
+          22
+        ],
+        [
+          "perch",
+          35
+        ]
+      ]
+    },
     "guides": [
       [
         4,
@@ -963,8 +975,8 @@
       [
         9,
         10,
-        "顺着高低枝敲响三只钟",
-        "Ring the three bells in order."
+        "下到谷底，击败带音符的金角甲",
+        "Find the marked beetle in the valley."
       ],
       [
         20,
@@ -3798,7 +3810,28 @@
     ],
     "wind": [
       60
-    ]
+    ],
+    "notes": {
+      "gate": 69,
+      "keys": [
+        [
+          "guard",
+          18
+        ],
+        [
+          "swing",
+          22
+        ],
+        [
+          "perch",
+          38
+        ],
+        [
+          "wind",
+          60
+        ]
+      ]
+    }
   },
   "C2-04": {
     "index": 9,
@@ -5509,7 +5542,28 @@
         35,
         37
       ]
-    ]
+    ],
+    "notes": {
+      "gate": 72,
+      "keys": [
+        [
+          "wind",
+          8
+        ],
+        [
+          "perch",
+          35
+        ],
+        [
+          "swing",
+          47
+        ],
+        [
+          "guard",
+          50
+        ]
+      ]
+    }
   },
   "C3-03": {
     "index": 12,

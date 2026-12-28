@@ -5,7 +5,7 @@ const story=require('../design/narrative/story.json')
 const routes=require('../assets/resources/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
-const source=stripTypeScriptTypes(read('Journey.ts')).replace(/from '\.\/(Motion|Stage)'/g,(_,k)=>"from '"+moduleURL(stripTypeScriptTypes(read(k+'.ts')))+"'")
+const source=stripTypeScriptTypes(read('Journey.ts')).replace(/from '\.\/(Motion|Stage|Encounter)'/g,(_,k)=>"from '"+moduleURL(stripTypeScriptTypes(read(k+'.ts')))+"'")
 async function run(){
  const {createJourney}=await import(moduleURL(source))
  const mem=new Map(),wardens={2:true,6:true,9:true},guardian=13
@@ -62,7 +62,7 @@ async function run(){
  }
  console.log('OK named lanterns',restoredLights)
  // Independent input checks starting from named saves, outside the timed routes.
- for(const [id,lantern] of [['C1-02','bells'],['C1-03','nest']]){
+ for(const [id,lantern] of [['C1-02','trail-C1-02-12'],['C1-03','nest']]){
   mem.set(saveKey,JSON.stringify({stage:id,lantern,cleared:Object.keys(routes),active:0}))
   const game=createJourney(host,story,routes)
   game.start()
@@ -74,18 +74,28 @@ async function run(){
   for(let i=0;i<55;i++)tick()
   const walk=x=>{for(let n=0;n<120&&b.center.x<x;n++)tick(true)}
   if(id==='C1-02'){
-   assert(!s.hasWing)
-   for(const {x,l} of s.chimes){
-    const prev=s.c.path[l.i-1]
-    walk(prev.x+prev.w-25)
-    for(let n=0;n<95;n++){
-     tick(b.center.x<x-27,n===0)
-     if(n>4&&b.blocked.down)break
-    }
-    assert.equal(b.support,l)
-    tick(false,false,true);tick()
+   const q=s.melody
+   for(let i=0;i<96;i++)tick(true,i===9||i===31)
+   assert(!q.open&&!s.leaving&&b.center.x<=q.x-28&&b.center.x>q.x-38)
+   tick(false,false,true);tick()
+   assert.equal(s.hunt.kind,'swing')
+   assert.equal(s.cp,2)
+   const src=s.c.path[2],ring=s.rings.find(r=>r.i===3)
+   walk(src.x+src.w-24)
+   for(let n=0;n<90;n++){
+    tick(true,n===0)
+    if(n>5&&b.blocked.down)break
    }
-   assert.equal(s.hasWing,true)
+   walk(ring.x-290)
+   game.key('hook',true)
+   for(let n=0;n<120&&s.hunt;n++)tick(true)
+   game.key('hook',false)
+   assert(!s.hunt&&q.notes[0].lit&&!q.open)
+   assert.equal(s.cp,q.gate.i)
+   const copy=createJourney(host,story,routes)
+   copy.start()
+   assert(copy.level.melody.notes[0].lit&&!copy.level.melody.open)
+   assert.equal(copy.level.cp,q.gate.i)
   }else{
    const edge=i=>s.c.path[i].x+s.c.path[i].w
    walk(edge(6)-24)
@@ -102,7 +112,28 @@ async function run(){
    assert(s.dying&&!s.rings[0].lit)
   }
  }
- console.log('OK three-bell wing reward and blocked untethered double jump')
+ console.log('OK locked note wall and return path and blocked untethered double jump')
+ for(const id of ['C1-03','C2-02','C2-04','C3-04']){
+  mem.set(saveKey,JSON.stringify({stage:id,cleared:Object.keys(routes),active:0,duel:true}))
+  const game=createJourney(host,story,routes)
+  game.start()
+  const s=game.level,b=s.b,a=s.bird||s.stag
+  for(let frame=0;frame<310;frame++){
+   if(game.menu?.kind==='story')game.menu.cancel()
+   game.key('right',true)
+   game.key('jump',!s.stag&&frame===24)
+   game.step()
+  }
+  assert(a.right-a.left>1280&&b.center.x>1400&&s.cam.scrollX>570&&!s.dying,id+' wing')
+  game.key('right',false)
+  game.pause()
+  game.menu.buttons[1][1]()
+  assert(s.dying>0)
+  for(let n=0;n<45;n++)game.step()
+  assert.equal(a.life,a.max)
+  assert(b.center.x<175&&!s.dying&&a.tier===0&&!a.shots.length)
+ }
+ console.log('OK four arena wings and camera travel')
  const art=new Set(fs.readdirSync(__dirname+'/../assets/resources/art').filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)))
  for(const gather of [false,true]){
   mem.clear()
@@ -207,6 +238,17 @@ async function run(){
       check(circuit.open,'failed loop '+circuit.next)
       a=circuit.hub
      }
+     const note=s.melody?.notes.find(k=>k.i===a.i&&!k.lit)
+     if(note?.kind==='perch'){tick(0,false,true);tick();check(note.lit,'silent perch')}
+     if(note?.kind==='guard'){
+      const enemy=s.pack.find(k=>k.i===a.i)
+      for(let n=0;n<245&&!enemy.gone;n++){
+       const delta=enemy.px-dx()
+       const run=Math.abs(delta)>149?Math.sign(delta):Math.sign(delta)!==s.face?Math.sign(delta):0
+       tick(run,false,!s.rest&&(!s.casting||!s.chargeReady||Math.abs(delta)>178))
+      }
+      check(enemy.gone&&note.lit,'guard survived '+Math.round(enemy.px))
+     }
      const drill=s.rituals.find(r=>r.l===a&&['lesson','parry'].includes(a.kind))
      if(drill){
       walk(a.x+160)
@@ -248,6 +290,10 @@ async function run(){
      }else cross(a,d,d.kind==='feather'?d.x+d.w/2:undefined)
     }
     if(!s.trial&&!s.stag){
+     if(s.melody){
+      check(s.melody.open,'missing '+s.melody.notes.filter(k=>!k.lit).map(k=>k.kind))
+      check(createJourney(host,story,routes).data.melodies[c.stageID].length===s.melody.notes.length,'lost notes')
+     }
      walk(s.finish);step(79)
      if(z===0)check(data.feather,'feather not earned')
      if(!wardens[z]&&z!==guardian){check(data.cleared.includes(c.stageID)&&game.state==='modal','no exit');return ['OK',z,Math.round(s.elapsed),s.hp,s.cp]}
@@ -255,34 +301,46 @@ async function run(){
     }
     if(s.bird){
      stage='arena'
-     cross(P[0],P[1])
+     cross(P[0],z===6?s.c.ledges[3]:P[1])
      walk(805)
      const a=s.bird
      check(game.track===(z===9?2:3),'battle BGM')
-     if(z!==2){
-      for(let n=0;n<3100&&a.life;n++){
-       const span=(z===9?3.86:4.32)-(a.life<=2?.61:0)
-       const u=a.clock/span,dist=a.img.x-dx()
-       const move=z===9&&u>.44&&u<.69&&Math.abs(dx()-a.aim)<100?(a.aim>900?-1:1):Math.sign(dist)!==s.face?Math.sign(dist):0
-       tick(move,z===6&&u>.53&&u<.57,a.phase==='fight'&&s.rest<=0&&(!s.casting||!s.chargeReady||Math.abs(dist)>183||Math.abs(dist)<74))
+     const modes=new Set()
+     for(let n=0;n<9400&&a.life;n++){
+      const m=a.mode,t=a.clock
+      modes.add(m)
+      if(a.phase==='shift')check(!a.shots.length,'uncleared shift')
+      let go=0,jump=false,f=false
+      const toward=target=>Math.abs(target-dx())<23?0:Math.sign(target-dx())
+      if(m==='rest'){
+       const target=a.tx+(a.tx>914?-113:113)
+       go=toward(target)
+       if(!go&&Math.sign(a.tx-dx())!==s.face)go=Math.sign(a.tx-dx())
+       f=s.rest<=0&&(!s.casting||!s.chargeReady||Math.abs(dx()-a.img.x)>175||Math.abs(dx()-a.img.x)<64||b.bottom<465||t<.32)
+      }else if(m==='dive')go=toward(a.target+(a.target<895?138:-138))
+      else if(m==='fall')go=toward(a.first+(a.first<895?-123:123))
+      else if(m==='jet'||m==='anchor')go=toward(a.target+(a.target<895?155:-155))
+      else if(m==='sweep')jump=t>1.32&&t<1.38
+      else if(m==='summon'&&t>1.82)go=toward(a.to+(a.to<895?172:-172))
+      else if(m==='roam')go=toward(z===2&&a.tier===1?683:885)
+      if(['slam','shuttle','embers'].includes(m)){
+       const bolt=a.shots.find(q=>((dx()-q.x)*Math.sign(q.vx))>0&&Math.abs(dx()-q.x)<169)
+       jump=!!bolt
+       if(m==='slam'&&t>a.span-.74)go=toward(a.start+(a.start>900?-233:233))
       }
-      check(!a.life&&s.trialWon,'duel hp '+a.life)
-     }else{
-     for(let n=0;n<2600&&a.life;n++){
-      const delta=a.aim-dx(),sign=Math.sign(delta)
-      const dodge=a.mode==='lock'&&Math.abs(delta)<90?(a.aim>900?-1:1):0
-      tick(dodge||(a.mode==='rest'&&sign!==s.face?sign:0),false,a.mode==='rest'&&!a.spent&&s.rest<=0&&(!s.casting||!s.chargeReady))
+      stage=m+' hp '+a.life+' boss '+Math.round(a.img.x)+' t '+t.toFixed(1)
+      tick(go,jump,f)
      }
-     check(!a.life&&a.round===4,'ashwing hp '+a.life+' round '+a.round)
-     }
+     check(!a.life&&s.trialWon&&a.tier===2,'duel hp '+a.life)
+     check(modes.has('summon')&&modes.has('shift')&&modes.has(['sweep','anchor','shuttle'][a.row]),'missing act')
      check(game.track===s.c.theme.music,'battle exit')
      cross(P[1],P[2]);walk(s.finish);step(84);check(game.state==='modal'&&data.cleared.includes(c.stageID),'sample exit')
      return ['OK',z,'victory',s.hp]
     }
     check(s.stag&&game.track===2,'moon BGM')
-    for(let n=0;n<3100&&s.stag.life;n++){
+    for(let n=0;n<10400&&s.stag.life;n++){
       const shot=s.stag.shots.find(p=>!p.back&&p.x>=dx())
-      tick(dx()<315?1:0,shot&&!shot.gold&&shot.x-dx()<123,shot?.gold&&shot.x-dx()<257)
+      tick(dx()<315?1:0,shot&&!shot.gold&&shot.x-dx()<123,shot?.gold&&!shot.upper&&shot.x-dx()<257)
     }
     check(!s.stag.life&&s.sunrise,'keeper')
     cross(P[0],P[1]);walk(s.finish);step(90)

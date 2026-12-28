@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 2340" width="1620" height="2340" font-family="Microsoft YaHei, PingFang SC, sans-serif">
 <rect width="1620" height="2340" fill="#081928"/>
 <text x="52" y="68" fill="#f3eee3" font-size="38">舞星   /   星归     ·     关卡剖面</text>
-<text x="52" y="107" fill="#93adbf" font-size="20">12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印。</text>
+<text x="52" y="107" fill="#93adbf" font-size="20">12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印，紫色音符对应音墙。</text>
 <rect x="696" y="48" width="33" height="7" rx="3" fill="#f3eee3"/>
 <text x="741" y="58" fill="#f3eee3" font-size="19">常规平台</text>
 <rect x="895" y="48" width="33" height="7" rx="3" fill="#ff8e78"/>
@@ -192,6 +192,10 @@
 <circle cx="1532.388451203127" cy="357.37" r="5" fill="#ffcf70"/>
 <rect x="1545.2092341517039" y="360.38" width="17.79076584829608" height="6" rx="3" fill="#f3eee3"/>
 <text x="65" y="397" fill="#93adbf" font-size="15">9 处遭遇</text>
+<text x="361.98732747037985" y="335.35" fill="#ecadff" font-size="19">♪</text>
+<text x="736.0214364235984" y="373.6" fill="#ecadff" font-size="19">♪</text>
+<text x="919.916483449371" y="310.7" fill="#ecadff" font-size="19">♪</text>
+<rect x="1539.2588249664102" y="300" width="3" height="99" rx="3" fill="#ecadff"/>
 <circle cx="316.52803224624404" cy="371.95" r="4" fill="#ff8e78"/>
 <circle cx="634.1311225112984" cy="354.95" r="4" fill="#ff8e78"/>
 <circle cx="742.0214364235984" cy="379.6" r="4" fill="#ff8e78"/>
@@ -756,6 +760,11 @@
 <circle cx="1535.1928150044523" cy="1227.37" r="5" fill="#ffcf70"/>
 <rect x="1546.8762243989313" y="1230.38" width="16.123775601068566" height="6" rx="3" fill="#f3eee3"/>
 <text x="65" y="1267" fill="#93adbf" font-size="15">10 处遭遇</text>
+<text x="658.0385685663401" y="1243.6" fill="#ecadff" font-size="19">♪</text>
+<text x="723.8759182991986" y="1205.35" fill="#ecadff" font-size="19">♪</text>
+<text x="963.0023096616206" y="1180.7" fill="#ecadff" font-size="19">♪</text>
+<text x="1354.7978628673197" y="1195.83" fill="#ecadff" font-size="19">♪</text>
+<rect x="1541.453695458593" y="1170" width="3" height="99" rx="3" fill="#ecadff"/>
 <circle cx="324.9521371326803" cy="1229.54" r="4" fill="#ff8e78"/>
 <circle cx="549.0952248441674" cy="1230.9" r="4" fill="#ff8e78"/>
 <circle cx="664.0385685663401" cy="1249.6" r="4" fill="#ff8e78"/>
@@ -1136,6 +1145,11 @@
 <circle cx="1536.5083297390554" cy="1803.29" r="5" fill="#ffcf70"/>
 <rect x="1547.411688591762" y="1810.38" width="15.588311408238084" height="6" rx="3" fill="#f3eee3"/>
 <text x="65" y="1847" fill="#93adbf" font-size="15">10 处遭遇</text>
+<text x="409.05208108690965" y="1769.54" fill="#ecadff" font-size="19">♪</text>
+<text x="845.5493045072245" y="1760.7" fill="#ecadff" font-size="19">♪</text>
+<text x="1073.154760621091" y="1785.35" fill="#ecadff" font-size="19">♪</text>
+<text x="1145.7113435410824" y="1798.95" fill="#ecadff" font-size="19">♪</text>
+<rect x="1542.1587233124865" y="1750" width="3" height="99" rx="3" fill="#ecadff"/>
 <circle cx="464.056717705413" cy="1807.5" r="4" fill="#ff8e78"/>
 <circle cx="503.9032240672849" cy="1801.38" r="4" fill="#ff8e78"/>
 <circle cx="639.2361979728273" cy="1793.39" r="4" fill="#ff8e78"/>

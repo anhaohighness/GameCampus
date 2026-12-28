@@ -20,6 +20,76 @@ export class DancingStar extends Component {
     private song:AudioSource
     private fx:AudioSource
     private clips=new Map<string,AudioClip>()
+    // All four sources have identical sample counts. The two bands of each
+    // variation start together and stay running through health changes.
+    private band:AudioSource[]=[]
+    private battle:any=null
+    private pausedBand=false
+    private intensity=0
+    private blend=0
+    private beatDelay=0
+    private underPressure=false
+    private stopBattle(){
+        for(const source of this.band)source.stop()
+        this.battle=null
+        this.pausedBand=false
+        this.beatDelay=0
+        this.underPressure=false
+    }
+    private mixScore(dt:number){
+        const j=this.j,lv=j.level,a=lv?.bird||lv?.stag
+        const volume=j.data.muted?0:j.data.volume
+        const live=a?.life&&a.phase!=='sleep'&&!lv.dying
+        if(!live||this.battle&&a!==this.battle){
+            if(this.battle)this.stopBattle()
+        }
+        if(live&&!this.battle){
+            const parts=['00','01','10','11'].map(s=>this.clips.get('score'+a.score+s))
+            if(parts.every(Boolean)){
+                this.song.stop();this.current=-1
+                this.battle=a;this.blend=0;this.intensity=0
+                for(const [i,clip] of parts.entries()){
+                    if(!this.band[i]){
+                        const n=node(this.node,'Layer '+i).addComponent(AudioSource)
+                        n.playOnAwake=false;n.loop=true;this.band.push(n)
+                    }
+                    this.band[i].volume=0;this.band[i].clip=clip!
+                }
+                for(const source of this.band)source.play()
+            }
+        }
+        if(this.battle){
+            const paused=j.state!=='play'
+            if(this.pausedBand!==paused){
+                this.pausedBand=paused
+                for(const source of this.band)paused?source.pause():source.play()
+            }
+            if(paused)return
+            const k=1-Math.exp(-dt*3.4),last=a.tier===2,ending=last&&a.row===3
+            this.intensity+=(1-a.life/a.max-this.intensity)*k
+            this.blend=Math.min(1,this.blend+(a.tier?dt*a.bpm/240:0))
+            const phi=this.blend*Math.PI/2
+            const drop=ending&&a.mode==='last'?.065:ending?.48:1
+            const vol=volume*drop*(a.duck>0?.6:1)*(last&&!ending?.75:.68)
+            const bass=ending?.05:.32+this.intensity*.83
+            for(let i=0;i<4;i++)this.band[i].volume=vol*(i<2?Math.cos(phi):Math.sin(phi))*(i%2?bass:.87)
+            if(lv.hp<=lv.maxHP*.2)this.underPressure=true
+            else if(lv.hp>lv.maxHP*.3)this.underPressure=false
+            this.beatDelay-=dt
+            if(this.underPressure&&volume&&j.data.heartbeat!==false&&this.beatDelay<=0&&a.duck<=0&&!ending){
+                const heart=this.clips.get('heartbeat')
+                if(heart)this.fx.playOneShot(heart,volume*.32)
+                this.beatDelay=.85
+            }
+            return
+        }
+        this.song.volume=volume*.65
+        const clip=this.clips.get(['rain','water','crown','raptor'][j.track])
+        if(j.state!=='stopped'&&clip&&j.track!==this.current){
+            this.song.stop();this.song.clip=clip;this.song.play();this.current=j.track
+        }
+    }
+
     private current=-1
     private hidden=false
     private menu:any
@@ -86,7 +156,7 @@ export class DancingStar extends Component {
                         }
                         sys.localStorage.setItem(key,text)
                     },
-                    quit:()=>{this.song.stop();if(sys.os!==sys.OS.IOS)game.end()},
+                    quit:()=>{this.stopBattle();this.song.stop();if(sys.os!==sys.OS.IOS)game.end()},
                     fx:(f:number,end:number)=>{
                         if(!this.j||this.j.data.muted||f===1320||f===1760)return
                         const name=f===880?'bell':f===750?'blade':f===262?'charge':f===660&&end<200?'roll':f===355||f===660?'leap':end<110?'hurt':f===523?'hit':'shine'
@@ -114,7 +184,7 @@ export class DancingStar extends Component {
         game[op](Game.EVENT_SHOW,this.show,this)
     }
     onDestroy(){this.bind(false)}
-    private hide(){this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause()}
+    private hide(){this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause();if(this.battle){this.pausedBand=true;for(const src of this.band)src.pause()}}
     private show(){this.hidden=false;this.current=-1}
     private reset(){
         for(const k of this.held.values())this.j.key(k,false)
@@ -221,11 +291,7 @@ export class DancingStar extends Component {
         while(this.clock>=1/60){j.step();this.clock-=1/60}
         this.forest.draw(j.level,j.data)
         this.panel.draw(j,dt)
-        this.song.volume=j.data.muted?0:j.data.volume*.65
-        const clip=this.clips.get(['rain','water','crown','raptor'][j.track])
-        if(j.state!=='stopped'&&clip&&j.track!==this.current){
-            this.song.stop();this.song.clip=clip;this.song.play();this.current=j.track
-        }
+        this.mixScore(dt)
     }
 }
 
