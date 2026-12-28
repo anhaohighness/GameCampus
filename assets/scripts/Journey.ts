@@ -34,9 +34,7 @@ function tune(i){track=i}
 function fx(f,end,len=.18,vol=.047,delay=0,type='sine'){host.fx?.(f,end,len,vol,delay,type)}
 function bell(){fx(880,882,1,.055);fx(1320,1318,1.2,.035,.09);fx(1760,1764,1.25,.026,.2)}
 function profileTitle(){return tr('星归','Homeward')}
-const hud={}
-const field=k=>hud[k]??={textContent:'',hidden:false}
-const show=(k,v)=>field(k).hidden=!v
+const hud={clue:'',intro:''}
 const logPreview=(..._ignored:unknown[])=>{}
 function clearKeys(){stickAxis=stickY=0;held={};pressed={};if(level)level.casting=false}
 function ui(next){state=next;menu=null;clearKeys()}
@@ -260,7 +258,7 @@ function campaignEnd(s){
  save();tune(0)
  const map=()=>campaignMap(toHome)
  const chapterEnd=id==='C1-04'||id==='C2-04'
- const desc=next?copyOf(stageNotes[id].clear_copy)+(chapterEnd?'<br>'+copyOf('CHAPTER.'+id.slice(0,2)+'.CLEAR'):''):copyOf(d.lastEnding+'.BODY')+'<br>'+copyOf(d.lastEnding+'.CODA')
+ const desc=next?copyOf(stageNotes[id].clear_copy)+(chapterEnd?'\n'+copyOf('CHAPTER.'+id.slice(0,2)+'.CLEAR'):''):copyOf(d.lastEnding+'.BODY')+'\n'+copyOf(d.lastEnding+'.CODA')
  dialog(next?stageTitle(id):copyOf(d.lastEnding+'.TITLE'),desc,[
   ...(next?[[tr(chapterEnd?'进入下一章　':'前往　',chapterEnd?'Next chapter · ':'To ')+stageTitle(next),()=>enterStory(next)]]:[]),
   ...(side?[[tr('探寻　','Seek ')+stageTitle(side),()=>enterStory(side)]]:[]),
@@ -411,7 +409,7 @@ function bossAct(s,a){
    if(u>=-.72&&u<0)g.lineStyle(3,0xff986b,.9).strokeEllipse(a.aim,466,44+(-u)*181,18)
    if(u>=0&&u<1.2)for(const d of [-1,1])groundCrest(s,a.aim+u*d*475,473,d,0xff8158,10)
   }
-  if(tier&&low&&a.clock<4.2)field('clue').textContent=tr('跃过火羽 · 落地反击','Leap the embers · Strike on landing')
+  if(tier&&low&&a.clock<4.2)hud.clue=tr('跃过火羽 · 落地反击','Leap the embers · Strike on landing')
   return
  }
  const ice=s.z===9
@@ -431,7 +429,7 @@ function bossAct(s,a){
    else groundCrest(s,edge-a.dir*(u-.71)*2130,473,-a.dir,0x58e5ea,12)
    if(tier===2)targetColumn(s,a.aim,473,(u-.42)/.46,0x62efff,14)
   }
-  field('clue').textContent=[tr('举钳 · 跃过浪头','Claw raised · Jump'),tr('回潮 · 留意身后','Undertow · Watch behind'),tr('喷泉锁定 · 先横移','Geyser · Sidestep')][tier]
+  hud.clue=[tr('举钳 · 跃过浪头','Claw raised · Jump'),tr('回潮 · 留意身后','Undertow · Watch behind'),tr('喷泉锁定 · 先横移','Geyser · Sidestep')][tier]
  }else{
   const tilt=Math.sin(5*t)*.12+side*.18*tension
   p.rotation=tilt
@@ -456,7 +454,7 @@ function bossAct(s,a){
     else groundCrest(s,origin+dir*(u-.78)*4050,473,dir,0xc5c5ff,11)
    }
   }
-  field('clue').textContent=[tr('引开冰柱','Bait the ice'),tr('双落冰 · 看清退路','Twin ice · Leave a way out'),tr('落冰接冰梭 · 起跳','Ice sweep · Jump')][tier]
+  hud.clue=[tr('引开冰柱','Bait the ice'),tr('双落冰 · 看清退路','Twin ice · Leave a way out'),tr('落冰接冰梭 · 起跳','Ice sweep · Jump')][tier]
  }
 }
 function moonAct(s,a,phase,sx,sy,t){
@@ -524,9 +522,10 @@ function readScene(c,done,n=0){
   ashwing:['烬羽巡猎者','Ashwing'],tidebreaker:['潮汐铠王','Tidebreaker'],frostweaver:['镜霜织母','Frostweaver'],moonkeeper:['守月之鹿','Moon Keeper']}
  const l=c.lines[n],author=speakers[l.speaker][en?1:0]
  const end=n+1===c.lines.length
- dialog(author,'<span class="tale">'+copyOf(l.copy_id)+'</span>',[
+ dialog(author,copyOf(l.copy_id),[
   [end?tr('继续','Continue'):tr('下一句','Next'),end?done:()=>readScene(c,done,n+1)],
   [tr('跳过','Skip'),done]],(l.time_layer==='past'?tr('旧时回声 · ','Faint Echo · '):'')+stageTitle(c.stage_id)+'   '+(n+1)+' / '+c.lines.length,done)
+ menu.kind='story'
 }
 function exitScene(s){
  const id=s.c.stageID,c=story.scenes.find(item=>item.stage_id===id)
@@ -543,10 +542,10 @@ function exitScene(s){
 }
 function storyLog(cancel,n=0){
  const items=campaignKeys.filter(id=>data.cleared.includes(id))
- if(!items.length)return dialog(tr('来路','Remembrance'),story.opening.map(copyOf).join('<br>'),[[tr('返回','Return'),cancel]],profileTitle(),cancel)
+ if(!items.length)return dialog(tr('来路','Remembrance'),story.opening.map(copyOf).join('\n'),[[tr('返回','Return'),cancel]],profileTitle(),cancel)
  const id=items[n],q=stageNotes[id],c=story.scenes.find(item=>item.stage_id===id&&data.scenes.includes(story.revision+'/'+item.id))
  const turn=delta=>storyLog(cancel,(n+delta+items.length)%items.length)
- dialog(stageTitle(id),'<span class="journal">'+[q.enter_copy,q.inspect_copy||q.body_copy,q.clear_copy].map(copyOf).join('<br>')+'</span>',[
+ dialog(stageTitle(id),[q.enter_copy,q.inspect_copy||q.body_copy,q.clear_copy].map(copyOf).join('\n'),[
   [tr('下一页','Next'),()=>turn(1)],[tr('上一页','Previous'),()=>turn(-1)],
   ...(c?[[tr('回看对话','Replay'),()=>readScene(c,()=>turn(0))]]:[]),[tr('返回','Back'),cancel]],(n+1)+' / '+items.length,cancel)
 }
@@ -1014,7 +1013,7 @@ function echoes(s,t,dt){
   }
  }
  if(s.stag)clue=keeperFight(s,t,dt)
- if(field('clue').textContent!==clue)field('clue').textContent=clue
+ if(hud.clue!==clue)hud.clue=clue
 }
 
 function woodHelp(z){
@@ -1264,8 +1263,7 @@ function setupFight(s){
  if(s.trial){
   s.bird={img:s.add.image(1200,240,'bat').setDepth(8).setDisplaySize(251,157),aura:glow(s,1200,240,305,0xff6666,.78).setDepth(6)}
  }
- field('bossline').hidden=true
- field('intro').hidden=true
+ hud.intro=''
 }
 function resetFight(s){
  for(const item of s.gifts){item.icon.destroy();item.aura.destroy()}
@@ -1279,7 +1277,7 @@ function resetFight(s){
   b.img.setPosition(1220,249).setVisible(false).clearTint();b.aura.visible=false
   if(s.z!==2)b.img.visible=false
  }
- field('bossline').hidden=true;field('intro').hidden=true
+ hud.intro=''
 }
 function tag(s,text,tint,life=.65){
  s.flashTime=life;s.feedback=text;s.tagColor=tint
@@ -1441,7 +1439,7 @@ function combat(s,t,dt){
      if(preview){a.spent=true;logPreview(s,'boss_hit',{cycle:a.round})}
      hit(a.img.x,a.img.y);a.life--;a.hit=.25;s.helpTimer=0
      if(!a.life){
-      if(preview){tune(s.c.theme.music);field('clue').textContent=''}
+      if(preview){tune(s.c.theme.music);hud.clue=''}
       s.trialWon=true;a.phase='done';a.img.visible=a.aura.visible=false
       s.cam.flash(430,255,222,149);bell()
       s.tip(tr('守卫已退 · 二段跳登上右侧月门','Jump twice to reach the gate.'),6400)
@@ -1462,8 +1460,7 @@ function raptor(s,dt){
   if(x<490)return
   if(preview){tune(s.z===9?2:3);a.mode=null;a.spent=false}
   a.phase='intro';a.clock=2.35;s.hintTime=0;a.img.visible=a.aura.visible=true
-  field('intro').innerHTML=woodTitle(s.z)+'　/　'+String(s.z+1).padStart(2,'0')+'<br><b>'+wardens[s.z][en?1:0]+'</b>'
-  field('intro').hidden=false
+  hud.intro=woodTitle(s.z)+'　/　'+String(s.z+1).padStart(2,'0')+'\n'+wardens[s.z][en?1:0]
   s.cam.shake(180,.003)
  }
  if(x>1324||x<471){const vy=b.velocity.y;b.reset(clamp(x,474,1322),b.center.y);b.setVelocity(0,vy)}
@@ -1473,7 +1470,7 @@ function raptor(s,dt){
   a.img.setPosition(1310-476*u,98+288*u+42*Math.sin(u*Math.PI))
   a.img.setDisplaySize(251-37*u,136+18*Math.sin(u*52))
   if(a.clock<=0){
-   field('intro').hidden=true;a.phase='fight';a.clock=0;a.origin=834
+   hud.intro='';a.phase='fight';a.clock=0;a.origin=834
    s.tip(preview&&s.z===2?hintFor(s):s.z===6?tr('铠钳挥出浪潮时起跳，落地近身蓄力','Jump the wave, then charge at close range.'):s.z===9?tr('冰柱会锁定脚下，横移避开再回身出招','Step out of the marked lane. Turn and strike.'):tr('面向它，蓄力至金色再松手。看见红线就侧移！','Face it. Release at gold. Dodge when the red line appears!'),4100)
   }
  }else{
@@ -1968,7 +1965,7 @@ function huntAshwing(s,a,dt){
  else p.setTint(phase==='lock'||phase==='dive'?0xff8c80:0xb8eafa)
  a.aura.alpha=phase==='rest'?.16:.7
  if(phase!=='rest')g.lineStyle(3,0x99eafa,.84).strokeEllipse(p.x,p.y,208,148)
- field('clue').textContent=phase==='rest'&&!a.spent?tr('收翼 · 蓄力反击','Wings folded · Strike'):phase==='lock'?tr('已锁定 · 横移躲开','Locked · Move aside'):tr('护盾开启','Shielded')
+ hud.clue=phase==='rest'&&!a.spent?tr('收翼 · 蓄力反击','Wings folded · Strike'):phase==='lock'?tr('已锁定 · 横移躲开','Locked · Move aside'):tr('护盾开启','Shielded')
 }
 function folio(page,backToMap){
  const [key,z,hint,english]=[
@@ -2042,7 +2039,7 @@ this.b=new Motion()
   this.shadow=this.add.ellipse(0,0,60,9,0x021721,.49).setDepth(7)
   makeMechanisms(this);populate(this);setupFight(this);this.firefly=null;this.finale=this.sunrise=false;if(campaign)placeFirefly(this);this.resetAtLamp()
   ui('play')
-field('clue').textContent='';this.tip(hintFor(this));scenery(this,0,0)
+hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.renderHero(0)
  }
  ledge(l){

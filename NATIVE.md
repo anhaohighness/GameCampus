@@ -1,6 +1,6 @@
 # 舞星 · 星归 | 原生客户端
 
-用 Cocos Creator 3.8.7 打开本目录。入口是 `assets/DancingStar.scene`，按 1280 × 720 横屏设计，画面等比缩放。原生分支只面向 Windows x64、Android ARM64 和 iOS。旧版 Phaser 文件、网页容器、下载包和平台脚本仅供历史对照。原生客户端不加载它们。
+用 Cocos Creator 3.8.7 打开本目录。入口是 `assets/DancingStar.scene`，按 1280 × 720 横屏设计，画面等比缩放。原生分支只面向 Windows x64、Android ARM64 和 iOS。旧版客户端和下载包请在历史提交中查看。
 
 ## 运行与操作
 

@@ -2,7 +2,6 @@ import { Node, Graphics, Label, SpriteFrame, UITransform, UIOpacity } from 'cc'
 import { node,label,tint,sprite } from './Forest'
 type Hit={x:number,y:number,w:number,h:number,action:()=>void,title:string}
 const gold=0xffdf99,cream=0xfff4d8,mint=0x97f3dd,navy=0x06182c
-function clean(s:string){return s.replace(/<br>/g,'\n').replace(/<[^>]*>/g,'')}
 export class Interface {
     private base:Node
     private layer:Node
@@ -42,7 +41,7 @@ export class Interface {
     }
     private text(p:Node,v:string,x:number,y:number,w:number,h:number,size:number,c=cream){
         const t=label(p,'Caption',size,c,w,h)
-        t.string=clean(v);t.node.setPosition(x-640,360-y)
+        t.string=v;t.node.setPosition(x-640,360-y)
         return t
     }
     private box(g:Graphics,x:number,y:number,w:number,h:number,c=navy,a=.88,r=12,line=0){
@@ -152,7 +151,7 @@ export class Interface {
         }
         const name=s.stag?tr('守月之鹿','Moon Keeper'):s.z===2?tr('烬羽巡猎者','Ashwing'):s.z===6?tr('潮汐铠王','Tidebreaker'):tr('镜霜织母','Frostweaver')
         this.readout('boss',alive?name+'   ·   '+boss.life:'',640,49,420,21,gold)
-        const hint=j.hud.clue?.textContent||(s.hintTime>0?s.hint:'')||''
+        const hint=j.hud.intro||j.hud.clue||(s.hintTime>0?s.hint:'')||''
         if(hint)this.box(g,640,139,676,52,navy,.81)
         this.readout('hint',hint,640,139,650,19,cream,49)
         if(j.touch){

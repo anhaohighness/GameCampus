@@ -1,8 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.lumentide.rain" android:versionName="2.0" android:versionCode="7">
- <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
- <application android:label="舞星" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:hardwareAccelerated="true" android:allowBackup="false" android:usesCleartextTraffic="false">
-  <activity android:name=".GameActivity" android:exported="true" android:configChanges="keyboardHidden|screenSize|orientation|screenLayout|smallestScreenSize" android:screenOrientation="sensorLandscape">
-   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-  </activity>
- </application>
-</manifest>

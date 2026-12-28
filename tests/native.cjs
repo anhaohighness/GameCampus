@@ -1,4 +1,4 @@
-// Input-only replay of the two original tests/campaign.cjs routes.
+// Input-only replay of both campaign routes.
 const {stripTypeScriptTypes}=require('node:module')
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const story=require('../design/narrative/story.json')
@@ -46,7 +46,7 @@ async function run(){
    if(game.level)for(const a of game.level.actors){
     if(a.kind==='image'&&a.visible&&!a.dead&&!art.has(a.texture))throw Error('Missing texture '+a.texture)
    }
-   if(game.menu?.body?.includes('class="tale"'))game.menu.cancel()
+   if(game.menu?.kind==='story')game.menu.cancel()
   }}
   function play(z,opt){
    if(!opt.first)game.menu.buttons[opt.side?1:0][1]()

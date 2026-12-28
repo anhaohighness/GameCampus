@@ -1,3 +1,0 @@
-7069c85ef3e27a0a94efd97d464fa9e90756da5bf41b22f8a27d975fe7de6ee1  DancingStar-Windows-x64.zip
-663c3babac2c6ca26d402130362e012ee4dcc9b9f3280ccbe243d204f1e8fb73  DancingStar.apk
-ff760c6665531d8364610e4201066f635d32fab5540b3dbf40b292d97dbe8205  DancingStar-iOS.zip
