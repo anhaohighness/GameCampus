@@ -4,7 +4,7 @@
 
 ## 运行与操作
 
-- Windows 解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
+- Windows 单文件版双击运行，确认后将游戏解压至 `%LOCALAPPDATA%\DancingStar\2.0.1.2` 并启动。备用方案为解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
 - 安卓测试包使用 `studio.lumentide.rain.cocos`，最低 Android 8.0，仅 ARM64，采用独立调试签名。正式分发前需要发布签名和设备兼容性验证。
 - iOS 交付物为 Creator 工程，含 iOS 原生模板。需要在 Mac 上构建，真机安装时在 Xcode 设置团队和签名。
 - 菜单可用鼠标、方向键和回车。A / D 移动，空格跳跃或滑翔，Shift 冲刺，E 牵丝。F 轻点点灯、攻击或弹反，长按蓄力并用 WASD 瞄准，松开出手。R 回灯，Esc 暂停，M 静音。移动设备使用左摇杆与右侧动作键。
@@ -24,13 +24,15 @@
 
 | 平台 | 命令 | 环境和输出 |
 | --- | --- | --- |
-| Windows | `npm run build -- windows` | Visual Studio 2022、桌面 C++、Windows SDK。每次在 build/windows/portable 下生成独立目录，包含 Windows 文件夹和带版本号的 ZIP |
+| Windows | `npm run build -- windows` | Visual Studio 2022、桌面 C++、Windows SDK 和 .NET Framework 4.8。每次在 build/windows/portable 下生成独立目录，包含 Windows 文件夹、便携 ZIP 和同名的单文件 EXE |
 | Android | `npm run build -- android` | 设置 ANDROID_SDK_ROOT、NDK_ROOT、JAVA_HOME。需 SDK 35、NDK r23c、JDK 17 和 Gradle 所需组件。脚本打印调试 APK 路径 |
 | iOS | `npm run build -- ios` | macOS、Xcode、CMake、Creator 3.8.7。生成 Xcode 工程并以无签名方式检查 Release 编译 |
 
 附加 `--export-only` 可只导出。执行 `npm run build -- --check` 可在没有 SDK 时检查三端配置与版本标识。也可直接调用 `python tools/build-native.py windows`，按需替换平台名。iOS 建议先在 Mac 上打开工程等待导入，签名团队通过 DEVELOPMENT_TEAM 传入。移动端标识在 tools/native.json 的 mobileId 中调整。请勿提交证书、密钥或本机 build 目录。
 
-发布时同步 package.json 的 version、tools/native.json 的 buildNumber、Windows 资源和窗口标题、Android Gradle 与 iOS Info.plist。运行 npm run check，完整仓库另执行 npm run check:art。核对压缩包、签名和客户端显示的版本后，更新 README 下载表、校验值和 HANDOFF.md。使用新的构建标签，保留既有下载地址。
+单文件版由 `tools/WindowsPlayer.cs` 和便携 ZIP 生成。用 `DancingStar-2.0.1-Windows-x64.exe --extract-only 新目录` 可直接检查包内文件，目标目录必须尚未创建。更新包内容时请递增构建号，以便新版本使用独立目录。
+
+发布时同步 package.json 的 version、tools/native.json 的 buildNumber、Windows 资源和窗口标题、Android Gradle 与 iOS Info.plist。运行 npm run check，完整仓库另执行 npm run check:art。核对压缩包、签名和客户端显示的版本后，更新 README 下载表、校验值和 HANDOFF.md。将交付文件上传到 GitHub Releases，保留既有下载地址。发布后实际下载并核对 SHA-256，再把 README 链接指向新版本。
 
 ## 编辑地形
 

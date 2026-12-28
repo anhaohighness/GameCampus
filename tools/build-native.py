@@ -97,6 +97,26 @@ def export(target, config):
     return creator, base
 
 
+def windows_player(archive):
+    """Bundle the same portable ZIP into a per-user Windows launcher."""
+    compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    version = read_json("package.json")["version"]
+    build = read_json("tools/native.json")["buildNumber"]
+    output = archive.with_suffix(".exe")
+    with tempfile.TemporaryDirectory() as temp:
+        metadata = Path(temp) / "Version.cs"
+        metadata.write_text(f'[assembly: System.Reflection.AssemblyVersion("{version}.{build}")]\n'
+                            '[assembly: System.Reflection.AssemblyTitle("DancingStar")]\n', encoding="utf-8")
+        subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64",
+                        "/codepage:65001", "/optimize+", "/reference:System.IO.Compression.dll",
+                        "/reference:System.IO.Compression.FileSystem.dll",
+                        "/win32icon:" + str(ROOT / "native/engine/win64/res/game.ico"),
+                        f"/resource:{archive},Windows.zip", f"/out:{output}",
+                        str(ROOT / "tools/WindowsPlayer.cs"), str(metadata)], check=True)
+    print(output)
+    return output
+
+
 def package_windows(base, name):
     release = base / "proj/Release"
     portable = base / "portable"
@@ -122,6 +142,7 @@ def package_windows(base, name):
                 z.write(path, path.relative_to(folder).as_posix())
     print(folder / (name + ".exe"))
     print(archive)
+    windows_player(archive)
     return archive
 
 

@@ -36,6 +36,10 @@ TypeScript 和全战役回放通过。执行 `node tests/geometry.cjs --audit` �
 
 ## 2.0.1 · 仓库与构建入口
 
-开发和交接统一在 `main`。五个阶段的原始笔记已并入 Git 历史，后续阶段直接在本文件末尾追加记录。标签 `build-2.0.1` 保存三端交付物与 SHA256SUMS.txt。根目录的历史美术、参考素材及导出脚本移至 design/archive，四首重复音频保留 assets/resources/audio 中的副本。第五阶段的关卡、脚本与存档逻辑未变。
+开发和交接统一在 `main`。五个阶段的原始笔记已并入 Git 历史，后续阶段直接在本文件末尾追加记录。标签 `build-2.0.1` 保存最初的三份交付物，完整下载清单以同名 Release 的附件为准。根目录的历史美术、参考素材及导出脚本移至 design/archive，四首重复音频保留 assets/resources/audio 中的副本。第五阶段的关卡、脚本与存档逻辑未变。
 
 运行 npm run check、npm run check:art 和 npm run build -- 平台名。Windows 窗口标题已实测，文件版本 2.0.1.2。隔离运行首关读取到三个下层平台。Android 导出后使用本机原生工具组装，APK 版本 2.0.1、构建号 2，v2 和 v3 签名通过。iOS 交付 Creator 工程。后续仍需验证完整 Gradle 流程、移动端真机和 Mac 上的 Xcode 构建。下次更新请同步发布包、README 和本记录。
+
+## 2.0.1 · Windows 下载修复
+
+GitHub 已统一使用 main 分支。README 的首选下载为 GitHub Release 下的 Windows 单文件 EXE，保留便携 ZIP、Android APK 和 iOS 工程。原先的 raw 链接在完整下载时曾两次超时。Windows 构建新增 tools/WindowsPlayer.cs，使用系统 .NET Framework 编译器嵌入当次的 ZIP。仅解压测试核对了全部 192 个文件。游戏本体和存档规则未变。后续发布沿用 Release 附件链接，验证完整文件并更新 README。
