@@ -70,12 +70,13 @@ export class Interface {
             this.button(tr('操作指南','Controls'),313,470,304,52,j.controls)
             this.button(tr('设置','Options'),313,535,304,52,j.settings)
             this.button(tr('退出游戏','Quit'),313,600,304,52,j.quit)
+            this.button(tr('林野图鉴','Field Guide'),1107,121,254,51,j.bestiary)
             this.button(tr('EN','中文'),1190,53,92,46,j.language)
         }else if(j.state==='stopped'){
             this.text(this.layer,tr('游戏已结束','Journey ended'),640,360,680,110,36)
         }else if(m){
             this.box(g,640,360,1380,820,0x020e21,.60)
-            const wide=m.cards||m.portrait
+            const wide=m.cards||m.portrait||m.fieldGuide
             this.box(g,640,360,wide?1110:800,wide?642:606,0x06182c,.965,24,0xbb9d66)
             this.text(this.layer,m.title,640,wide?94:130,744,60,34,gold)
             this.text(this.layer,m.sub,640,wide?140:183,820,34,18,mint)
@@ -85,6 +86,20 @@ export class Interface {
                     this.text(this.layer,['I   ·   '+tr('月照林','Moonlit Wood'),'II   ·   '+tr('回声晶窟','Echoing Grotto'),'III   ·   '+tr('朝云渡','Crossing of Dawn')][i],x,198,310,42,24)
                     m.cards.slice(5*i,5*i+5).forEach((a:any,k:number)=>this.button(a.title+(a.lit?'  ✦':'')+(a.done?'  ✓':!a.action?'  ◇':''),x,259+63*k,312,52,a.action,a.current))
                 }
+            }else if(m.fieldGuide){
+                m.fieldGuide.forEach((a:any,i:number)=>{
+                    const x=240+200*(i%5),y=248+169*Math.floor(i/5),hot=m.selected===i
+                    this.box(g,x,y,178,148,hot?0x194452:0x0b263b,.97,14,hot?gold:0x34526a)
+                    this.text(this.layer,String(i+1).padStart(2,'0'),x-65,y-55,34,28,15,mint)
+                    if(a.name!=='?'){
+                        const frame=this.art.get('species'+i)!
+                        const scale=Math.min(122/frame.rect.width,90/frame.rect.height)
+                        this.pic(this.layer,'species'+i,x,y-13,frame.rect.width*scale,frame.rect.height*scale)
+                        this.text(this.layer,a.name,x,y+48,172,34,19,hot?gold:cream)
+                    }else this.text(this.layer,'?',x,y,100,88,39,0x538093)
+                    this.hits.push({x,y,w:178,h:148,action:a.action,title:a.name})
+                })
+                this.text(this.layer,m.body,640,540,990,65,22,cream)
             }else if(m.portrait){
                 this.pic(this.layer,m.portrait,640,351,640,360)
                 this.text(this.layer,m.body,640,561,970,49,21)
@@ -92,14 +107,14 @@ export class Interface {
                 const tall=m.buttons.length>4
                 this.text(this.layer,m.body,640,tall?248:302,700,tall?85:168,23)
             }
-            const cols=wide?3:m.buttons.length===1?1:2
+            const cols=m.cards?4:wide?3:m.buttons.length===1?1:2
             const rows=Math.ceil(m.buttons.length/cols)
             m.buttons.forEach(([t,fn]:any,i:number)=>{
                 const count=Math.min(cols,m.buttons.length-Math.floor(i/cols)*cols)
-                this.button(t,640+(i%cols-(count-1)/2)*328,wide?624:546-(rows-1-Math.floor(i/cols))*74,305,55,fn,i===0&&!wide)
+                this.button(t,640+(i%cols-(count-1)/2)*(m.cards?263:328),wide?624:546-(rows-1-Math.floor(i/cols))*74,m.cards?244:305,55,fn,i===0&&!wide)
             })
         }
-        this.mark(0)
+        this.mark(m?.selected??0)
     }
     private mark(i:number){
         this.focus.clear()
@@ -183,6 +198,8 @@ export class Interface {
             }
             this.readout('ability'+i,item?.name||'',x,188,61,15,cream,24)
         }
+        if(s.found>0)this.box(g,166,233,288,39,navy,.9,14,0x518e87)
+        this.readout('discovery',s.found>0?s.discovery:'',166,233,280,17,mint)
         const gifts=travelGifts(s,tr,j.touch)
         for(let i=0;i<5;i++){
             const y=111+35*i
@@ -211,8 +228,9 @@ export class Interface {
         const name=s.stag?tr('守月之鹿','Moon Keeper'):s.z===2?tr('烬羽巡猎者','Ashwing'):s.z===6?tr('潮汐铠王','Tidebreaker'):tr('镜霜织母','Frostweaver')
         this.readout('boss',alive?name+'   ·   '+[tr('游走','Watch'),tr('蓄势','Windup'),tr('出击','Strike'),tr('收势','Recover')][(boss.img||boss.mask).pose%4]:'',640,49,420,21,gold)
         const hint=j.hud.intro||j.hud.clue||(s.hintTime>0?s.hint:'')||''
-        if(hint)this.box(g,640,139,562,52,navy,.81)
-        this.readout('hint',hint,640,139,538,18,cream,49)
+        const hintY=s.b.bottom<255?615:139
+        if(hint)this.box(g,640,hintY,562,52,navy,.81)
+        this.readout('hint',hint,640,hintY,538,18,cream,49)
         if(j.touch){
             g.fillColor=tint(navy,.55);g.circle(-485,-213,91);g.fill()
             g.strokeColor=tint(mint,.68);g.lineWidth=2;g.circle(-485,-213,92);g.stroke()

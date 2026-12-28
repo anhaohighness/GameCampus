@@ -9,7 +9,7 @@ function label(x,y,str,size,color){draw(`<text x="${x}" y="${y}" fill="${color}"
 function rect(x,y,w,h,col,r=3){draw(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${col}"/>`)}
 const gold='#ffcf70',green='#73e0bf',paper='#f3eee3',rose='#ff8e78',dim='#93adbf'
 label(52,68,'舞星   /   星归     ·     关卡剖面',38,paper)
-label(52,107,'12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。',20,dim)
+label(52,107,'12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印。',20,dim)
 ;[[paper,'常规平台'],[rose,'碎裂、翻转或消隐'],[green,'下层返回点'],[gold,'存档灯']].forEach(([col,t],i)=>{
  const x=[696,895,1193,1420][i];rect(x,48,33,7,col);label(x+45,58,t,19,col)
 })
@@ -20,13 +20,22 @@ for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).con
  rect(38,row,1544,136,id.startsWith('M')?'#112f36':'#10273a',10)
  label(65,row+47,id,18,id.startsWith('M')?green:gold)
  label(65,row+86,c.name[0],24,paper)
- draw(`<polyline points="${c.steps.map(a=>mid(a)+','+y(a[2])).join(' ')}" stroke="#6b879c" stroke-width="1.8" stroke-dasharray="4 6" fill="none"/>`)
+ draw(`<polyline points="${c.steps.flatMap((a,i)=>{const loop=c.loops.find(q=>q[2]===i);return loop?[a,c.steps[loop[0]]]:[a]}).map(a=>mid(a)+','+y(a[2])).join(' ')}" stroke="#6b879c" stroke-width="1.8" stroke-dasharray="4 6" fill="none"/>`)
  for(const a of c.steps){
   const [x,len,h,k]=a,col=['break','phase','flip'].includes(k)?rose:paper
   rect(x0+x*w,y(h),len*w-1,6,col)
   if(k==='lamp'||k==='feather'){
    draw(`<circle cx="${mid(a)}" cy="${y(h)-11}" r="5" fill="${k==='lamp'?gold:green}"/>`)
   }
+ }
+ label(65,row+115,c.enemies.length+' 处遭遇',15,dim)
+ for(const [i] of c.enemies){
+  const a=c.steps[i]
+  draw('<circle cx="'+mid(a)+'" cy="'+(y(a[2])-9)+'" r="4" fill="'+rose+'"/>')
+ }
+ for(const [,left,top] of c.loops)for(const i of [left,top]){
+  const a=c.steps[i]
+  label(mid(a)-6,y(a[2])-3,'◆',13,green)
  }
  for(const [x,len,h,to] of c.safety){
   rect(x0+x*w,y(h),len*w,5,green)

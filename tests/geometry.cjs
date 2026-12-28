@@ -25,6 +25,19 @@ async function run(){
   const path=c.steps.map(([x,w,y],i)=>surface(x,w,y,i))
   const safety=(c.safety||[]).map(([x,w,y,to])=>({...surface(x,w,y),to}))
   const ledges=path.concat(safety),width=path.at(-1).x+path.at(-1).w
+  assert(width>=3*c.originalWidth,id+' expansion')
+  assert(c.enemies.length>=4&&c.enemies.every(([i,k])=>path[i]&&k>=0&&k<10))
+  assert(c.loops.length)
+  for(const [hub,left,top] of c.loops){
+   assert.equal(c.steps[hub][3],'lamp')
+   assert(path[left].x<path[hub].x&&path[left].y<path[hub].y)
+   const edge=path[top].x+path[top].w
+   assert(edge>path[hub].x&&edge<path[hub].x+path[hub].w)
+  }
+  if(id==='C1-03'){
+   assert(c.anchors.some(([i,,,required])=>i===7&&required))
+   assert(path[8].x-path[7].x-path[7].w>=550)
+  }
   assert.equal(c.steps.filter(a=>a[3]==='lamp').length,c.checkpoints.length,id)
   assert.equal(c.steps.at(-1)[3],'end',id)
   for(const [i,l] of ledges.entries()){

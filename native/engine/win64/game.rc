@@ -79,8 +79,8 @@ GLFW_ICON               ICON                    "res\\game.ico"
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 2,1,0,3
- PRODUCTVERSION 2,1,0,3
+ FILEVERSION 2,2,0,4
+ PRODUCTVERSION 2,2,0,4
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -95,11 +95,11 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileVersion", "2.1.0.3"
+            VALUE "FileVersion", "2.2.0.4"
             VALUE "InternalName", "DancingStar"
             VALUE "LegalCopyright", "Copyright "
             VALUE "OriginalFilename", "DancingStar.exe"
-            VALUE "ProductVersion", "2.1.0.3"
+            VALUE "ProductVersion", "2.2.0.4"
         END
     END
     BLOCK "VarFileInfo"

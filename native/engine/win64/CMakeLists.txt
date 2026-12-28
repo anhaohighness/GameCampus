@@ -14,5 +14,5 @@ cc_windows_before_target(${EXECUTABLE_NAME})
 add_executable(${EXECUTABLE_NAME}
     ${CC_ALL_SOURCES}
 )
-target_compile_definitions(${EXECUTABLE_NAME} PRIVATE "DS_WINDOW_TITLE=\"DancingStar 2.1.0 - Cocos 3.8.7\"")
+target_compile_definitions(${EXECUTABLE_NAME} PRIVATE "DS_WINDOW_TITLE=\"DancingStar 2.2.0 - Cocos 3.8.7\"")
 cc_windows_after_target(${EXECUTABLE_NAME})

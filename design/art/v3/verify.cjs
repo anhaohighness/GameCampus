@@ -32,7 +32,7 @@ assert.deepEqual(counts, { avatar: 6, static_background: 4, panorama: 4, battle_
 assert.deepEqual(manifest.assets.filter(a => a.kind === 'panorama').map(a => a.region_index), [0, 1, 2, 3]);
 assert.deepEqual(manifest.assets.filter(a => a.kind === 'battle_key_art').map(a => a.route_z), [2, 6, 9, 13]);
 const art=path.resolve(root,'../../../assets/resources/art');
-for(const key of ['m0','m1','m2','m3','m4','m5','ashwing','tidebreaker','frostweaver','moonkeeper','bg_autumn_panorama','bg_rain_panorama','bg_frost_panorama','bg_moon_panorama']){
+for(const key of ['blade','fauna','guardians','m0','m1','m2','m3','m4','m5','ashwing','tidebreaker','frostweaver','moonkeeper','bg_autumn_panorama','bg_rain_panorama','bg_frost_panorama','bg_moon_panorama']){
   const file=path.join(art,key+'.png');
   assert(fs.existsSync(file),key);
   const meta=JSON.parse(fs.readFileSync(file+'.meta','utf8'));

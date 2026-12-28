@@ -76,7 +76,7 @@ function options(cancel){
  [tr('返回','Back'),cancel]],profileTitle(),cancel)
 }
 function campaignMap(cancel){
- dialog(tr('战役地图','Campaign'),'',[[tr('返回','Back'),cancel],[tr('守卫图鉴','Guardians'),()=>folio(0,()=>campaignMap(cancel))],[tr('来路','Journal'),()=>storyLog(()=>campaignMap(cancel))]],bookTitle(),cancel)
+ dialog(tr('战役地图','Campaign'),'',[[tr('返回','Back'),cancel],[tr('林野图鉴','Field Guide'),()=>bestiary(undefined,()=>campaignMap(cancel))],[tr('守卫图鉴','Guardians'),()=>folio(0,()=>campaignMap(cancel))],[tr('来路','Journal'),()=>storyLog(()=>campaignMap(cancel))]],bookTitle(),cancel)
  menu.cards=[0,1,2].flatMap(i=>[...mainKeys.slice(4*i,4*i+4),'M'+(i+1)].map(id=>({id,title:stageTitle(id),done:data.cleared.includes(id),lit:data.fireflies.includes(id),current:id===data.stage,action:available(id)?()=>enterStory(id):null})))
 }
 function complete(s){
@@ -128,6 +128,7 @@ function campaignRestore(){
  const candles=campaignPlan(z).steps.flatMap((row,i)=>row[3]==='lamp'?[i]:[])
  d.checkpoint=d.duel?0:candles[idx]||0
  d.feather=!!d.feather||d.stage!=='C1-01'
+ d.seen=fauna.map((_,i)=>i).filter(i=>Array.isArray(d.seen)&&d.seen.includes(i))
  d.revision=revision
 }
 function available(id){
@@ -175,16 +176,9 @@ function campaignHints(s){
  s.lastCue=cue
  s.tip(cue[en?2:1]+(s.z===4?touch?tr(' · 双箭头',' · Arrows'):' · Shift':''),3600)
 }
-function campaignEnemies(s){
- if(s.trial||s.stag)return
- for(const [i,kind,speed] of s.c.plan.enemies||[]){
-  const l=s.c.path[i],x=l.x+l.w*.63,y=l.y-[24,121,44][kind]
-  s.pack.push({i,l,kind,x,y,px:x,py:y,speed,seed:i*3,reach:[300,400,460][kind],
-   aura:glow(s,x,y,127,[0xff9c5b,0xb482ff,0xff527b][kind],.48).setDepth(6)})
- }
-}
 function rewindCampaign(s){
  s.lastCue=null
+ s.loops=(s.c.plan.loops||[]).map(([i,j,k])=>({hub:s.c.path[i],stamps:[s.c.path[j],s.c.path[k]],next:0,open:s.cp>i}))
  s.rituals=s.c.path.filter(l=>['lesson','parry','snow','hail'].includes(l.kind)).map(l=>({
   l,done:l.i<s.cp,clock:0,score:0,round:0,bolt:null
  }))
@@ -193,8 +187,40 @@ function trainingField(s){
  const x=s.b.center.x
  return s.rituals?.find(r=>!r.done&&['lesson','parry'].includes(r.l.kind)&&x>=r.l.x-55&&x<r.l.x+r.l.w+20)
 }
+// The lamp is both entrance and exit. Visit the high seals in order, then
+// physically land back at the lamp. Later named checkpoints imply this is open.
+function returnCircuits(s,t){
+ const b=s.b,g=s.ink
+ for(const loop of s.loops){
+  const {hub,stamps}=loop,x=hub.x+hub.w-14
+  if(loop.open||Math.abs(x-b.center.x)>1600)continue
+  if(loop.next<2&&onLedge(s,stamps[loop.next])){
+   loop.next++;bell();burst(s,b.center.x,b.center.y,16,0x89ffed)
+  }
+  if(onLedge(s,hub)&&loop.next===2){
+   loop.open=true;bell();burst(s,x,hub.y-66,21,0x79ebfb)
+   s.tip(tr('回环已合 · 向右出发','Circuit complete · Head right'))
+   continue
+  }
+  if(b.center.x>x-15&&b.center.x<x+96){
+   const vy=b.velocity.y;b.reset(x-16,b.center.y);b.setVelocity(0,vy)
+   if(s.dashing>0){s.dashing=0;b.setAllowGravity(true)}
+  }
+  if(Math.abs(b.center.x-hub.x)<820){
+   sealArt(s,x,loop.next+'/2')
+   if(loop.next===2)advise(s,tr('向右走下高台，落回原来的金灯','Walk off the right edge. Land at the first lamp.'))
+   else if(onLedge(s,hub))advise(s,tr('从左沿二段跳，向左上方收集两枚星印','Double jump left from the edge. Find both seals.'))
+  }
+  for(let i=0;i<2;i++){
+   const a=stamps[i],cx=a.x+a.w/2,cy=a.y-38+(data.reduced?0:4*Math.sin(t*3+i))
+   const hue=loop.next>i?0x71ffed:i===loop.next?0xffda72:0x8895b7
+   g.fillStyle(0x082035,.91).fillCircle(cx,cy,20).lineStyle(2,hue).strokeCircle(cx,cy,19)
+   g.fillStyle(hue).fillTriangle(cx-10,cy,cx,cy-14,cx+10,cy).fillTriangle(cx-10,cy,cx,cy+14,cx+10,cy)
+  }
+ }
+}
 function campaignDevices(s,dt,t){
- followFirefly(s,t);endingLights(s)
+ followFirefly(s,t);endingLights(s);returnCircuits(s,t)
  campaignHints(s)
  const b=s.b,x=b.center.x,g=s.ink
  for(const r of s.rituals){
@@ -231,7 +257,7 @@ function campaignDevices(s,dt,t){
    g.lineStyle(2,0xffedab).strokeCircle(p.x,p.y,27)
   }else for(const dx of [-19,0,19])g.fillStyle(0xff556a).fillTriangle(p.x+dx-12,p.y+10,p.x+dx+12,p.y+10,p.x+dx,p.y-33)
   const d=Math.hypot(x-p.x,b.center.y-p.y)
-  if(p.gold&&!p.back&&d<199&&s.parry>0){p.back=true;s.parry=0;burst(s,p.x,p.y,14,0xffeba1);bell()}
+  if(p.gold&&!p.back&&d<199&&s.parry>0){p.back=true;s.parry=0;impact(s,p.x,p.y,true);bell()}
   if(p.back&&p.x>=edge){
    r.score++;r.bolt=null;r.clock=.74
    if(r.score===2){r.done=true;burst(s,edge,l.y-78,25,0xffd762);s.tip(tr('月印已解','Moon seal lifted'))}
@@ -502,7 +528,7 @@ function restoreDevices(s){
  if(s.z&&!s.trial)resetWood(s)
  for(const w of s.winds){w.ridden=false;w.last=-100;w.charge=0}
  s.attached=null;s.fly=0;s.rehook=0;s.lastRing=null;for(let g of s.gates)g.passed=false;s.remind=-1;s.latchReady=true;s.thread.clear()
- for(const a of s.rings)a.lit=false
+ for(const a of s.rings)a.lit=a.i<s.cp
  for(const g of s.gates)if(!g.a)g.left=0
  for(const f of s.fragile){
   f.phase='solid';f.clock=0;f.l.enabled=true
@@ -605,7 +631,7 @@ function devices(s,dt,t){
  }
  s.hookReady=ready||!!s.attached
  for(const g of s.gates){
-  if(Math.abs(g.x-x)>1250)continue
+  if(Math.abs(g.x-x)>1250||g.a&&g.a.i<s.cp)continue
   if(preview&&g.a?.wick&&!readyRing(g.a))continue
   if(!g.a){
    const on=ground&&Math.abs(x-g.pad)<79&&Math.abs(b.bottom-g.y)<7
@@ -777,13 +803,19 @@ function echoes(s,t,dt){
    else if(+q.code[q.played]===found.j+1){
     q.played++;burst(s,found.x,found.y,21,0xffdd87)
     const hz=[440,554,659][found.j];fx(hz,hz,1,.08,.09)
-    if(q.played===q.code.length){bell();s.tip(tr('和弦已成　·　通路开启','The chord rings true. The way is clear.'))}
+    if(q.played===q.code.length){
+     bell()
+     if(q.optional){
+      s.hasWing=true
+      s.tip(tr('和弦已成 · 获得一次星翎飞行','Chord complete · One wing flight earned.'))
+     }else s.tip(tr('和弦已成　·　通路开启','The chord rings true. The way is clear.'))
+    }
    }else{q.played=0;fx(220,98,.44);s.tip(tr('音序错了，从第一音再来','A false note. Begin the sequence again.'))}
   }
   if(q.played<q.code.length){
    clue=pulseKey()+'   '+q.code.split('').map((v,i)=>i<q.played?'✓':i===q.played?'〔'+['I','II','III'][v-1]+'〕':['I','II','III'][v-1]).join('  ')
    if(!q.optional)ward(s,q.end,0xefa2fc)
-   if(!q.taught){q.taught=true;s.tip(q.optional?tr('可选 · 依次敲钟，或直接走向月门','Optional bells. You may go straight to the gate.'):tr('依上方顺序，站到对应石钟下按 ','Stand at each bell in the order above. Press ')+pulseKey(),5000)}
+   if(!q.taught){q.taught=true;s.tip(q.optional?tr('可选 · 按顺序敲响三座钟，获得星翎','Optional · Ring all three in order to earn wings.'):tr('依上方顺序，站到对应石钟下按 ','Stand at each bell in the order above. Press ')+pulseKey(),5000)}
   }
  }
  for(const k of s.chimes)k.radiance.alpha=+k.q.code[k.q.played]===k.j+1?.74+.2*Math.sin(t*6):.23
@@ -916,7 +948,7 @@ function keeperFight(s,t,dt){
     }
    }
   }else if(p.gold&&d<199&&s.parry>0){
-   s.parry=0;tag(s,tr('弹反！','PARRY!'),'#fff092');p.back=true;p.v=882;fx(580,1280,.33)
+   s.parry=0;impact(s,p.x,p.y,true);tag(s,tr('弹反！','PARRY!'),'#fff092');p.back=true;p.v=882;fx(580,1280,.33)
   }else if(d<(p.gold?43:58)){
    remove()
    hurt(s);if(s.dying)break
@@ -928,131 +960,151 @@ function keeperFight(s,t,dt){
  return tr('金光按 ','Gold   ')+pulseKey()+tr(' 反弹　·　红刺跳过',' to parry   ·   Jump over red')
 }
 
-// Three silhouettes share a telegraph, but never the same attack path.
+// Guide text, resting height, sprite size and light share the campaign species ID.
+const fauna=[
+ ['金角甲','Amberhorn','枫林 · 直线冲锋，起跳越过它的角。','Maple wood · Jump over its straight charge.',32,88,64,0xffbc4d],
+ ['紫针蜂','Violet Sting','树冠 · 俯冲前锁定位置，等红线出现再走。','Canopy · Move once its dive line appears.',141,77,77,0xb489ff],
+ ['焰盏花','Ember Bloom','林缘 · 朝你发射一颗花种，可用扇刃斩掉。','Woodland edge · Cut the seed with a charged blade.',41,86,81,0xff7559],
+ ['翡翠蛙','Jade Frog','雨岸 · 跃向落点，从弧线下方穿过。','Wet banks · Run beneath the leap.',31,88,62,0x57f4ad],
+ ['棘背兽','Brambleback','晶窟 · 卷身滚出再折返，小心第二趟。','Grotto · It rolls back for a second pass.',38,82,76,0xff9b45],
+ ['垂霜蛛','Rime Spider','冰壁 · 顺蛛丝垂落，避开正下方。','Ice walls · Step away from its drop line.',166,92,77,0x98deff],
+ ['炽尾螈','Cinder Newt','热泉 · 沿地喷火，跳起或绕到背后。','Hot springs · Leap over the flame or get behind it.',38,91,77,0xff7442],
+ ['风灯水母','Gale Bell','云海 · 放出扩张的风环，穿过后就安全了。','Cloud sea · Dash through the expanding ring.',134,68,81,0x7ed8ff],
+ ['岩卫','Stone Guard','山脊 · 砸地时震波向两侧传开，跳起避开。','Ridge · Jump the two ground waves after the slam.',42,106,83,0xd7bd8c],
+ ['望月枭','Moon Owl','月渡 · 连射两枚追踪方向的羽刃，保持移动。','Moon crossing · Keep moving through two aimed shots.',152,98,82,0xc4acff]
+] as const
+function bestiary(selected=data.seen[0]??0,back=toHome){
+ const visible=data.seen.includes(selected)
+ const turn=dir=>()=>bestiary((selected+dir+fauna.length)%fauna.length,back)
+ dialog(tr('林野图鉴','Field Guide'),visible?fauna[selected][en?3:2]:tr('还未相遇，走近它就能记录。','Come closer to a creature to record it.'),
+  [[tr('上一页','Previous'),turn(-1)],[tr('返回','Back'),back],[tr('下一页','Next'),turn(1)]],
+  tr('已相遇  ','Encountered  ')+data.seen.length+' / '+fauna.length,back)
+ menu.selected=selected
+ menu.fieldGuide=fauna.map((f,i)=>({name:data.seen.includes(i)?f[en?1:0]:'?',action:()=>bestiary(i,back)}))
+}
 function populate(s){
- const c=s.c,z=s.z||s.idx*4
  s.pack=[];s.creatures=s.add.graphics().setDepth(9)
- if(preview)return campaign?campaignEnemies(s):undefined
- const avoid=new Set()
- for(const q of c.choirs||[])for(const l of q.bells)avoid.add(l.i)
- for(const list of [c.cracks,c.plates,c.orbs,c.wind])for(const i of list||[])avoid.add(i)
- for(const f of s.fragile)avoid.add(f.l.i)
- for(const q of s.gates)if(q.i!=null)avoid.add(q.i)
- for(const a of s.rings){avoid.add(a.i);avoid.add(a.i+1)}
- for(const [i,l] of c.path.entries())if(l.tag==='bat')avoid.add(i)
- let last=-8
- for(const l of c.path){
-  const i=l.i,prev=c.path[i-1],next=c.path[i+1]
-  const chosen=!s.z&&[[4,11,14],[4,8,17],[6,8,16]][s.idx].includes(i)
-  if(!chosen&&(i<2||!next||next.tag==='end'||l.tag||!z||z===guardian||avoid.has(i)||i-last<2||
-   prev.tag==='lamp'||next.tag==='lamp'||prev.tag==='bat'||next.tag==='bat'||c.wind?.includes(i+1)))continue
-  const seed=(i*19+z*23)%37
-  const kind=chosen?(s.pack.length+s.idx)%3:z===1?0:z===2?s.pack.length%2:(s.pack.length+z)%3
-  const speed=.84+Math.min(z,12)*.019+seed*.007
-  const x=l.x+l.w/2,y=l.y-[24,121,44][kind]
-  s.pack.push({i,l,kind,x,y,px:x,py:y,speed,seed,reach:[330,422,530][kind]+seed*2,
-   aura:glow(s,x,y,127,[0xff9c5b,0xb482ff,0xff527b][kind],.48).setDepth(6)})
-  last=i
+ if(s.trial||s.stag)return
+ for(const [i,kind,speed] of s.c.plan.enemies||[]){
+  const l=s.c.path[i],f=fauna[kind],x=l.x+l.w*.63,y=l.y-f[4]
+  const img=s.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
+  img.pose=16+kind
+  s.pack.push({i,l,kind,x,y,px:x,py:y,speed,img,aura:glow(s,x,y,132,f[7],.42).setDepth(6)})
  }
+ resetPack(s)
+}
+function resetEnemy(m){
+ Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],second:false})
+ m.img.setPosition(m.x,m.y).setAngle(0);m.aura.setPosition(m.x,m.y)
 }
 function resetPack(s){
- for(const m of s.pack){
-  m.px=m.x;m.py=m.y;m.phase='watch';m.timer=0;m.bolt=null;m.cycle=0;m.v=0
- }
+ for(const m of s.pack)resetEnemy(m)
 }
-function drawEnemy(g,m,t){
- const {kind,px:x,py:y}=m,dir=m.face
- const lit=m.phase==='mark'?0xfff8ac:m.phase==='rest'?0x687793:[0xffa352,0x9cdeff,0xff6a94][kind]
- const dark=0x161636
- m.aura.setPosition(x,y).setAlpha(m.phase==='mark'?.81:.39)
- if(kind===0){
-  // Beetle, hinged carapace and a lance.
-  for(let i=-1;i<=1;i++)g.lineStyle(4,lit).lineBetween(x+14*i,y+6,x+24*i+5*Math.sin(t*15+i),y+21)
-  g.fillStyle(dark).fillEllipse(x,y,73,40).lineStyle(2,lit).strokeEllipse(x,y,73,40)
-  g.fillStyle(lit).fillTriangle(x+dir*24,y,x+dir*53,y-22,x+dir*32,y+5)
-  for(let k=-1;k<=1;k++)g.lineStyle(3,lit).lineBetween(x+k*11,y-17,x+k*11-dir*6,y-3)
- }else if(kind===1){
-  // Needlewing, a narrow abdomen and two pairs of folding wings.
-  const beat=18*Math.sin(t*23*m.speed)
-  for(const d of [-1,1]){
-   g.fillStyle(lit,.73).fillTriangle(x,y,x+d*52,y-24+beat,x+d*30,y+2)
-   g.fillStyle(0x7c6bcc,.9).fillTriangle(x,y,x+d*28,y+2,x+d*34,y+28-beat*.5)
-  }
-  g.fillStyle(dark).fillEllipse(x,y,28,43).lineStyle(2,lit).strokeEllipse(x,y,28,43)
-  g.fillStyle(lit).fillTriangle(x-5,y+14,x,y+37,x+5,y+14)
- }else{
-  g.lineStyle(6,0x7dc0ad).lineBetween(m.x,m.y+44,x,y)
-  for(let k=0;k<7;k++){
-   const a=k*2*Math.PI/7+t*.77
-   const r=m.phase==='mark'?32:23
-   g.fillStyle(lit,.84).fillCircle(x+r*Math.cos(a),y+r*Math.sin(a),10)
-  }
-  g.fillStyle(dark).fillCircle(x,y,21)
- }
- g.fillStyle(0xfff9ab).fillCircle(x+dir*(kind?6:21),y-3,5)
+function defeat(s,m){
+ m.gone=true;m.img.visible=m.aura.visible=false;m.bolts=[]
+ drop(s,m.px,m.py,m.kind===1||m.kind===9?3:0)
 }
 function creatures(s,t,dt){
  const b=s.b,x=b.center.x,y=b.center.y,g=s.creatures
  g.clear()
  for(const m of s.pack){
-  if(m.gone||Math.abs(x-m.x)>1150)continue
-  const {kind:k,seed,speed:u,l}=m
-  const change=(phase,span)=>{
-   m.phase=phase;m.timer=m.span=span;m.sx=m.px;m.sy=m.py
-  }
-  const d=Math.hypot(m.px-x,m.py-y)
-  if(d<485&&!m.taught&&!s.idx&&!s.z&&m.kind===0){
-   m.taught=true;s.tip(pulseKey()+tr(' 蓄力变金，松手击退前方甲虫',' · Hold until gold, then release.'),2700)
-  }
-  m.timer-=dt
-  const a=1-clamp(m.timer/(m.span||1),0,1)
-  if(m.phase==='watch'){
-   m.face=x<m.px?-1:1
-   const beat=t*u+seed
-   m.px=m.x+(k===0?l.w*.26*Math.sin(beat*2):k===1?65*Math.cos(beat*2.3):7*Math.sin(beat))
-   m.py=m.y+(k===1?55*Math.sin(beat*3.25):k===2?6*Math.cos(beat*2):0)
-   if(d<m.reach&&Math.abs(y-m.py)<275){
-    m.cycle++
-    const predict=.18+(seed%6)*.048
-    m.tx=clamp(x+b.velocity.x*predict,m.x-320,m.x+320)
-    m.ty=clamp(y+b.velocity.y*.12,144,l.y-22)
-    if(!k){m.tx=m.x+m.face*(l.w*.46);m.ty=m.y}
-    change('mark',(.61+.08*(m.cycle%3))/u)
-   }
-  }else if(m.phase==='mark'){
-   g.lineStyle(2,0xff775d,.8).lineBetween(m.px,m.py,m.tx,m.ty).strokeCircle(m.tx,m.ty,24-12*a)
-   if(a>=1){
-    if(k===2){
-     const v=Math.atan2(m.ty-m.py,m.tx-m.px)
-     m.bolt={x:m.px,y:m.py,vx:Math.cos(v)*363*u,vy:Math.sin(v)*363*u,life:1.25}
-     change('rest',1.35)
-    }else change('lunge',(k?.46:.35)/u)
-   }
-  }else if(m.phase==='lunge'){
-   const f=k?a*a:a*(2-a)
-   m.px=m.sx+(m.tx-m.sx)*f;m.py=m.sy+(m.ty-m.sy)*f+(k?64*Math.sin(Math.PI*f):0)
-   if(a>=1)change('rest',.64/u)
-  }else if(m.phase==='rest'){
-   if(a>=1)change('return',.67/u)
-  }else{
-   const f=a*a*(3-2*a)
-   m.px=m.sx+(m.x-m.sx)*f;m.py=m.sy+(m.y-m.sy)*f
-   if(a>=1)change('watch',0)
-  }
-  if(m.bolt){
-   const p=m.bolt;p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt
-   const dist=Math.hypot(p.x-x,p.y-y)
-   g.fillStyle(0xff5275).fillCircle(p.x,p.y,13).fillStyle(0xffeda7).fillCircle(p.x,p.y,7)
-   if(p.life<0||s.dashing>0&&dist<40)m.bolt=null
-   else if(dist<31){hurt(s);return}
-  }
-  if(d<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
-   if(d<46&&s.dashing<=0)b.setVelocityY(-538)
-   drop(s,m.px,m.py);m.gone=true;m.aura.visible=false;burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
+  if(m.gone)continue
+  if(Math.abs(x-m.x)>1110){
+   if(m.phase!=='watch')resetEnemy(m)
    continue
   }
-  if(d<39&&m.phase!=='rest'&&m.phase!=='return'){hurt(s);return}
-  drawEnemy(g,m,t)
+  const {kind:k,speed,l}=m,f=fauna[k],d=Math.hypot(m.px-x,m.py-y)
+  if(d<390&&m.px>s.cam.scrollX&&m.px<s.cam.scrollX+1280&&!data.seen.includes(k)){
+   data.seen.push(k);save()
+   s.discovery=tr('图鉴新增  ·  ','Recorded  ·  ')+f[en?1:0];s.found=2.5
+   if(!k&&!s.z)s.tip(pulseKey()+tr(' 蓄力变金，松手击退前方甲虫',' · Hold until gold, then release.'),2700)
+  }
+  const phase=(name,span)=>{m.phase=name;m.timer=m.span=span/speed;m.sx=m.px;m.sy=m.py}
+  const shoot=(tx,ty)=>{
+   const v=Math.atan2(ty-m.py,tx-m.px)
+   m.bolts.push({x:m.px,y:m.py,vx:Math.cos(v)*364*speed,vy:Math.sin(v)*364*speed,life:1.45})
+  }
+  const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,s.z===0?6:10)}
+  m.timer-=dt
+  const a=1-clamp(m.timer/m.span,0,1),wave=Math.sin(Math.PI*a)
+  let angle=0,squash=0,contact=false
+  if(m.phase==='watch'){
+   m.face=x<m.px?-1:1
+   m.py=m.y+(f[4]>100?14*Math.sin(t*3+m.i):0)
+   squash=.03*Math.sin(t*4+m.i)
+   if(d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
+    m.tx=clamp(x+b.velocity.x*.15,m.x-360,m.x+360);m.ty=clamp(y,90,l.y-25)
+    if([0,4,6].includes(k)){m.tx=m.x+m.face*Math.min(270,l.w*.36);m.ty=m.y}
+    if(k===3){m.tx=clamp(m.tx,l.x+35,l.x+l.w-35);m.ty=m.y}
+    if(k===5||k===8){m.tx=m.x;m.ty=l.y-32}
+    phase('mark',k===4?.77:.62)
+   }
+  }else if(m.phase==='mark'){
+   squash=.2*a
+   g.lineStyle(2,0xff8659,.87)
+   if(k===7)g.strokeCircle(m.px,m.py,45+118*a)
+   else if(k===8)g.lineBetween(m.x-197,l.y-6,m.x+197,l.y-6)
+   else if(k===3){
+    let px=m.px,py=m.py
+    for(let j=1;j<=12;j++){
+     const q=j/12,u=m.px+(m.tx-m.px)*q,v=m.py-138*Math.sin(q*Math.PI)
+     g.lineBetween(px,py,u,v);px=u;py=v
+    }
+   }else g.lineBetween(m.px,m.py,m.tx,m.ty).strokeCircle(m.tx,m.ty,24-12*a)
+   if(a>=1){
+    phase('strike',[.4,.49,.18,.62,.95,.36,.74,.86,.92,.52][k])
+    if(k===2||k===9)shoot(m.tx,m.ty)
+    m.second=false
+   }
+  }else if(m.phase==='strike'){
+   if(k===6){
+    const tip=m.x+(m.tx-m.x)*Math.min(1,wave*2)
+    g.lineStyle(24,0xff4624,.74).lineBetween(m.x,m.y,tip,m.y).lineStyle(8,0xffdd75).lineBetween(m.x,m.y,tip,m.y)
+    if((x-m.x)*(x-tip)<=0&&Math.abs(y-m.y)<36)damage()
+   }else if(k===7){
+    const radius=34+195*a
+    g.lineStyle(8,0x78e3ff,1-a*.6).strokeCircle(m.px,m.py,radius)
+    if(Math.abs(d-radius)<22)damage()
+   }else if(k===8){
+    m.py=m.y-(a<.35?82*Math.sin(a*Math.PI/.35):0)
+    if(a>=.35)for(const dir of [-1,1]){
+     const cx=m.x+dir*(a-.35)*362
+     g.fillStyle(0xffaf69).fillTriangle(cx-19,l.y,cx,l.y-42,cx+19,l.y)
+     if(Math.abs(cx-x)<31&&Math.abs(b.bottom-l.y)<45)damage()
+    }
+   }else if(k===2||k===9){
+    if(k===9&&!m.second&&a>.66){shoot(x,y);m.second=true}
+    angle=wave*m.face*18
+   }else{
+    const u=k===4?wave:k===1||k===5?a*a:a
+    m.px=m.sx+(m.tx-m.sx)*u;m.py=m.sy+(m.ty-m.sy)*u-(k===3?138*wave:0)
+    angle=k===4?720*u*m.face:k===1?m.face*wave*38:0
+    contact=true
+   }
+   if(a>=1)phase('rest',.86)
+  }else if(m.phase==='rest'){
+   squash=.08
+   if(a>=1)phase('return',.58)
+  }else{
+   const u=a*a*(3-2*a)
+   m.px=m.sx+(m.x-m.sx)*u;m.py=m.sy+(m.y-m.sy)*u
+   if(a>=1)phase('watch',1)
+  }
+  for(const p of m.bolts){
+   p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt
+   g.fillStyle(f[7]).fillCircle(p.x,p.y,13).fillStyle(0xffeda7).fillCircle(p.x,p.y,7)
+   if(Math.hypot(p.x-x,p.y-y)<31){damage();p.life=0}
+  }
+  m.bolts=m.bolts.filter(p=>p.life>0)
+  if(d<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
+   if(s.dashing<=0&&held.jump)b.setVelocityY(-538)
+   defeat(s,m);burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
+   continue
+  }
+  if(contact&&d<44)damage()
+  if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
+  m.img.setPosition(m.px,m.py+squash*f[6]/2).setDisplaySize(f[5]*(1+squash*.5),f[6]*(1-squash)).setAngle(angle).setFlipX(m.face>0)
+  m.aura.setPosition(m.px,m.py).setAlpha(m.phase==='mark'?.88:.36)
  }
 }
 
@@ -1081,7 +1133,7 @@ function setupFight(s){
 function resetFight(s){
  for(const item of s.gifts){item.icon.destroy();item.aura.destroy()}
  s.gifts=[];s.dropIndex=0;s.pickup=null;s.label.visible=true;s.hero.clearTint().setAlpha(1)
- Object.assign(s,{hp:s.maxHP,parry:0,immune:0,charge:0,casting:false,flashTime:0,jumpCD:0,rest:0,hasWing:false,
+ Object.assign(s,{hp:s.maxHP,found:0,counter:0,impact:0,parry:0,immune:0,charge:0,casting:false,flashTime:0,jumpCD:0,rest:0,hasWing:false,
   boosted:0,slick:0,flying:0,helpTimer:0,helpCount:0,chargeReady:false,blade:null})
  if(s.bird){
   const b=s.bird
@@ -1207,9 +1259,28 @@ function bladeArt(s,t){
  }
 }
 
+function impact(s,x,y,reflect=false){
+ s.impact=.24;s.contact={x,y,reflect}
+ if(reflect){
+  s.counter=.32
+  s.cam.shake(96,.004)
+  burst(s,x,y,19,0xfff6bb,145)
+  fx(740,1560,.15,.05)
+ }else fx(165,66,.09,.064)
+}
+function contactArt(s){
+ if(!(s.impact>0))return
+ const {x,y,reflect}=s.contact,g=s.mark,k=s.impact/.24,r=18+(data.reduced?0:53*(1-k))
+ g.lineStyle(5*k,reflect?0x8cffff:0xffb452,k).strokeCircle(x,y,r)
+ if(data.reduced)return
+ for(let i=0;i<10;i++){
+  const u=i*Math.PI/5+.17,v=r+8+(i%2?32:10)*k
+  g.lineStyle(4*k,0xfff7ce,k).lineBetween(x+r*.6*Math.cos(u),y+r*.6*Math.sin(u),x+v*Math.cos(u),y+v*Math.sin(u))
+ }
+}
 function combat(s,t,dt){
  s.mark.clear()
- for(const k of ['parry','jumpCD','rest','immune','flashTime','flying','boosted','slick','pulse'])s[k]=Math.max(0,s[k]-dt)
+ for(const k of ['parry','jumpCD','rest','immune','flashTime','flying','boosted','slick','pulse','found','counter','impact'])s[k]=Math.max(0,s[k]-dt)
  const b=s.b,x=b.center.x,y=b.center.y
  if(s.pulse<=0)s.blade=null
  if(s.bird)raptor(s,dt)
@@ -1239,7 +1310,7 @@ function combat(s,t,dt){
     s.blade={x,y:y-10,face:s.face,yaw:campaign?s.aim:undefined,radius:204}
     fx(750,133,.22,.06,0,'triangle')
     const hit=(px,py)=>{
-     s.landed=true;burst(s,px,py,24,0xffcb64,167);labelPop(s,px,py-30,tr('命中','HIT'),'#ffe392')
+     s.landed=true;impact(s,px,py);burst(s,px,py,24,0xffcb64,167);labelPop(s,px,py-30,tr('命中','HIT'),'#ffe392')
     }
     guardHit(s,hit)
     for(const o of s.objects)if(o.tag==='bat'&&!o.gone&&insideBlade(s,o.img.x,o.img.y)){
@@ -1247,8 +1318,8 @@ function combat(s,t,dt){
     }
     for(const m of s.pack){
      if(m.gone)continue
-     if(m.bolt&&insideBlade(s,m.bolt.x,m.bolt.y)){hit(m.bolt.x,m.bolt.y);m.bolt=null}
-     if(insideBlade(s,m.px,m.py)){hit(m.px,m.py);drop(s,m.px,m.py);m.gone=true;m.aura.visible=false;m.bolt=null}
+     m.bolts=m.bolts.filter(p=>{if(!insideBlade(s,p.x,p.y))return true;hit(p.x,p.y);return false})
+     if(insideBlade(s,m.px,m.py)){hit(m.px,m.py);defeat(s,m)}
     }
     const a=s.bird
     const blocked=campaign&&s.z===2&&a?.life&&a.phase==='fight'&&(a.mode!=='rest'||a.spent)&&insideBlade(s,a.img.x,a.img.y)
@@ -1778,7 +1849,7 @@ function previewDevices(s,dt,t){
   }
   img.visible=aura.visible=!data.feather
  }
- if(s.z===2&&!s.trial&&s.b.center.x>5730&&!s.warned){
+ if(s.z===2&&!s.trial&&s.b.center.x>s.finish-740&&!s.warned){
   s.warned=true;s.hp=s.maxHP;s.tip(tr('前方是烬羽的巢穴 · 生命已恢复','Ashwing awaits. Health restored.'))
  }
 }
@@ -1787,7 +1858,8 @@ function scenery(s,dt,t){
  const cam=s.cam,w=cam.width,h=cam.height,range=Math.max(0,s.c.width-w)
  const reduced=data.reduced
  const x=s.b.center.x
- const focus=campaign&&s.c.plan.turn&&x>s.c.plan.turn[0]&&x<s.c.plan.turn[1]?s.c.plan.turn[2]:!s.z&&!data.feather&&x>1180&&x<2120?1590:x+(reduced?0:120*s.face)
+ const turn=s.loops.find(q=>!q.open&&x>=q.hub.x-90&&x<q.hub.x+q.hub.w)
+ const focus=turn&&turn.next===0?turn.hub.x-20:campaign&&s.c.plan.turn&&x>s.c.plan.turn[0]&&x<s.c.plan.turn[1]?s.c.plan.turn[2]:!s.z&&!data.feather&&x>1180&&x<2120?1590:x+(reduced?0:120*s.face)
  const target=clamp(focus-w/2,0,range)
  cam.scrollX+=(target-cam.scrollX)*(1-Math.exp(-6.5*dt))
  const tex=s.bg,scale=Math.max(w/tex.width,(h+16)/tex.height)
@@ -2097,6 +2169,22 @@ move(dt,t){
    this.hero.setAngle(data.reduced?0:this.face*lean)
    this.light.setTint(0xffb133).setAlpha(.53).setDisplaySize(128,128)
   }
+  this.hero.pose=-1
+  // Keep the feet and collision body fixed through the eight blade poses.
+  const pose=this.counter>0?(this.counter>.16?6:7):this.parry>0?(this.parry>.21?4:5):
+   this.casting?(this.chargeReady?1:0):this.pulse>0?(this.pulse>.106?2:3):-1
+  if(pose>=0){
+   const face=this.blade?.face??this.face
+   const w=[94,104,139,108,99,105,127,94][pose],h=[95,97,90,92,94,93,102,96][pose]
+   const reach=data.reduced?0:[-5,0,18,8,-4,-2,15,3][pose]
+   const yaw=this.casting?this.aim:this.blade?.yaw
+   this.hero.pose=26+pose
+   this.hero.setTexture('blade').setDisplaySize(w,h).setFlipX(face<0)
+    .setAngle(data.reduced||pose>=4?0:Math.sin(yaw??0)*face*30)
+    .setPosition(x+face*reach,y-5)
+   if(this.counter>0||this.landed&&this.pulse>0)this.light.setTint(0xffe391).setAlpha(.82)
+  }
+  contactArt(this)
   this.light.setPosition(x,y-30)
   this.shadow.setPosition(x,y+1).setVisible(!air)
   if(!data.reduced&&this.trail<t&&(run||air)){
@@ -2152,7 +2240,7 @@ return {
  get level(){return level},get state(){return state},get menu(){return menu},
  get track(){return track},get en(){return en},get touch(){return touch},
  get keys(){return held},get stick(){return [stickAxis,stickY]},
- data,hud,tr,language,controls,start,save,pause,toHome,stageTitle,
+ data,hud,tr,language,controls,bestiary:()=>bestiary(),start,save,pause,toHome,stageTitle,
  map:()=>campaignMap(toHome),settings:()=>options(toHome),
  quit:()=>dialog(tr('退出游戏？','Quit Game?'),bookTitle(),[[tr('取消','Cancel'),toHome],[tr('确认退出','Quit'),()=>{save();ui('stopped');host.quit?.()}]],profileTitle(),toHome),
  key(k,on){

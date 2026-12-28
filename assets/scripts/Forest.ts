@@ -59,8 +59,8 @@ const frames=[
     [4,632,307,258],[316,642,270,234],[596,639,355,252],[958,666,291,213],
     [23,927,269,298],[333,949,263,272],[604,938,347,287],[959,969,273,265]
 ]
-export function makePoses(atlas:SpriteFrame){
-    return frames.map(([x,y,w,h])=>{
+export function makePoses(atlas:SpriteFrame,boxes=frames){
+    return boxes.map(([x,y,w,h])=>{
         const f=new SpriteFrame()
         f.reset({texture:atlas.texture,rect:new Rect(x,y,w,h),originalSize:new Size(w,h)})
         return f
@@ -74,16 +74,27 @@ export class Forest {
     private pools=new Map<string,Node[]>()
     private stage:Stage|null=null
     constructor(private root:Node,private art:Map<string,SpriteFrame>,private prefabs:Map<string,Prefab>){
-        this.poses=makePoses(art.get('guardians')!)
+        this.poses=[
+            ...makePoses(art.get('guardians')!),
+            ...makePoses(art.get('fauna')!,[
+                [9,70,393,290],[418,9,367,366],[793,20,378,354],[1202,85,377,268],[1601,33,367,343],
+                [19,440,378,317],[415,425,385,330],[830,411,308,368],[1163,430,405,315],[1576,424,404,338]
+            ]),
+            ...makePoses(art.get('blade')!,[
+                [12,16,394,398],[438,24,419,389],[883,79,480,311],[1370,73,395,337],
+                [12,454,392,374],[439,466,412,365],[862,447,472,380],[1342,438,405,411]
+            ])
+        ]
+        this.poses.slice(16,26).forEach((frame,i)=>art.set('species'+i,frame))
         for(let i=0;i<20;i++){
             this.layers[i]=node(root,'Depth '+i)
             if(i===0)this.layers[.5]=node(root,'Daybreak')
         }
     }
     private template(key:string){
-        if(/^m[0-5]$/.test(key))return 'Traveler'
+        if(key==='blade'||/^m[0-5]$/.test(key))return 'Traveler'
         if(key.startsWith('ledge'))return 'Terrain'
-        if(['bat','tide','weaver','sentry','guardians'].includes(key))return 'Creature'
+        if(['bat','tide','weaver','sentry','guardians','fauna'].includes(key))return 'Creature'
         if(['lamp','portal','disc','gem','thorns'].includes(key))return 'Device'
         if(key==='sparkle'||key==='glow')return 'Spark'
         return ''

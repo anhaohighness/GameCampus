@@ -15,6 +15,9 @@ async function run(){
  mem.set('lumentide1','old')
  mem.set('lumentide-phase1-preview1','preview')
  const checkGame=createJourney(host,story,routes)
+ checkGame.bestiary()
+ assert(checkGame.menu.fieldGuide.every(a=>a.name==='?'))
+ checkGame.menu.cancel()
  checkGame.start()
  for(let i=0;i<60;i++)checkGame.step()
  checkGame.key('right',true)
@@ -43,7 +46,9 @@ async function run(){
  assert.deepEqual(travelGifts(hudState,zh,false),['风铃 4s','流璃 1s','星翎 [Q]'])
  Object.assign(hudState,{hasWing:false,boosted:0,slick:0,flying:3.9})
  assert.deepEqual(travelGifts(hudState,zh,true),['飞行 4s'])
- const poses=new Set(),turns=new Set()
+ const heroFrames=new Set(),poses=new Set(),turns=new Set()
+ const baseline=[[1228,1300,3294,885,1145,0,2157,1145,1117,3014,0,1313,2318,2111,716,797,678],
+                 [1275,1344,3339,885,1191,0,2182,1145,1117,3014,0,1304,2318,2111]]
  let restoredLights=0
  for(const [id,route] of Object.entries(routes)){
   const indices=route.steps.map((a,i)=>a[3]==='lamp'?i:-1).filter(i=>i>=0)
@@ -56,14 +61,58 @@ async function run(){
   })
  }
  console.log('OK named lanterns',restoredLights)
+ // Independent input checks starting from named saves, outside the timed routes.
+ for(const [id,lantern] of [['C1-02','bells'],['C1-03','nest']]){
+  mem.set(saveKey,JSON.stringify({stage:id,lantern,cleared:Object.keys(routes),active:0}))
+  const game=createJourney(host,story,routes)
+  game.start()
+  const s=game.level,b=s.b
+  function tick(right=false,jump=false,pulse=false){
+   if(game.menu?.kind==='story')game.menu.cancel()
+   game.key('right',right);game.key('jump',jump);game.key('pulse',pulse);game.step()
+  }
+  for(let i=0;i<55;i++)tick()
+  const walk=x=>{for(let n=0;n<120&&b.center.x<x;n++)tick(true)}
+  if(id==='C1-02'){
+   assert(!s.hasWing)
+   for(const {x,l} of s.chimes){
+    const prev=s.c.path[l.i-1]
+    walk(prev.x+prev.w-25)
+    for(let n=0;n<95;n++){
+     tick(b.center.x<x-27,n===0)
+     if(n>4&&b.blocked.down)break
+    }
+    assert.equal(b.support,l)
+    tick(false,false,true);tick()
+   }
+   assert.equal(s.hasWing,true)
+  }else{
+   const edge=i=>s.c.path[i].x+s.c.path[i].w
+   walk(edge(6)-24)
+   for(let n=0;n<90;n++){
+    tick(true,n===0)
+    if(n>5&&b.blocked.down)break
+   }
+   assert.equal(b.support,s.c.path[7])
+   walk(edge(7)-5)
+   for(let n=0;n<150&&!s.dying;n++){
+    tick(true,n===0||n===22)
+    assert(b.center.x<s.c.path[8].x)
+   }
+   assert(s.dying&&!s.rings[0].lit)
+  }
+ }
+ console.log('OK three-bell wing reward and blocked untethered double jump')
  const art=new Set(fs.readdirSync(__dirname+'/../assets/resources/art').filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)))
  for(const gather of [false,true]){
   mem.clear()
   const game=createJourney(host,story,routes),{data}=game
   game.start()
+  let frames=0
   const act=(k,on)=>game.key(k,!!on)
   function step(n=1){while(n-->0){
-   game.step()
+   frames++;game.step()
+   if(game.level?.hero?.texture==='blade')heroFrames.add(game.level.hero.pose)
    if(game.level)for(const m of game.level.shifts||[]){
     if(m.l.kind!=='flip'||!m.hit)continue
     const angle=m.l.land.hinge
@@ -108,6 +157,7 @@ async function run(){
     const sign=Math.sign(d.x-src.x)
     walk(src.x+(sign>0?src.w-23:23)-sign*(opt.early||0))
     pt??=d.x+(sign>0?72:d.w-72)
+    if(src.y-d.y>131&&s.jumpCD>0)step(Math.ceil(60*s.jumpCD)+1)
     leap(src,d,pt,src.y-d.y>131||data.feather&&Math.abs(pt-dx())>262-(src.y-d.y)*.46)
    }
    function swingTo(d,i){
@@ -150,6 +200,13 @@ async function run(){
     for(let j=1;j<route.length&&!s.trial&&!s.stag;j++){
      let a=route[j-1],d=route[j]
      at=j;stage='cross'
+     const circuit=s.loops.find(q=>q.stamps[1]===a)
+     if(circuit){
+      stage='drop'
+      for(let k=0;k<110&&!circuit.open;k++)tick(dx()<circuit.hub.x+330?1:0)
+      check(circuit.open,'failed loop '+circuit.next)
+      a=circuit.hub
+     }
      const drill=s.rituals.find(r=>r.l===a&&['lesson','parry'].includes(a.kind))
      if(drill){
       walk(a.x+160)
@@ -178,7 +235,7 @@ async function run(){
       if(j===2){walk(a.x+a.w-155);for(let n=0;n<222&&s.shifts[0].age%3.65<3.16;n++)tick()}
       cross(a,d)
      }else if(c.wind?.includes(d.i)||d.gap>460){
-      const wind=c.wind.includes(d.i),dash=z===4
+      const wind=c.wind.includes(d.i),dash=z===4&&!wind
       stage=wind?'wind':dash?'dash':'glide'
       walk(a.x+a.w-24)
       for(let n=0;n<290;n++){
@@ -225,7 +282,7 @@ async function run(){
     check(s.stag&&game.track===2,'moon BGM')
     for(let n=0;n<3100&&s.stag.life;n++){
       const shot=s.stag.shots.find(p=>!p.back&&p.x>=dx())
-      tick(dx()<315?1:0,shot&&!shot.gold&&shot.x-dx()<123,shot?.gold&&shot.x-dx()<157)
+      tick(dx()<315?1:0,shot&&!shot.gold&&shot.x-dx()<123,shot?.gold&&shot.x-dx()<257)
     }
     check(!s.stag.life&&s.sunrise,'keeper')
     cross(P[0],P[1]);walk(s.finish);step(90)
@@ -234,18 +291,34 @@ async function run(){
    }catch(e){return ['FAIL',z,at,stage,e.message,Math.round(dx()),Math.round(b.bottom),s.hp,s.cp]}
   }
   const runs=gather?[0,1,2,3,4,6,7,9,8,11,12,13]:[0,1,2,14,3,4,6,15,7,9,8,11,16,12,13]
+  const times=[0,0,0],old=[0,0,0]
   for(const z of runs){
+   frames=0
    const r=play(z,{gather,low:z===1&&!gather,first:z===0,side:z>=14})
    assert.equal(r[0],'OK',JSON.stringify(r))
-   console.log(r.join(' '))
+   if(z===0||z===3||z===9||z===13){
+    const expected={0:1,3:3,9:7,13:10}[z]
+    const copy=createJourney(host,story,routes)
+    assert.equal(copy.data.seen.length,expected,'encounters '+z)
+    copy.bestiary()
+    assert.equal(copy.menu.fieldGuide.filter(a=>a.name!=='?').length,expected)
+   }
+   console.log(r.join(' '),frames)
+   if(z<14){
+    const chapter=z<4?0:z<8||z===9?1:2
+    times[chapter]+=frames;old[chapter]+=baseline[+gather][z]
+   }
   }
+  console.log('Chapter frames',times,old)
+  times.forEach((n,i)=>assert(n>=3*old[i],'chapter '+(i+1)+' under 3x'))
   assert.deepEqual([data.cleared.length,data.memories,data.finished,data.scenes.length,data.facts.length,data.lastEnding],[gather?12:15,gather?0:7,true,gather?story.scenes.filter(c=>!c.stage_id.startsWith('M')).length:10,5,gather?'END.SEA':'END.FIRST'])
   const restored=createJourney(host,story,routes)
   assert.deepEqual([...restored.data.cleared].sort(),[...data.cleared].sort())
   assert.equal(restored.data.lastEnding,data.lastEnding)
  }
+ assert.deepEqual([...heroFrames].sort(),[26,27,28,29,30,31,32,33])
  assert.deepEqual([...poses].sort((a,b)=>a-b),Array.from({length:16},(_,i)=>i))
  assert.deepEqual([...turns].sort(),['fold','return','tilt'])
- console.log('OK 16 guardian poses, rotating surfaces, ability slots and item expiry')
+ console.log('OK 10 discoveries, 8 blade poses, 16 guardian poses, rotating surfaces, ability slots and item expiry')
 }
 run().catch(e=>{console.error(e.message, e.stack.split('\n').slice(1,5).map(l=>l.replace(/data:.*?(?=:\d+:\d+)/,'Journey')).join('\n'));process.exitCode=1})
