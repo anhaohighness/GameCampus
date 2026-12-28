@@ -1,0 +1,64 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const {stripTypeScriptTypes}=require('node:module')
+const routes=require('../assets/resources/campaign.json')
+const src=fs.readFileSync(__dirname+'/../assets/scripts/Motion.ts','utf8')
+const url='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(src)).toString('base64')
+async function run(){
+ const {Motion}=await import(url)
+ const body=new Motion()
+ const surface=(x,w,y,i)=>({x,w,y,i,enabled:true})
+ const low=surface(20,200,303),high=surface(20,200,295)
+ for(const pair of [[low,high],[high,low]]){
+  body.reset(60,266);body.setVelocityY(930);body.step(500,pair)
+  assert.equal(body.support,high)
+ }
+ high.enabled=false
+ body.reset(60,266);body.setVelocityY(930);body.step(500,[high,low])
+ assert.equal(body.support,low)
+ body.reset(60,305);body.setVelocityY(-715);body.step(500,[low])
+ assert.equal(body.support,null)
+ const issues=[]
+ let recoveries=0
+ assert.equal(Object.keys(routes).length,15)
+ for(const [id,c] of Object.entries(routes)){
+  const path=c.steps.map(([x,w,y],i)=>surface(x,w,y,i))
+  const safety=(c.safety||[]).map(([x,w,y,to])=>({...surface(x,w,y),to}))
+  const ledges=path.concat(safety),width=path.at(-1).x+path.at(-1).w
+  assert.equal(c.steps.filter(a=>a[3]==='lamp').length,c.checkpoints.length,id)
+  assert.equal(c.steps.at(-1)[3],'end',id)
+  for(const [i,l] of ledges.entries()){
+   assert(l.x>=0&&l.x+l.w<=width&&l.w>=120&&l.y>=100&&l.y<=655,id+' invalid bounds '+i)
+   for(let k=i+1;k<ledges.length;k++){
+    const b=ledges[k]
+    if(l.x<b.x+b.w&&b.x<l.x+l.w&&Math.abs(l.y-b.y)<140)issues.push(id+' overlap '+i+' / '+k)
+   }
+  }
+  for(const l of safety){
+   const dest=path[l.to]
+   if(!dest){issues.push(id+' missing return at '+l.x);continue}
+   const dir=dest.x+dest.w/2>l.x+l.w/2?1:-1
+   const launch=dir>0?Math.min(l.x+l.w-24,dest.x+16):Math.max(l.x+24,dest.x+dest.w-16)
+   const goal=dir>0?dest.x+60:dest.x+dest.w-60
+   // Check from rest using the same acceleration, braking and jump as Journey.
+   body.reset(launch,l.y-24);body.step(width,ledges)
+   assert.equal(body.support,l,id+' unsupported recovery launch')
+   body.setVelocityY(-715)
+   for(let frame=0;frame<80;frame++){
+    const move=(goal-body.center.x)*dir>28
+    const dv=(move?3100:2130)/60
+    const delta=(move?365*dir:0)-body.velocity.x
+    body.setVelocityX(body.velocity.x+Math.max(-dv,Math.min(dv,delta)))
+    if(frame===22&&l.y-dest.y>130&&id!=='C1-01')body.setVelocityY(-580)
+    body.step(width,ledges)
+    if(body.support)break
+   }
+   if(body.support!==dest)issues.push(id+' unreachable return '+l.x+' -> '+l.to)
+   else recoveries++
+  }
+ }
+ console.log('Geometry:',Object.keys(routes).length,'routes,',recoveries,'returns passed')
+ if(issues.length)console.log(issues.join('\n'))
+ if(!process.argv.includes('--audit'))assert.equal(issues.length,0)
+}
+run().catch(error=>{console.error(error.message);process.exitCode=1})

@@ -137,7 +137,10 @@ export class Forest {
                 const sp=n.getComponent(Sprite)!
                 const frame=this.art.get(a.texture)
                 if(!frame){n.active=false;continue}
-                if(sp.spriteFrame!==frame)sp.spriteFrame=frame
+                if(sp.spriteFrame!==frame){
+                    sp.spriteFrame=frame
+                    sp.type=a.texture.startsWith('ledge')?Sprite.Type.SLICED:Sprite.Type.SIMPLE
+                }
                 if(ui.width!==a.width||ui.height!==a.height)ui.setContentSize(a.width,a.height)
                 ui.setAnchorPoint(a.ox,1-a.oy)
                 sp.color=tint(a.tint,a.alpha)

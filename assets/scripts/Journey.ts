@@ -95,7 +95,7 @@ function stageRoute(z,arena){
  else{
   const path=plan.steps.map(([x,w,y,kind,time],i)=>({i,x,w,y,kind,time,
    gap:i?x-plan.steps[i-1][0]-plan.steps[i-1][1]:0,tag:['lamp','bat','end'].includes(kind)?kind:undefined}))
-  const safety=(plan.safety||[]).map(([x,w,y])=>({x,w,y,extra:true}))
+  const safety=(plan.safety||[]).map(([x,w,y,recover])=>({x,w,y,recover,extra:true}))
   c={path,ledges:[...path,...safety],width:path.slice(-1)[0].x+path.slice(-1)[0].w}
  }
  c.stageID=id
@@ -505,7 +505,7 @@ function restoreDevices(s){
  for(const a of s.rings)a.lit=false
  for(const g of s.gates)if(!g.a)g.left=0
  for(const f of s.fragile){
-  f.phase='solid';f.clock=0;f.l.floor.body.enable=true
+  f.phase='solid';f.clock=0;f.l.enabled=true
   f.l.land.setVisible(true).setAlpha(1).setX(f.l.x+f.l.w/2).setTint(f.l.tint)
  }
  for(const o of s.objects)if(o.tag==='bat'&&!o.gone){
@@ -653,11 +653,11 @@ function devices(s,dt,t){
    f.clock-=dt;l.land.x=m+Math.sin(t*70)*(1-f.clock/f.limit)*4
    if(f.clock<.46)l.land.setTint(0xff8480)
    if(f.clock<=0){
-    l.floor.body.enable=false;l.land.visible=false;burst(s,m,l.y,20,0xff987d)
+    l.enabled=false;l.land.visible=false;burst(s,m,l.y,20,0xff987d)
     f.phase='gone';f.clock=2.6
    }
   }else if(f.phase==='gone'&&(f.clock-=dt)<=0){
-   f.phase='solid';l.floor.body.enable=true;l.land.setVisible(true).setX(m).setTint(l.tint)
+   f.phase='solid';l.enabled=true;l.land.setVisible(true).setX(m).setTint(l.tint)
   }
   if(Math.abs(m-x)>1100)continue
   ink.lineStyle(2.4,0xffdc85,f.phase==='gone'?.27:.97)
@@ -1022,19 +1022,16 @@ function creatures(s,t,dt){
 
 // Material, brake acceleration (px/s²), visible top inside the atlas cell.
 const surfaces:[string,string,number,number][]=[
- ['绒苔','Moss',1780,.49],['秋木','Bark',1220,.47],['霜晶','Ice',470,.47],
- ['紫辉','Amethyst',790,.43],['枫叶','Maple',1050,.41],['青铜','Bronze',920,.45],
- ['水岩','Slate',620,.39],['伞菌','Mycelium',1490,.39],['熔壳','Cinder',2070,.4],
+ ['绒苔','Moss',1780,.49],['秋木','Bark',1220,.47],['霜晶','Ice',470,.45],
+ ['紫辉','Amethyst',790,.39],['枫叶','Maple',1050,.385],['青铜','Bronze',920,.38],
+ ['水岩','Slate',620,.34],['伞菌','Mycelium',1490,.39],['熔壳','Cinder',2070,.4],
  ['刺根','Root',2310,.36],['云羽','Feather',1320,.34],['琥珀','Amber',2760,.33]
 ]
 function prologue(){
  const path=[[0,330,531],[445,1050,473],[1610,372,296,'end']].map(([x,w,y,tag],i)=>({x,w,y,i,tag,k:i,gap:i?115:0}))
  return {path,ledges:path,orbs:[],width:1982,bg:'forest',hints:[],name:tr('萤灯试炼','First Flight')}
 }
-function floorType(s){
- const l=s.c.ledges.find(a=>a.floor.body.enable&&Math.abs(a.y-s.b.bottom)<9&&s.b.center.x>a.x-16&&s.b.center.x<a.x+a.w+16)
- return l?.material??-1
-}
+function floorType(s){return s.b.support?.material??-1}
 function setupFight(s){
  s.maxHP=100+(s.stag?memoryCount()*20:0)
  s.mark=s.add.graphics().setDepth(11)
@@ -1081,7 +1078,7 @@ const boons:[string,string,string,number][]=[
 function drop(s,x,y,forced=-1){
  const r=Math.random(),type=preview?(forced>=0||r<.18?0:-1):forced>=0?forced:r<.025?3:r<.105?2:r<.225?1:r<.405?0:-1
  if(type<0)return
- let l=s.c.ledges.filter(l=>l.floor.body.enable&&x>=l.x-55&&x<=l.x+l.w+55).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0]
+ let l=s.c.ledges.filter(l=>l.enabled&&x>=l.x-55&&x<=l.x+l.w+55).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0]
  if(!l)l=s.c.path.reduce((a,b)=>Math.abs(x-a.x-a.w/2)<Math.abs(x-b.x-b.w/2)?a:b)
  x=clamp(x,l.x+24,l.x+l.w-24)
  const end=l.y-35,def=boons[type],aura=glow(s,x,end,95,def[3],.86).setDepth(8)
@@ -1325,14 +1322,11 @@ function seal(s,x,col){
   s.dashing=0;b.reset(x-19,b.center.y);b.setVelocity(0,vy);b.setAllowGravity(true)
  }
 }
-function onLedge(s,l){
- const b=s.b
- return (b.blocked.down||b.touching.down)&&Math.abs(b.bottom-l.y)<7&&b.center.x>=l.x-10&&b.center.x<=l.x+l.w+10
-}
+function onLedge(s,l){return s.b.support===l&&l.enabled&&s.b.center.x>=l.x-10&&s.b.center.x<=l.x+l.w+10}
 function syncSteps(r){
  for(const [j,l] of r.steps.entries()){
   const open=j<=r.stage
-  l.floor.body.enable=open;l.land.setAlpha(open?1:.34)
+  l.enabled=open;l.land.setAlpha(open?1:.34)
  }
 }
 function stairRoom(s,r,t){
@@ -1550,7 +1544,7 @@ function initTrail(s,ring?){
 }
 function rewindTrail(s){
  if(campaign)rewindCampaign(s)
- for(const m of s.shifts){m.age=0;m.hit=false;m.l.floor.body.enable=true;m.l.land.setScale(m.l.land.scaleX,m.scale).setAlpha(1)}
+ for(const m of s.shifts){m.age=0;m.hit=false;m.l.enabled=true;m.l.land.setScale(m.l.land.scaleX,m.scale).setAlpha(1)}
  for(const w of s.wicks){
   for(const o of w.guards){o.img.destroy();o.aura.destroy()}
   s.objects=s.objects.filter(o=>o.wick!==w)
@@ -1646,7 +1640,7 @@ function shiftTile(s,m,dt){
  const u=clock-limit,off=u>=0,remaining=clamp(-u/limit,0,1)
  const k=off?clamp((u-1)/.23,0,1):clamp(-u/.22,0,1)
  if(flip&&u>=1.23){m.hit=false;m.age=0}
- l.floor.body.enable=!off
+ l.enabled=!off
  const g=s.ink,col=off?0x9acfee:remaining<.27?0xff6667:flip?0xffc269:0x70eeff
  l.land.setAlpha(off?.11+.54*k:flip?1:.36+.64*k)
  if(flip){
@@ -1825,12 +1819,30 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  ledge(l){
   const {x,y,w,k,tag}=l,mid=x+w/2
   const id=l.material=this.c.plates?.includes(l.i)?5:this.c.theme.mat
-  const count=preview?Math.ceil(w/475):w>800?3:1,span=w/count
-  const tile=j=>this.add.image(x+span*(j+.5),y,'ledge'+id).setOrigin(.5,surfaces[id][3]).setDisplaySize(span*(count===1?1.067:1.16),clamp(span*.50,81,209)).setDepth(4)
-  const land=tile(0)
-  for(let j=1;j<count;j++)tile(j).setFlipX(j===1)
-  const floor={body:{enable:true}}
-  l.land=land;l.floor=floor;l.tint=[0xffffff,0xc6beff,0xffdfb8][this.idx]
+  // A single native sliced sprite follows the entire one-way surface.
+  const land=this.add.image(mid,y,'ledge'+id).setOrigin(.5,surfaces[id][3]).setDepth(4)
+  land.width=w*(id===4?1.043:1.063)
+  land.height=l.extra?clamp(w*.27,64,95):clamp(w*.46,86,176)
+  l.land=land;l.enabled=true;l.tint=l.extra?0x95c6c1:0xffffff
+  if(l.extra)land.setAlpha(.84).setTint(l.tint)
+  if(!l.kind||l.kind==='lamp'||l.kind==='end'||l.kind==='feather'){
+   const rim=this.add.graphics().setDepth(5)
+   const col=l.extra?0x8efde6:0xffe5a0
+   rim.lineStyle(l.extra?2:1.5,col,l.extra?.85:.46).lineBetween(x+8,y,x+w-8,y)
+   for(const sign of [-1,1]){
+    const edge=mid+sign*(w/2-9)
+    rim.fillStyle(col,.86).fillCircle(edge,y,2.2)
+   }
+  }
+  if(l.extra&&l.recover!=null){
+   const goal=this.c.path[l.recover]
+   const right=goal.x+goal.w/2>mid
+   const start=right?x+w-55:x+55,end=right?goal.x+32:goal.x+goal.w-32
+   for(let i=1;i<=4;i++){
+    const u=i/5
+    mote(this,start+(end-start)*u,y+(goal.y-y)*u-20-39*Math.sin(Math.PI*u),13+i*3,0x94ffe3).setDepth(7)
+   }
+  }
   if(!tag)return
   let o:any={l,x:mid,y,tag}
   if(tag==='lamp'){
@@ -2005,6 +2017,16 @@ move(dt,t){
   if(state!=='play')return
   const dt=Math.min(delta,40)*.001,t=(this.elapsed+=dt*1000)*.001
   this.air(t);this.weather(t)
+  const resting=this.b.support
+  if(resting?.extra && resting!==this.previousSurface){
+   burst(this,this.b.center.x,resting.y,7,0x95ffdf,43)
+   if(resting.recover!=null){
+    const target=this.c.path[resting.recover]
+    const left=target.x+target.w/2<this.b.center.x
+    this.tip(left?tr('沿青光向左跳回树枝','Follow the mint lights back left'):tr('沿青光向右跳回树枝','Follow the mint lights back right'),1900)
+   }
+  }
+  this.previousSurface=resting
   if(this.leaving){if((this.leaving-=dt)<=0)complete(this);return}
   if(this.dying){
    if((this.dying-=dt)<=0){this.resetAtLamp();if(preview)logPreview(this,'respawn_ready',{checkpoint:this.cp});this.cam.fadeIn(350,3,19,44)}

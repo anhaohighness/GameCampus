@@ -51,8 +51,8 @@
         "rawHeight": 256,
         "borderTop": 0,
         "borderBottom": 0,
-        "borderLeft": 0,
-        "borderRight": 0,
+        "borderLeft": 78,
+        "borderRight": 78,
         "packable": true,
         "pixelsToUnit": 100,
         "pivotX": 0.5,
@@ -115,7 +115,7 @@
         "isUuid": true,
         "imageUuidOrDatabaseUri": "59c9eec4-ba14-491b-a040-702f21b0896c@6c48a",
         "atlasUuid": "",
-        "trimType": "auto"
+        "trimType": "none"
       },
       "ver": "1.0.12",
       "imported": true,

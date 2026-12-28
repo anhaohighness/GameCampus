@@ -1,10 +1,12 @@
 /** Coordinates use the campaign's original top-left origin, in pixels. */
+export type Surface={x:number,y:number,w:number,enabled:boolean,extra?:boolean,i?:number,material?:number}
 export class Motion {
     center = { x: 0, y: 0 }
     velocity = { x: 0, y: 0 }
     blocked = { down: false }
     touching = this.blocked
     gravity = true
+    support:Surface|null=null
     get top() { return this.center.y - 24 }
     get bottom() { return this.center.y + 24 }
     get x() { return this.center.x - 17 }
@@ -13,6 +15,7 @@ export class Motion {
         this.center.x = x
         this.center.y = y
         this.blocked.down = false
+        this.support=null
         this.stop()
     }
     setVelocityX(x: number) { this.velocity.x = x }
@@ -20,9 +23,10 @@ export class Motion {
     setVelocity(x: number, y: number) { this.setVelocityX(x); this.setVelocityY(y) }
     stop() { this.setVelocity(0,0) }
     setAllowGravity(enabled: boolean) { this.gravity = enabled }
-    step(width: number, ledges: {x:number,y:number,w:number,floor:{body:{enable:boolean}}}[]) {
+    step(width: number, ledges: Surface[]) {
         const v = this.velocity, pos = this.center, before = this.bottom
         this.blocked.down = false
+        this.support=null
         v.y = Math.max(-960, Math.min(960, v.y + (this.gravity ? 1770/60 : 0)))
         v.x = Math.max(-1150, Math.min(1150, v.x))
         pos.x += v.x/60
@@ -33,13 +37,17 @@ export class Motion {
         }
         if (pos.y < 47) { pos.y = 47; v.y = 0 }
         if (v.y <= 0) return
+        // Pick the first surface crossed during descent, regardless of asset order.
+        const foot=this.bottom
         for (const l of ledges) {
-            if (!l.floor.body.enable || pos.x+17 <= l.x || pos.x-17 >= l.x+l.w) continue
-            if (before <= l.y+6 && this.bottom >= l.y) {
-                pos.y = l.y-24
-                v.y = 0
-                this.blocked.down = true
-            }
+            if (!l.enabled || pos.x+17<=l.x || pos.x-17>=l.x+l.w) continue
+            if (before>l.y+6 || foot<l.y) continue
+            if (!this.support || l.y<this.support.y) this.support=l
+        }
+        if (this.support) {
+            pos.y=this.support.y-24
+            v.y=0
+            this.blocked.down=true
         }
     }
 }
