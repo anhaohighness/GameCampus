@@ -315,7 +315,7 @@ function bossAct(s,a){
   return
  }
  const ice=s.z===9
- const span=(ice?3.86:4.32)-(a.life<=2?.61:0),u=a.clock/span
+ const span=a.span||(ice?3.86:4.32),u=a.clock/span
  const load=clamp((u-.38)/.22,0,1),release=clamp((u-.6)/.18,0,1)
  const tension=Math.sin(Math.PI*(load+release)*.5)
  p.setFlipX(side<0)
@@ -631,8 +631,10 @@ function devices(s,dt,t){
   if(open){
    const fraction=g.a?1:g.left/g.seconds
    ink.lineStyle(2,color,.38).lineBetween(g.x,0,g.x,80)
-   ink.fillStyle(0x071728,.74).fillRoundedRect(g.x-48,86,96,10,5)
-   ink.fillStyle(color).fillRoundedRect(g.x-46,88,92*fraction,6,3)
+   for(let i=0;i<8;i++){
+    const theta=i*Math.PI/4-Math.PI/2
+    ink.fillStyle(i/8<fraction?color:0x244058,.91).fillCircle(g.x+17*Math.cos(theta),100+17*Math.sin(theta),3.4)
+   }
   }else{
    ink.lineStyle(23,0xff365d,.16).lineBetween(g.x,0,g.x,725)
    ink.lineStyle(3,color,.89).lineBetween(g.x-5,0,g.x-5,720).lineBetween(g.x+5,0,g.x+5,720)
@@ -662,10 +664,15 @@ function devices(s,dt,t){
   if(Math.abs(m-x)>1100)continue
   ink.lineStyle(2.4,0xffdc85,f.phase==='gone'?.27:.97)
   for(let j=-2;j<=2;j++){
-   const u=m+j*37
-   ink.beginPath().moveTo(u-8,l.y-6).lineTo(u+4,l.y+6).lineTo(u-3,l.y+16).lineTo(u+7,l.y+29).strokePath()
+   const u=m+j*l.w*.15,spread=f.phase==='cracking'?clamp(1-f.clock/f.limit,0,1):0
+   const h=10+spread*58
+   ink.beginPath().moveTo(u-8,l.y-5).lineTo(u+4,l.y+h*.34).lineTo(u-3,l.y+h*.61).lineTo(u+7,l.y+h).strokePath()
+   if(spread>.2&&!data.reduced){
+    const fall=90*((spread*2+j*.35+1)%1)
+    ink.fillStyle(0xffb872,.8).fillTriangle(u,l.y+h+fall,u+10,l.y+h+fall+4,u+5,l.y+h+fall+10)
+   }
   }
-  if(f.phase==='cracking')ink.fillStyle(0xffc562).fillRect(m-62,l.y-18,124*f.clock/f.limit,5)
+
  }
 }
 function hunt(s,o,t){
@@ -706,8 +713,8 @@ function resetWood(s){
  if(s.stag){
   const a=s.stag
   for(const p of a.shots)p.img.destroy()
-  Object.assign(a,{shots:[],thorn:null,recoilUntil:0,life:6,turn:0,wait:2.5,inv:0,age:0})
-  a.mask.visible=true;a.aura.visible=true
+  Object.assign(a,{shots:[],thorn:null,strikeUntil:0,recoilUntil:0,life:6,turn:0,wait:2.5,inv:0,age:0})
+  a.mask.visible=true;a.mask.pose=12;a.aura.visible=true
  }
 }
 function setupWood(s){
@@ -805,37 +812,64 @@ function woodHelp(z){
  return woodTitle(z)+'　·　'+pulseKey()+tr(' 释放回响',' for Echo')
 }
 
-// The keeper is drawn from paired antlers, enamel plates and a suspended moon.
+// Four action drawings per guardian: approach, warning, strike and recovery.
 function makeStag(s){
- const mask=s.add.graphics().setDepth(7)
+ const mask=s.add.image(857,298,'guardians').setDepth(7)
+ mask.pose=12;mask.width=318;mask.height=348
  const aura=glow(s,857,298,565,0x77f9ff,.7).setDepth(4)
  s.stag={mask,aura,shots:[]}
- const line=(points,c,w)=>mask.lineStyle(w,c,1).strokePoints(points.map(([x,y])=>({x,y})),false)
- const poly=(points,c)=>mask.fillStyle(c,1).fillPoints(points.map(([x,y])=>({x,y})),true)
- for(const r of [148,154,189])mask.lineStyle(1,0xffdc91,.53).strokeCircle(0,-24,r)
- for(const k of [-1,1]){
-  const flip=pts=>pts.map(([x,y])=>[k*x,y])
-  const branch=pts=>{line(flip(pts),0x153651,15);line(flip(pts),0xe6b979,8);line(flip(pts),0xfff0bd,3)}
-  branch([[34,-45],[67,-88],[130,-119],[170,-166],[179,-215]])
-  branch([[90,-99],[89,-149],[63,-190],[61,-216]])
-  branch([[137,-127],[135,-175],[116,-206]])
-  branch([[166,-163],[208,-175],[234,-209]])
-  for(const [x,y] of [[61,-216],[179,-215],[116,-206],[234,-209],[93,-98],[170,-166]]){
-   mask.fillStyle(0xf8a476).fillCircle(k*x,y,7).fillStyle(0xffffcc).fillCircle(k*x,y,4)
-   poly(flip([[x,y],[x+14,y-18],[x+19,y-19],[x+15,y-7]]),0xafefcd)
+}
+function perform(s,a,row,pose,face){
+ const p=row===3?a.mask:a.img,g=row===3?s.haloInk:s.mark
+ const id=row*4+pose,changed=p.pose!==id
+ if(changed){
+  a.poseAge=0
+  if(pose===1)fx(262,425,.10,.022)
+  if(pose===2){
+   fx(row===0?750:355,105,.16,.036)
+   if(!data.reduced)burst(s,p.x,p.y,9,[0xf687bd,0x71efff,0xbcdaff,0xffbc67][row],98)
   }
-  poly(flip([[46,-42],[150,-76],[111,-19],[48,5]]),0x356875)
-  poly(flip([[54,-30],[131,-63],[103,-30],[58,-7]]),0xffcf8c)
-  poly(flip([[0,-76],[60,-52],[82,15],[46,49],[18,123],[0,132]]),0x0c203a)
-  poly(flip([[0,-72],[56,-48],[73,6],[30,-9],[0,92]]),0xa7e2d6)
-  poly(flip([[0,-72],[30,-22],[0,98]]),0xfff0c8)
-  poly(flip([[61,27],[20,54],[8,117],[43,52]]),0x508c92)
-  poly(flip([[65,8],[23,20],[41,25]]),0xffc776)
-  line(flip([[62,41],[94,93],[51,148]]),0xffdf9e,2)
-  mask.fillStyle(0xffdf9e).fillCircle(k*51,148,4)
  }
- poly([[0,-57],[13,-34],[0,-7],[-13,-34]],0x257382)
- mask.fillStyle(0xfff5b3).fillCircle(0,-32,6)
+ a.poseAge=(a.poseAge||0)+1/60
+ p.pose=id;p.setTexture('guardians')
+ if(pose<=1||a.facing==null)a.facing=face
+ p.setFlipX(row!==3&&a.facing>0)
+ const k=data.reduced?0:Math.max(0,1-a.poseAge/.22)
+ const beat=k*Math.sin(k*Math.PI)
+ const width=[[188,172,228,141],[192,180,243,189],[207,164,238,190],[298,287,348,286]][row][pose]
+ const ratio=[[.74,.93,.63,.70],[.79,1,.604,.686],[.84,.867,.71,.732],[1.11,1.03,.83,.97]][row][pose]
+ const w=width*(1+beat*(pose===2?.11:-.045))
+ p.setDisplaySize(w,w*ratio)
+ // Keep the crab's feet on the arena floor while its claw changes height.
+ if(row===1){
+  p.oy=a.phase==='fight'?1-(473-p.y)/p.displayHeight:.5
+  p.angle*=.44
+ }
+ if(row===3)p.oy=.51
+ if(row===0&&pose===3)p.oy=1-(473-p.y)/p.displayHeight
+ else if(row===0)p.oy=.5
+ if(data.reduced)p.angle=0
+ // Sparks converge before the hit. Short, directional speed lines follow release.
+ const c=[0xff8ba7,0x6bfff6,0xc6edff,0xffdd8b][row]
+ if(pose===1&&!data.reduced){
+  const r=67+(1-(a.poseAge*1.8)%1)*50
+  for(let i=0;i<7;i++){
+   const theta=i*6.283/7+a.poseAge,dx=Math.cos(theta),dy=Math.sin(theta)
+   g.lineStyle(2,c,.74).lineBetween(p.x+dx*r,p.y+dy*r,p.x+dx*(r+13),p.y+dy*(r+13))
+  }
+ }
+ if(pose===2&&k>0&&!data.reduced)for(let i=-2;i<=2;i++){
+  const dir=row===3?-1:a.facing,x=p.x-dir*75,y=p.y+i*14
+  g.lineStyle(3,c,k).lineBetween(x,y,x-dir*(71-8*Math.abs(i))*k,y-i*4)
+ }
+}
+function dissolve(s,p,row){
+ if(data.reduced)return
+ const ghost=s.add.image(p.x,p.y,'guardians').setOrigin(p.ox,p.oy).setDepth(8)
+ ghost.pose=row*4+3
+ ghost.width=p.displayWidth;ghost.height=p.displayHeight
+ ghost.setFlipX(p.flipX).setTint(0xffdeb0).setAngle(p.angle)
+ s.tweens.add({targets:ghost,y:p.y-54,scale:1.13,alpha:0,duration:510,ease:true,onComplete:()=>ghost.destroy()})
 }
 function keeperFight(s,t,dt){
  const a=s.stag,b=s.b,x=b.center.x,y=b.center.y,g=s.haloInk
@@ -853,7 +887,9 @@ function keeperFight(s,t,dt){
   g.lineStyle(4,tone,1).strokeCircle(sx,sy+97,20+42*a.wait)
   g.lineStyle(2,tone,.64).lineBetween(0,gold?499:535,828,gold?499:535)
  }
+ perform(s,a,3,a.recoilUntil>a.age?3:a.wait<=0||a.age<a.strikeUntil?2:a.wait<1.04?1:0,-1)
  if(a.wait<=0){
+  a.strikeUntil=a.age+.28
   if(campaign&&phase>0&&!gold)a.thorn={x:clamp(x,65,645),start:a.age}
   const yy=gold?499:531
   const p={x:819,y:yy,gold,v:-(gold?323:373)-phase*47,back:false,img:glow(s,819,yy,117,tone,.96).setDepth(9)}
@@ -875,7 +911,7 @@ function keeperFight(s,t,dt){
     if(!a.life){
      if(preview)tune(s.c.theme.music)
      for(const ball of a.shots)ball.img.destroy()
-     a.shots=[];a.mask.visible=a.aura.visible=false
+     dissolve(s,a.mask,3);a.shots=[];a.mask.visible=a.aura.visible=false
      s.cam.flash(670,251,241,188);break
     }
    }
@@ -1038,18 +1074,18 @@ function setupFight(s){
  s.label=s.add.text(0,0,'',{font:'bold 15px "Microsoft YaHei",sans-serif',padding:{x:9,y:4},backgroundColor:'#061d31dc',color:'#ffe7ae'}).setOrigin(.5,1).setDepth(17)
  s.gifts=[];s.bird=null
  if(s.trial){
-  s.bird={img:s.add.image(1200,240,'bat').setDepth(8).setDisplaySize(251,157),aura:glow(s,1200,240,305,0xff6666,.78).setDepth(6)}
+  s.bird={img:s.add.image(1200,240,'guardians').setDepth(8).setDisplaySize(251,157),aura:glow(s,1200,240,305,0xff6666,.78).setDepth(6)}
  }
  hud.intro=''
 }
 function resetFight(s){
  for(const item of s.gifts){item.icon.destroy();item.aura.destroy()}
- s.gifts=[];s.label.visible=true;s.hero.clearTint().setAlpha(1)
+ s.gifts=[];s.dropIndex=0;s.pickup=null;s.label.visible=true;s.hero.clearTint().setAlpha(1)
  Object.assign(s,{hp:s.maxHP,parry:0,immune:0,charge:0,casting:false,flashTime:0,jumpCD:0,rest:0,hasWing:false,
   boosted:0,slick:0,flying:0,helpTimer:0,helpCount:0,chargeReady:false,blade:null})
  if(s.bird){
   const b=s.bird
-  if(campaign){b.img.setAngle(0);b.patternRound=-1;b.previousTier=-1;b.tier=0}
+  if(campaign){b.img.setAngle(0);b.patternRound=-1;b.span=0;b.facing=null;b.previousTier=-1;b.tier=0}
   Object.assign(b,{life:s.trialWon?0:wardens[s.z][2],aim:null,side:1,phase:'sleep',age:0,clock:0,round:0,hit:0})
   b.img.setPosition(1220,249).setVisible(false).clearTint();b.aura.visible=false
   if(s.z!==2)b.img.visible=false
@@ -1076,7 +1112,8 @@ const boons:[string,string,string,number][]=[
  ['流璃','Slip','≈',0x79cdff],['星翎','Wings','✦',0xfed378]
 ]
 function drop(s,x,y,forced=-1){
- const r=Math.random(),type=preview?(forced>=0||r<.18?0:-1):forced>=0?forced:r<.025?3:r<.105?2:r<.225?1:r<.405?0:-1
+ // Respect specified battle gifts. Cycle enemy drops so the player can anticipate each effect.
+ const type=forced>=0?forced:[0,3,0,1,0,2][s.dropIndex++%6]
  if(type<0)return
  let l=s.c.ledges.filter(l=>l.enabled&&x>=l.x-55&&x<=l.x+l.w+55).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0]
  if(!l)l=s.c.path.reduce((a,b)=>Math.abs(x-a.x-a.w/2)<Math.abs(x-b.x-b.w/2)?a:b)
@@ -1086,7 +1123,8 @@ function drop(s,x,y,forced=-1){
  s.gifts.push({x,end,icon,aura,type,age:0,ttl:forced<0?8:6})
 }
 function gifts(s,dt){
- if(pressed.wing&&s.hasWing&&!s.attached){
+ if(s.pickup&&(s.pickup.life-=dt)<=0)s.pickup=null
+ if(pressed.wing&&s.hasWing&&!s.attached&&!s.flying){
   s.hasWing=false;s.flying=4;bell()
   s.tip(tr('星翎　·　按住跳跃上升，松开缓降','Wings   ·   Hold jump to rise, release to float.'))
  }
@@ -1099,11 +1137,13 @@ function gifts(s,dt){
   aura.alpha=icon.alpha=left<1.8?.54+.44*Math.sin(left*19):.94
   const take=it.age>.28&&left>0&&Math.hypot(x-s.b.center.x,y-s.b.center.y)<58
   if(take){
+   const before=s.hp
    if(type===0)s.hp=Math.min(s.maxHP,s.hp+35)
+   s.pickup={type,life:2,healed:s.hp-before}
    if(type===1)s.boosted=6
    if(type===2)s.slick=4
    if(type===3)s.hasWing=true
-   const note=[tr('露心 +35','Dew +35'),tr('风铃 · 加速 6 秒','Gale · 6s'),tr('流璃 · 零摩擦 4 秒','Slip · 4s'),tr('星翎 · Q 或羽键飞行一次','Wings · Press Q or the wing once')][type]
+   const note=[tr('露心 +','Dew +')+s.pickup.healed,tr('风铃 · 加速 6 秒','Gale · 6s'),tr('流璃 · 零摩擦 4 秒','Slip · 4s'),tr('星翎 · Q 或羽键飞行一次','Wings · Press Q or the wing once')][type]
    s.tip(note,2300);labelPop(s,x,y-33,boons[type][en?1:0],'#fff1a6');bell()
   }
   if(take||left<=0){icon.destroy();aura.destroy();s.gifts.splice(s.gifts.indexOf(it),1)}
@@ -1217,7 +1257,7 @@ function combat(s,t,dt){
      hit(a.img.x,a.img.y);a.life--;a.hit=.25;s.helpTimer=0
      if(!a.life){
       if(preview){tune(s.c.theme.music);hud.clue=''}
-      s.trialWon=true;a.phase='done';a.img.visible=a.aura.visible=false
+      dissolve(s,a.img,s.z===2?0:s.z===6?1:2);s.trialWon=true;a.phase='done';a.img.visible=a.aura.visible=false
       s.cam.flash(430,255,222,149);bell()
       s.tip(tr('守卫已退 · 二段跳登上右侧月门','Jump twice to reach the gate.'),6400)
      }
@@ -1257,6 +1297,11 @@ function raptor(s,dt){
  }
  if(s.z!==2)drawWarden(s)
  if(campaign&&a.phase==='fight')bossAct(s,a)
+ const span=a.span||(s.z===9?3.86:4.32),u=a.clock/span
+ const pose=a.phase!=='fight'?0:a.hit>.12?3:s.z===2?
+  (a.mode==='lock'?1:a.mode==='dive'?2:a.mode==='rest'?3:0):
+  (u<.42?0:u<(s.z===9?.64:.60)?1:u<.84?2:3)
+ perform(s,a,s.z===2?0:s.z===6?1:2,pose,a.aim!=null&&s.z!==2?a.dir:x>a.img.x?1:-1)
  a.aura.setPosition(a.img.x,a.img.y)
 }
 function battleHUD(s){
@@ -1442,9 +1487,10 @@ function updateRooms(s,t){
 // The shell sends a ground wave. The weaver marks a lane, then drops an icicle.
 function warden(s,dt){
  const a=s.bird,p=a.img,b=s.b,g=s.mark,ice=s.z===9
- const span=(ice?3.86:4.32)-(a.life<=2?.61:0)
- if(a.clock>=span){a.clock=0;a.aim=null;a.round++}
- const u=a.clock/span,x=b.center.x
+ // Phase changes can speed up the next round, never skip this round's warning.
+ if(a.clock>=a.span){a.clock=0;a.aim=null;a.round++;a.span=0}
+ if(!a.span)a.span=(ice?3.86:4.32)-(a.life<=2?.61:0)
+ const u=a.clock/a.span,x=b.center.x
  if(u<.42){
   if(a.clock<=dt*1.2)a.side=x<895?1:-1
   const side=a.side||1
@@ -1481,7 +1527,7 @@ function warden(s,dt){
 function drawWarden(s){
  const a=s.bird,p=a.img,ice=s.z===9
  if(ice)s.mark.lineStyle(2,0xc7eafa,.7).lineBetween(p.x,0,p.x,p.y-65)
- p.setTexture(ice?'weaver':'tide').setDisplaySize(ice?200:210,(ice?171:158)+5*Math.sin(a.age*5))
+ p.setDisplaySize(ice?200:210,(ice?171:158)+5*Math.sin(a.age*5))
  if(a.hit>0)p.setTintFill(0xffedbb)
  else p.clearTint()
 }
@@ -1544,7 +1590,7 @@ function initTrail(s,ring?){
 }
 function rewindTrail(s){
  if(campaign)rewindCampaign(s)
- for(const m of s.shifts){m.age=0;m.hit=false;m.l.enabled=true;m.l.land.setScale(m.l.land.scaleX,m.scale).setAlpha(1)}
+ for(const m of s.shifts){m.age=0;m.hit=false;m.off=undefined;m.l.enabled=true;m.l.land.hinge=0;m.l.land.setTint(m.l.tint).setScale(m.l.land.scaleX,m.scale).setAlpha(1)}
  for(const w of s.wicks){
   for(const o of w.guards){o.img.destroy();o.aura.destroy()}
   s.objects=s.objects.filter(o=>o.wick!==w)
@@ -1638,31 +1684,48 @@ function shiftTile(s,m,dt){
  m.age+=dt
  const clock=flip?m.hit?m.age:0:(m.age+l.time+3.65)%3.65,limit=flip?l.time:2.42
  const u=clock-limit,off=u>=0,remaining=clamp(-u/limit,0,1)
- const k=off?clamp((u-1)/.23,0,1):clamp(-u/.22,0,1)
  if(flip&&u>=1.23){m.hit=false;m.age=0}
  l.enabled=!off
  const g=s.ink,col=off?0x9acfee:remaining<.27?0xff6667:flip?0xffc269:0x70eeff
- l.land.setAlpha(off?.11+.54*k:flip?1:.36+.64*k)
+ const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)}
  if(flip){
-  const face=off?-Math.sin(Math.min(1,u/.22)*Math.PI/2)+2*k:Math.sin(k*Math.PI/2)
-  l.land.scaleY=m.scale*face
-  l.land.setTint(off?0x9ebbff:l.tint)
-  if(off)l.land.setAlpha(.32+.55*k)
- }
- if(Math.abs(s.b.center.x-x)>1100)return
- g.fillStyle(0x061d34,.9).fillRoundedRect(l.x,y-7,l.w,13,6)
- g.lineStyle(2,col,.72).strokeRoundedRect(l.x,y-7,l.w,13,6)
- g.fillStyle(col,.95).fillRoundedRect(l.x+2,y-5,(l.w-4)*(off?clamp(u/1.23,0,1):remaining),7,3)
- if(flip){
-  for(const a of [l.x+13,l.x+l.w-13]){
-   g.fillStyle(0x432630).fillCircle(a,y,11).lineStyle(3,col).strokeCircle(a,y,10)
-   const angle=Math.PI*(1-remaining)
-   g.lineBetween(a-7*Math.cos(angle),y-7*Math.sin(angle),a+7*Math.cos(angle),y+7*Math.sin(angle))
+  // Copper axle at the collision surface. Edge-on at release, full turn on return.
+  const lift=smooth((u+.24)/.48),ret=smooth((u-.88)/.35)
+  const angle=data.reduced?(off?180:0):180*(lift+ret)
+  l.land.hinge=angle
+  l.land.setTint(off?0x8597bb:remaining<.27?0xffb085:l.tint).setAlpha(off?.24+.56*ret:1)
+  if(m.off!==off){
+   if(m.off!==undefined&&!data.reduced){burst(s,x,y,9,col,80);fx(off?355:512,off?91:790,.12)}
+   m.off=off
   }
- }else for(let i=-2;i<=2;i++)g.fillStyle(col,.84).fillTriangle(x+37*i-6,y+12,x+37*i+6,y+12,x+37*i,y+23)
+  if(Math.abs(s.b.center.x-x)>1100)return
+  const theta=angle*Math.PI/180,d=15*Math.sin(theta),edge=5*Math.cos(theta)
+  const left=l.x+11,right=l.x+l.w-11
+  const points=[{x:left,y:y-d},{x:right,y:y-d},{x:right+edge,y:y+d},{x:left-edge,y:y+d}]
+  if(Math.abs(d)>.2)g.fillStyle(0x673727,.92).fillPoints(points,true)
+  g.lineStyle(2,col,off?.54:.96).lineBetween(left,y-d,right,y-d)
+  for(const a of [left,right]){
+   g.fillStyle(0x432630).fillCircle(a,y,12).lineStyle(2,col).strokeCircle(a,y,11)
+   const spin=theta+Math.PI*(off?1:1-remaining)
+   g.lineBetween(a-7*Math.cos(spin),y-7*Math.sin(spin),a+7*Math.cos(spin),y+7*Math.sin(spin))
+   g.fillStyle(0xffefae).fillCircle(a,y,2.5)
+  }
+  for(let i=-1;i<=1;i++){
+   const px=x+26*i,py=y-13-Math.abs(d)
+   if(!off&&remaining>.27&&i!==0)continue
+   g.fillStyle(col,.95).fillTriangle(px-6,py-6,px+6,py-6,px,py+2)
+  }
+ }else{
+  const reveal=off?smooth((u-.92)/.31):smooth(-u/.36)
+  l.land.setAlpha(off?.09+.55*reveal:.38+.62*reveal)
+  if(Math.abs(s.b.center.x-x)>1100)return
+  for(let i=-2;i<=2;i++){
+   const px=x+i*l.w*.16,py=y-8-(data.reduced?0:Math.sin(i+m.age*6)*4+20*(1-reveal))
+   g.fillStyle(col,.35+.6*reveal).fillTriangle(px-6,py,px+6,py,px,py+10)
+  }
+ }
 }
-// Show the next leap only from the player's current branch. A jump in
-// progress keeps its cue until landing, so turning in the air never flips it.
+// Progress keeps its cue until landing, so turning in the air never flips it.
 function showRoute(s,t){
  const routes=s.c.plan.guides
  if(!routes)return
@@ -2082,7 +2145,7 @@ function language(){
 }
 function start(){enterStory(data.active===0?data.stage:'C1-01',data.active===0?data.checkpoint:0,!!data.duel)}
 function controls(){
- dialog(tr('操作指南','Controls'),touch?tr('拖动左侧摇杆移动，按羽翼起跳。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。','Move with the stick. Tap Jump to leap. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings.'):tr('A / D 移动，空格跳跃，Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。R 回灯，Esc 暂停。','A / D move. Space jumps or glides. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. R retries. Esc pauses.'),
+ dialog(tr('操作指南','Controls'),touch?tr('拖动左侧摇杆移动，按羽翼起跳。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to leap. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，空格跳跃，Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Space jumps or glides. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
  [[tr('返回','Return'),toHome]],profileTitle(),toHome)
 }
 return {

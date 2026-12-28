@@ -1,4 +1,4 @@
-import { Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, gfx } from 'cc'
+import { Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, Rect, Size } from 'cc'
 import { Actor, Ink, Stage } from './Stage'
 export function node(parent:Node,name:string) {
     const n=new Node(name)
@@ -52,12 +52,29 @@ function paint(g:Graphics,a:Ink){
         }
     }
 }
+// Tight atlas bounds in untrimmed source pixels. Each row is a different guardian.
+const frames=[
+    [7,52,301,223],[327,10,285,265],[635,60,305,192],[959,88,289,203],
+    [14,364,280,221],[334,316,264,266],[598,370,351,212],[970,398,271,186],
+    [4,632,307,258],[316,642,270,234],[596,639,355,252],[958,666,291,213],
+    [23,927,269,298],[333,949,263,272],[604,938,347,287],[959,969,273,265]
+]
+export function makePoses(atlas:SpriteFrame){
+    return frames.map(([x,y,w,h])=>{
+        const f=new SpriteFrame()
+        f.reset({texture:atlas.texture,rect:new Rect(x,y,w,h),originalSize:new Size(w,h)})
+        return f
+    })
+}
 export class Forest {
+    private poses:SpriteFrame[]
+
     private layers:Node[]=[]
     private live=new Map<Actor,Node>()
     private pools=new Map<string,Node[]>()
     private stage:Stage|null=null
     constructor(private root:Node,private art:Map<string,SpriteFrame>,private prefabs:Map<string,Prefab>){
+        this.poses=makePoses(art.get('guardians')!)
         for(let i=0;i<20;i++){
             this.layers[i]=node(root,'Depth '+i)
             if(i===0)this.layers[.5]=node(root,'Daybreak')
@@ -66,7 +83,7 @@ export class Forest {
     private template(key:string){
         if(/^m[0-5]$/.test(key))return 'Traveler'
         if(key.startsWith('ledge'))return 'Terrain'
-        if(['bat','tide','weaver','sentry'].includes(key))return 'Creature'
+        if(['bat','tide','weaver','sentry','guardians'].includes(key))return 'Creature'
         if(['lamp','portal','disc','gem','thorns'].includes(key))return 'Device'
         if(key==='sparkle'||key==='glow')return 'Spark'
         return ''
@@ -131,11 +148,12 @@ export class Forest {
             if(n.parent!==parent)n.parent=parent
             n.active=true
             n.setPosition(x-640,360-a.y)
-            if(n.angle!==-a.angle)n.angle=-a.angle
+            if(a.hinge||n.eulerAngles.x||n.eulerAngles.y||n.angle!==-a.angle)
+                n.setRotationFromEuler(a.hinge,0,-a.angle)
             const ui=n.getComponent(UITransform)!
             if(a.kind==='image'){
                 const sp=n.getComponent(Sprite)!
-                const frame=this.art.get(a.texture)
+                const frame=a.pose>=0?this.poses[a.pose]:this.art.get(a.texture)
                 if(!frame){n.active=false;continue}
                 if(sp.spriteFrame!==frame){
                     sp.spriteFrame=frame

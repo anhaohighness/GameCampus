@@ -1,6 +1,6 @@
-import { _decorator, Component, Prefab, resources, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
+import { VERSION, Graphics, Node, _decorator, Component, Prefab, resources, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
 import { createJourney } from './Journey'
-import { node, label, Forest } from './Forest'
+import { node, label, tint, Forest } from './Forest'
 import { Interface } from './Interface'
 
 const keys={
@@ -25,11 +25,39 @@ export class DancingStar extends Component {
     private menu:any
     private downKeys=new Set<KeyCode>()
     private prevPad:Record<string,boolean>={}
+    private splash:Node
+    private bootTime=0
+    private light:Graphics
+    private opening(dt:number){
+        this.bootTime+=Math.min(.1,dt)
+        const t=this.bootTime,g=this.light
+        g.clear()
+        const still=this.j?.data.reduced
+        for(let i=0;i<12;i++){
+            const angle=i*Math.PI/6+(still?0:t*.62),r=still?62:62+6*Math.sin(i*2+t*4)
+            g.fillColor=tint(i%2?0xffd587:0x92e6da,.85)
+            g.circle(Math.cos(angle)*r,40+Math.sin(angle)*r,i%3?2:4);g.fill()
+        }
+        if(!this.j||t<1.25)return
+        this.splash.active=false;this.splash.destroy();this.splash=null
+        this.bind(true)
+        console.info('DancingStar native ready',VERSION,sys.isNative)
+    }
     onLoad(){
         view.setDesignResolutionSize(1280,720,ResolutionPolicy.SHOW_ALL)
         game.frameRate=60
-        const loading=label(this.node,'Boot',36,0xffdd99,960,120)
-        loading.string='舞 星    ·    HOMEWARD'
+        this.splash=node(this.node,'Engine signature')
+        const backdrop=node(this.splash,'Dusk').addComponent(Graphics)
+        backdrop.fillColor=tint(0x051429);backdrop.rect(-1500,-1000,3000,2000);backdrop.fill()
+        this.light=node(this.splash,'Orbit').addComponent(Graphics)
+        const star=label(this.splash,'Ember',52,0xffdd99,116,94)
+        star.string='✦';star.node.setPosition(0,40)
+        const loading=label(this.splash,'Boot',34,0xfff1cd,1050,110)
+        loading.string='Cocos Creator  '+VERSION
+        loading.node.setPosition(0,-84)
+        const mode=label(this.splash,'Runtime',17,0x95e8d8,780,50)
+        mode.string=(sys.isNative?'NATIVE':'PREVIEW')+'    /    '+sys.os
+        mode.node.setPosition(0,-133)
         resources.load(['story','campaign'],JsonAsset,(err,files)=>{
             if(err){loading.string=err.message;console.error(err);return}
             const [doc,routes]=files
@@ -40,7 +68,7 @@ export class DancingStar extends Component {
                 if(err){loading.string=err.message;console.error(err);return}
                 const art=new Map<string,SpriteFrame>()
                 for(const frame of frames)art.set(frame.name,frame)
-                if(!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
+                if(!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
                 this.song=node(this.node,'Score').addComponent(AudioSource)
                 this.fx=node(this.node,'Effects').addComponent(AudioSource)
                 this.song.loop=true;this.song.playOnAwake=false
@@ -70,9 +98,7 @@ export class DancingStar extends Component {
                     if(err){console.warn(err);return}
                     for(const a of list)this.clips.set(a.name,a)
                 })
-                loading.node.destroy()
-                this.bind(true)
-                console.info('DancingStar native ready')
+                this.splash.setSiblingIndex(-1)
             })
             })
         })
@@ -146,7 +172,7 @@ export class DancingStar extends Component {
         if(x>1136&&y<96){this.j.pause();return}
         if(x<370&&y>347&&this.stickId===-1){this.stickId=id;this.move(e);return}
         for(const [k,[u,v,r]] of Object.entries(this.panel.pad)){
-            if(k==='dash'&&!this.panel.canDash(this.j.level))continue
+            if(!this.panel.padVisible(k,this.j.level))continue
             if(Math.hypot(x-u,y-v)<r+9){this.press('t'+id,k);return}
         }
     }
@@ -166,7 +192,7 @@ export class DancingStar extends Component {
     }
     private gamepad(e:any){
         const p=e.gamepad,axis=p.leftStick?.getValue()||{x:0,y:0}
-        const pad={jump:p.buttonSouth,pulse:p.buttonWest,dash:p.buttonEast,hook:p.buttonR1,pause:p.buttonStart}
+        const pad={jump:p.buttonSouth,pulse:p.buttonWest,dash:p.buttonEast,wing:p.buttonNorth,hook:p.buttonR1,pause:p.buttonStart}
         const play=this.j.state==='play'
         for(const [k,b] of Object.entries(pad)){
             const on=b?.getValue()>.4
@@ -183,6 +209,7 @@ export class DancingStar extends Component {
         if(play)this.j.joystick(Math.abs(axis.x)>.18?axis.x:0,Math.abs(axis.y)>.18?-axis.y:0)
     }
     update(dt:number){
+        if(this.splash){this.opening(dt);return}
         const j=this.j
         if(!j||this.hidden)return
         const next=j.menu||j.state

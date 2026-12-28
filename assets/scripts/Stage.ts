@@ -1,6 +1,7 @@
 // Gameplay records visual state independently from the native renderer. A stage owns
 // its drawables and timers so switching stages also cancels pending effects.
 export class Actor {
+    pose=-1; hinge=0
     visible=true; dead=false; alpha=1; depth=0; scroll=1; tint=0xffffff
     ox=.5; oy=.5; flipX=false; flipY=false; angle=0; scaleX=1; scaleY=1
     width=1; height=1; additive=false; text=''; font=18; color='#ffffff'
@@ -92,4 +93,26 @@ export class Stage {
         }
         for(let i=this.actors.length-1;i>=0;i--)if(this.actors[i].dead)this.actors.splice(i,1)
     }
+}
+
+// Both the touch controls and the ribbon read the same live ability state.
+export function canDash(s:any){return !!(s.c.tier&&!s.trial&&!s.stag)}
+export function travelBadges(s:any,d:any,tr:any){
+    const slots:{name:string,kind:string,ready:boolean,lit:boolean}[]=[]
+    function add(kind:string,name:string,ready=true,lit=false){slots.push({kind,name,ready,lit})}
+    add('blade',s.stag?tr('弹反','Parry'):s.casting?tr('蓄力','Aim'):tr('扇刃','Blade'),!s.rest,!!(s.parry||s.casting&&s.chargeReady))
+    if(d.feather)add('feather',tr('二段跳','Leap'),s.extra&&s.jumpCD<=0)
+    if(s.rings?.length)add('hook',tr('牵丝','Tether'),true,!!s.hookReady)
+    if(canDash(s))add('dash',tr('冲刺','Dash'),s.cool<=0&&s.canDash,s.dashing>0)
+    if(s.c.tier===2&&canDash(s))add('glide',tr('滑翔','Glide'),true,!!s.gliding)
+    return slots
+}
+export function travelGifts(s:any,tr:any,touch:boolean){
+    const list:string[]=[]
+    if(s.pickup?.type===0)list.push(tr('露心','Dew')+' +'+s.pickup.healed)
+    if(s.boosted>0)list.push(tr('风铃 ','Gale ')+Math.ceil(s.boosted)+'s')
+    if(s.slick>0)list.push(tr('流璃 ','Slip ')+Math.ceil(s.slick)+'s')
+    if(s.hasWing)list.push(touch?tr('星翎 ×1','Wing ×1'):tr('星翎 [Q]','Wing [Q]'))
+    if(s.flying>0)list.push(tr('飞行 ','Flight ')+Math.ceil(s.flying)+'s')
+    return list
 }

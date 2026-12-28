@@ -43,3 +43,9 @@ TypeScript 和全战役回放通过。执行 `node tests/geometry.cjs --audit` �
 ## 2.0.1 · Windows 下载修复
 
 GitHub 已统一使用 main 分支。README 的首选下载为 GitHub Release 下的 Windows 单文件 EXE，保留便携 ZIP、Android APK 和 iOS 工程。原先的 raw 链接在完整下载时曾两次超时。Windows 构建新增 tools/WindowsPlayer.cs，使用系统 .NET Framework 编译器嵌入当次的 ZIP。仅解压测试核对了全部 192 个文件。游戏本体和存档规则未变。后续发布沿用 Release 附件链接，验证完整文件并更新 README。
+
+## 2.1.0 · 原生启动、机关与守关者动作
+
+继续从 main 开发。启动页直接读取 Cocos 版本与平台。翻板绕 X 轴旋转，裂台、光门由场景动画和灯点提示。四位守关者增加 16 个独立姿势、攻击反馈和退场动画。状态栏读取当前可用能力、收集和临时道具，修正指定援助只掉落露心的问题。保留现有存档键、15 关路线与结局条件。详见 [操作与动作说明](NATIVE.md)。
+
+通过 TypeScript、npm run check 和 npm run check:art。回放覆盖 16 帧、翻板三个阶段、道具倒计时、25 条返回路线和两个结局。Windows 隔离测试副本记录 Cocos 3.8.7、isNative=true、首关移动与暂停恢复、四场战斗。截图来自测试场景，指定了演示位置与道具。Windows 单文件解压与便携 ZIP 逐项一致。Android 使用 Creator 导出资源及本地原生工具组装 ARM64 测试包。iOS 交付 Creator 工程。后续优先验证手机触控、手柄、慢设备上的提示可读性和 Mac 构建签名。

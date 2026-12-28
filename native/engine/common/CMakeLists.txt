@@ -17,7 +17,7 @@ option(USE_SOCKET               "Enable WebSocket & SocketIO"           ON)
 option(USE_AUDIO                "Enable Audio"                          ON)     #Enable AudioEngine
 option(USE_EDIT_BOX             "Enable EditBox"                        ON)
 option(USE_VIDEO                "Enable VideoPlayer Component"          ON)
-option(USE_WEBVIEW              "Enable WebView Component"              ON)
+option(USE_WEBVIEW              "Enable WebView Component"              OFF)
 option(USE_MIDDLEWARE           "Enable Middleware"                     ON)
 option(USE_DRAGONBONES          "Enable Dragonbones"                    ON)
 option(USE_SPINE_3_8            "Enable Spine 3.8"                      ON)

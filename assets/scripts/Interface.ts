@@ -1,4 +1,5 @@
 import { Node, Graphics, Label, SpriteFrame, UITransform, UIOpacity } from 'cc'
+import { canDash, travelBadges, travelGifts } from './Stage'
 import { node,label,tint,sprite } from './Forest'
 type Hit={x:number,y:number,w:number,h:number,action:()=>void,title:string}
 const gold=0xffdf99,cream=0xfff4d8,mint=0x97f3dd,navy=0x06182c
@@ -18,7 +19,7 @@ export class Interface {
     private player:Node
     private clock=0
     private reveal=0
-    readonly pad={jump:[1160,589,58],pulse:[1020,616,56],hook:[1100,454,46],dash:[950,492,44]}
+    readonly pad={jump:[1160,589,58],pulse:[1020,616,56],hook:[1100,454,46],dash:[950,492,44],wing:[1192,347,42]}
     constructor(root:Node,private art:Map<string,SpriteFrame>){
         this.base=node(root,'Frontispiece')
         this.pic(this.base,'forest',640,360,1280,720)
@@ -122,51 +123,109 @@ export class Interface {
         const l=this.field[key]??=this.text(this.status,'',x,y,w,h,size,color)
         if(l.string!==text)l.string=text
     }
-    canDash(s:any){return !!(s.c.tier&&!s.trial&&!s.stag)}
+    padVisible(key:string,s:any){
+        return key==='dash'?canDash(s):key==='wing'?!!s.hasWing&&!s.flying:key==='hook'?!!s.rings?.length:true
+    }
+    private diamond(g:Graphics,x:number,y:number,r:number,c:number,alpha=1){
+        x-=640;y=360-y
+        g.fillColor=tint(c,alpha)
+        g.moveTo(x-r,y);g.lineTo(x,y+r*1.32);g.lineTo(x+r,y);g.lineTo(x,y-r*1.32);g.close();g.fill()
+    }
+    private emblem(g:Graphics,kind:string,x:number,y:number,color:number){
+        x-=640;y=360-y
+        g.strokeColor=tint(color);g.lineWidth=2.4
+        const path=(...p:number[])=>{
+            g.moveTo(x+p[0],y+p[1])
+            for(let i=2;i<p.length;i+=2)g.lineTo(x+p[i],y+p[i+1])
+            g.stroke()
+        }
+        if(kind==='blade'){
+            path(-9,-7,11,9,4,-4,-9,-7)
+            path(-5,2,-1,-6)
+        }else if(kind==='feather'){
+            path(-9,-9,8,9,4,-1,-5,-6,-4,3,8,9)
+            path(-7,3,-7,8,-2,8)
+        }else if(kind==='hook'){
+            g.circle(x+3,y+4,6);g.stroke()
+            path(1,0,-3,-8,-9,-6)
+        }else if(kind==='dash'){
+            path(-9,7,-2,0,-9,-7);path(1,7,9,0,1,-7)
+        }else path(-11,6,0,1,11,6,6,-2,0,-8,-6,-2,-11,6)
+    }
     private play(j:any){
         const s=j.level,g=this.bars,tr=j.tr,d=j.data
         g.clear()
-        this.box(g,186,69,312,92,navy,.86,15,0x58766e)
-        this.readout('stage',j.stageTitle(s.c.stageID),185,44,285,20,gold)
-        this.box(g,153,74,204,10,0x442039,1,3)
-        const hp=204*s.hp/s.maxHP
-        if(hp>1)this.box(g,51+hp/2,74,hp,10,0xf18677,1,1)
-        this.readout('hp',s.hp+' / '+s.maxHP,296,74,75,15)
+        this.box(g,179,74,316,112,navy,.86,22,0x758673)
+        this.readout('stage',j.stageTitle(s.c.stageID),179,39,290,19,gold)
+        const gems=Math.ceil(s.maxHP/20)
+        for(let i=0;i<gems;i++){
+            const x=48+i*165/(gems-1),part=Math.min(1,Math.max(0,(s.hp-i*20)/20))
+            this.diamond(g,x,70,10,0x673c4b)
+            if(part>0)this.diamond(g,x,70,9*Math.sqrt(part),s.immune>0?cream:0xff8878)
+        }
+        this.readout('hp',s.hp+' / '+s.maxHP,275,70,92,16)
         const charge=s.casting?Math.min(1,s.charge/.32):Math.max(0,1-s.rest/(s.recovery||1.2))
-        this.box(g,153,96,204,7,0x253856,1,2)
-        if(charge>0)this.box(g,51+102*charge,96,204*charge,7,s.casting?gold:mint,1,1)
-        this.readout('cool',s.rest>0?s.rest.toFixed(1)+' s':s.casting?tr('蓄力','Aim'):tr('就绪','Ready'),296,96,75,15,mint)
+        for(let i=0;i<5;i++){
+            const a=(i-2)*.39
+            this.diamond(g,70+Math.sin(a)*34,130-Math.cos(a)*27,5,i<charge*5?(s.casting?gold:mint):0x354f65)
+        }
+        this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):s.rest>0?s.rest.toFixed(1)+' s':s.casting?(s.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
+        this.readout('lamp',s.cp>0?tr('灯已亮','Saved'):tr('起点','Start'),275,105,88,16,gold)
+        const slots=travelBadges(s,d,tr)
+        if(slots.length)this.box(g,21+32*slots.length,170,64*slots.length,68,navy,.84,18,0x48696d)
+        for(let i=0;i<5;i++){
+            const item=slots[i],x=53+i*64
+            if(item){
+                const color=item.lit?gold:item.ready?mint:0x7b90a5
+                g.lineWidth=item.lit?2:1;g.strokeColor=tint(color,.7)
+                g.circle(x-640,203,16);g.stroke()
+                this.emblem(g,item.kind,x,157,color)
+            }
+            this.readout('ability'+i,item?.name||'',x,188,61,15,cream,24)
+        }
+        const gifts=travelGifts(s,tr,j.touch)
+        for(let i=0;i<5;i++){
+            const y=111+35*i
+            if(gifts[i]){
+                this.box(g,1158,y,178,31,navy,.89,14,0x6d9679)
+                this.diamond(g,1088,y,5,gold)
+            }
+            this.readout('gift'+i,gifts[i]||'',1167,y,148,17,mint,30)
+        }
         this.box(g,1194,54,108,51,navy,.84,12,0x779994)
         this.readout('pause',tr('暂 停','Pause'),1194,54,104)
-        this.box(g,1054,54,130,51)
-        this.readout('count','✦   '+d.fireflies.length+' / 9',1054,54,114,19,gold)
+        this.box(g,1016,54,219,51)
+        const memories=(d.memories&1)+((d.memories>>1)&1)+((d.memories>>2)&1)
+        this.readout('count',tr('萤火 ','Glow ')+d.fireflies.length+'/9   '+tr('记忆 ','Echo ')+memories+'/3',1016,54,207,18,gold)
         const boss=s.bird||s.stag
-        const alive=boss?.life&&boss.phase!=='sleep'
+        const alive=boss?.life&&boss.phase!=='sleep'&&boss.phase!=='intro'
         if(alive){
             this.box(g,640,60,448,69)
             const max=s.stag?6:s.z===2?5:s.z===6?6:7
-            const v=388*boss.life/max
-            this.box(g,640,77,390,8,0x562039,1,3)
-            this.box(g,446+v/2,77,v,8,0xf2a868,1,3)
+            for(let i=0;i<max;i++){
+                const x=640+(i-(max-1)/2)*34
+                this.diamond(g,x,76,8,i<boss.life?0xff9468:0x53354b)
+                if(i<boss.life)this.diamond(g,x,76,3,cream)
+            }
         }
         const name=s.stag?tr('守月之鹿','Moon Keeper'):s.z===2?tr('烬羽巡猎者','Ashwing'):s.z===6?tr('潮汐铠王','Tidebreaker'):tr('镜霜织母','Frostweaver')
-        this.readout('boss',alive?name+'   ·   '+boss.life:'',640,49,420,21,gold)
+        this.readout('boss',alive?name+'   ·   '+[tr('游走','Watch'),tr('蓄势','Windup'),tr('出击','Strike'),tr('收势','Recover')][(boss.img||boss.mask).pose%4]:'',640,49,420,21,gold)
         const hint=j.hud.intro||j.hud.clue||(s.hintTime>0?s.hint:'')||''
-        if(hint)this.box(g,640,139,676,52,navy,.81)
-        this.readout('hint',hint,640,139,650,19,cream,49)
+        if(hint)this.box(g,640,139,562,52,navy,.81)
+        this.readout('hint',hint,640,139,538,18,cream,49)
         if(j.touch){
             g.fillColor=tint(navy,.55);g.circle(-485,-213,91);g.fill()
             g.strokeColor=tint(mint,.68);g.lineWidth=2;g.circle(-485,-213,92);g.stroke()
             g.fillColor=tint(mint,.61);g.circle(-485+65*j.stick[0],-213-65*j.stick[1],36);g.fill()
             for(const [key,[x,y,r]] of Object.entries(this.pad)){
-                const visible=key!=='dash'||this.canDash(s)
-                const ready=key==='pulse'?s.chargeReady:key==='hook'?s.hookReady:key==='dash'?s.canDash:false
+                const visible=this.padVisible(key,s)
+                const ready=key==='pulse'?s.casting&&s.chargeReady:key==='hook'?s.hookReady:key==='dash'?s.canDash:false
                 if(visible){
                     const col=ready?gold:mint
                     g.fillColor=tint(j.keys[key]?0x437776:navy,.73);g.circle(x-640,360-y,r);g.fill()
                     g.strokeColor=tint(col,.9);g.lineWidth=ready?4:2;g.circle(x-640,360-y,r);g.stroke()
                 }
-                const names={jump:tr('跳跃','Jump'),hook:tr('牵丝','Tether'),dash:tr('冲刺','Dash'),pulse:tr('扇刃','Blade')}
+                const names={wing:tr('星翎','Wing'),jump:tr('跳跃','Jump'),hook:tr('牵丝','Tether'),dash:tr('冲刺','Dash'),pulse:s.stag?tr('弹反','Parry'):tr('扇刃','Blade')}
                 this.readout(key,visible?names[key]:'',x,y,2*r-4,20)
             }
         }

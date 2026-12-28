@@ -36,6 +36,14 @@ async function run(){
  assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
+ const {travelBadges,travelGifts}=await import(moduleURL(stripTypeScriptTypes(read('Stage.ts'))))
+ const zh=key=>key
+ const hudState={c:{tier:2},extra:true,jumpCD:0,rings:[{}],canDash:true,cool:0,hasWing:true,boosted:3.1,slick:.1,flying:0}
+ assert.deepEqual(travelBadges(hudState,{feather:true},zh).map(x=>x.kind),['blade','feather','hook','dash','glide'])
+ assert.deepEqual(travelGifts(hudState,zh,false),['风铃 4s','流璃 1s','星翎 [Q]'])
+ Object.assign(hudState,{hasWing:false,boosted:0,slick:0,flying:3.9})
+ assert.deepEqual(travelGifts(hudState,zh,true),['飞行 4s'])
+ const poses=new Set(),turns=new Set()
  let restoredLights=0
  for(const [id,route] of Object.entries(routes)){
   const indices=route.steps.map((a,i)=>a[3]==='lamp'?i:-1).filter(i=>i>=0)
@@ -56,7 +64,19 @@ async function run(){
   const act=(k,on)=>game.key(k,!!on)
   function step(n=1){while(n-->0){
    game.step()
+   if(game.level)for(const m of game.level.shifts||[]){
+    if(m.l.kind!=='flip'||!m.hit)continue
+    const angle=m.l.land.hinge
+    assert.ok(angle>=0&&angle<=360)
+    if(angle>1&&angle<89&&m.l.enabled)turns.add('tilt')
+    if(angle>=90&&!m.l.enabled)turns.add('fold')
+    if(angle>180&&angle<360&&!m.l.enabled)turns.add('return')
+   }
    if(game.level)for(const a of game.level.actors){
+    if(a.texture==='guardians'&&a.visible&&!a.dead){
+      assert.ok(Number.isInteger(a.pose)&&a.pose>=0&&a.pose<16)
+      poses.add(a.pose)
+    }
     if(a.kind==='image'&&a.visible&&!a.dead&&!art.has(a.texture))throw Error('Missing texture '+a.texture)
    }
    if(game.menu?.kind==='story')game.menu.cancel()
@@ -224,5 +244,8 @@ async function run(){
   assert.deepEqual([...restored.data.cleared].sort(),[...data.cleared].sort())
   assert.equal(restored.data.lastEnding,data.lastEnding)
  }
+ assert.deepEqual([...poses].sort((a,b)=>a-b),Array.from({length:16},(_,i)=>i))
+ assert.deepEqual([...turns].sort(),['fold','return','tilt'])
+ console.log('OK 16 guardian poses, rotating surfaces, ability slots and item expiry')
 }
 run().catch(e=>{console.error(e.message, e.stack.split('\n').slice(1,5).map(l=>l.replace(/data:.*?(?=:\d+:\d+)/,'Journey')).join('\n'));process.exitCode=1})
