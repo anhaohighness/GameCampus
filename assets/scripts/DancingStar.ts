@@ -1,4 +1,4 @@
-import { _decorator, Component, resources, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
+import { _decorator, Component, Prefab, resources, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
 import { createJourney } from './Journey'
 import { node, label, Forest } from './Forest'
 import { Interface } from './Interface'
@@ -30,8 +30,12 @@ export class DancingStar extends Component {
         game.frameRate=60
         const loading=label(this.node,'Boot',36,0xffdd99,960,120)
         loading.string='舞 星    ·    HOMEWARD'
-        resources.load('story',JsonAsset,(err,doc)=>{
+        resources.load(['story','campaign'],JsonAsset,(err,files)=>{
             if(err){loading.string=err.message;console.error(err);return}
+            const [doc,routes]=files
+            resources.loadDir('prefabs',Prefab,(error,items)=>{
+            if(error||items.length<5){loading.string='Cannot load prefabs';console.error(error);return}
+            const prefabs=new Map(items.map(item=>[item.name,item] as const))
             resources.loadDir('art',SpriteFrame,(err,frames)=>{
                 if(err){loading.string=err.message;console.error(err);return}
                 const art=new Map<string,SpriteFrame>()
@@ -40,7 +44,7 @@ export class DancingStar extends Component {
                 this.song=node(this.node,'Score').addComponent(AudioSource)
                 this.fx=node(this.node,'Effects').addComponent(AudioSource)
                 this.song.loop=true;this.song.playOnAwake=false
-                this.forest=new Forest(node(this.node,'Forest'),art)
+                this.forest=new Forest(node(this.node,'Forest'),art,prefabs)
                 this.panel=new Interface(node(this.node,'Interface'),art)
                 this.j=createJourney({
                     touch:sys.isMobile,
@@ -61,7 +65,7 @@ export class DancingStar extends Component {
                         const clip=this.clips.get(name)
                         if(clip)this.fx.playOneShot(clip,this.j.data.volume*.46)
                     }
-                },doc.json)
+                },doc.json,routes.json)
                 resources.loadDir('audio',AudioClip,(err,list)=>{
                     if(err){console.warn(err);return}
                     for(const a of list)this.clips.set(a.name,a)
@@ -69,6 +73,7 @@ export class DancingStar extends Component {
                 loading.node.destroy()
                 this.bind(true)
                 console.info('DancingStar native ready')
+            })
             })
         })
     }

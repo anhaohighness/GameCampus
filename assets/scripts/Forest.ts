@@ -1,4 +1,4 @@
-import { Node, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, gfx } from 'cc'
+import { Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, gfx } from 'cc'
 import { Actor, Ink, Stage } from './Stage'
 export function node(parent:Node,name:string) {
     const n=new Node(name)
@@ -55,18 +55,27 @@ function paint(g:Graphics,a:Ink){
 export class Forest {
     private layers:Node[]=[]
     private live=new Map<Actor,Node>()
-    private pool:Node[]=[]
+    private pools=new Map<string,Node[]>()
     private stage:Stage|null=null
-    constructor(private root:Node,private art:Map<string,SpriteFrame>){
+    constructor(private root:Node,private art:Map<string,SpriteFrame>,private prefabs:Map<string,Prefab>){
         for(let i=0;i<20;i++){
             this.layers[i]=node(root,'Depth '+i)
             if(i===0)this.layers[.5]=node(root,'Daybreak')
         }
     }
+    private template(key:string){
+        if(/^m[0-5]$/.test(key))return 'Traveler'
+        if(key.startsWith('ledge'))return 'Terrain'
+        if(['bat','tide','weaver','sentry'].includes(key))return 'Creature'
+        if(['lamp','portal','disc','gem','thorns'].includes(key))return 'Device'
+        if(key==='sparkle'||key==='glow')return 'Spark'
+        return ''
+    }
     private remove(a:Actor,n:Node){
         this.live.delete(a)
-        if(a.kind==='image'&&this.pool.length<160){
-            n.active=false;n.getComponent(Sprite)!.spriteFrame=null;this.pool.push(n)
+        const pool=this.pools.get(n.name)
+        if(a.kind==='image'&&pool&&pool.length<96){
+            n.active=false;n.getComponent(Sprite)!.spriteFrame=null;pool.push(n)
         }else n.destroy()
     }
     private make(a:Actor){
@@ -79,7 +88,12 @@ export class Forest {
             outline.width=2;outline.color=tint(0x05132b)
             n=l.node
         }else if(a.kind==='image'){
-            n=this.pool.pop()||node(parent,a.texture)
+            const key=this.template(a.texture),prefab=this.prefabs.get(key)
+            if(prefab){
+                if(!this.pools.has(key))this.pools.set(key,[])
+                n=this.pools.get(key)!.pop()||instantiate(prefab)
+                n.name=key
+            }else n=node(parent,a.texture)
             n.parent=parent;n.setSiblingIndex(-1)
             const sp=n.getComponent(Sprite)||sprite(n)
             sp.color=tint(0xffffff)

@@ -2,6 +2,7 @@
 const {stripTypeScriptTypes}=require('node:module')
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const story=require('../design/narrative/story.json')
+const routes=require('../assets/resources/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 const source=stripTypeScriptTypes(read('Journey.ts')).replace(/from '\.\/(Motion|Stage)'/g,(_,k)=>"from '"+moduleURL(stripTypeScriptTypes(read(k+'.ts')))+"'")
@@ -13,7 +14,7 @@ async function run(){
  const saveKey='dancingstar-native-v3'
  mem.set('lumentide1','old')
  mem.set('lumentide-phase1-preview1','preview')
- const checkGame=createJourney(host,story)
+ const checkGame=createJourney(host,story,routes)
  checkGame.start()
  for(let i=0;i<60;i++)checkGame.step()
  checkGame.key('right',true)
@@ -32,13 +33,13 @@ async function run(){
  assert.equal(mem.get('lumentide-phase1-preview1'),'preview')
  mem.set(saveKey+'-backup',mem.get(saveKey))
  mem.set(saveKey,'{bad json')
- assert.equal(createJourney(host,story).data.volume,.4)
+ assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
  const art=new Set(fs.readdirSync(__dirname+'/../assets/resources/art').filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)))
  for(const gather of [false,true]){
   mem.clear()
-  const game=createJourney(host,story),{data}=game
+  const game=createJourney(host,story,routes),{data}=game
   game.start()
   const act=(k,on)=>game.key(k,!!on)
   function step(n=1){while(n-->0){
@@ -207,7 +208,7 @@ async function run(){
    console.log(r.join(' '))
   }
   assert.deepEqual([data.cleared.length,data.memories,data.finished,data.scenes.length,data.facts.length,data.lastEnding],[gather?12:15,gather?0:7,true,gather?story.scenes.filter(c=>!c.stage_id.startsWith('M')).length:10,5,gather?'END.SEA':'END.FIRST'])
-  const restored=createJourney(host,story)
+  const restored=createJourney(host,story,routes)
   assert.deepEqual([...restored.data.cleared].sort(),[...data.cleared].sort())
   assert.equal(restored.data.lastEnding,data.lastEnding)
  }

@@ -3,8 +3,8 @@
 import { Motion } from './Motion'
 import { Stage } from './Stage'
 
-export function createJourney(host, story) {
-const campaign=true,preview=true,profile:string='campaign'
+export function createJourney(host, story, routes) {
+const campaign=true,preview=true,revision='homeward-2'
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),rand=(a,b)=>a+(b-a)*Math.random()
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1)
 const data:any={zone:0,memories:0,active:-1,checkpoint:0,seeds:[0,0,0],muted:false,volume:.8,reduced:false,quality:2,shake:true}
@@ -85,56 +85,20 @@ function complete(s){
  campaignEnd(s)
 }
 
-// Preview stages have explicit source IDs. Each row is x, collision width, top, function, timing.
-const previewStages:any={
- 0:{id:'C1-01',rooms:[0,1380,2160,3420],steps:[
-  [0,530,472],[650,370,410],[1130,390,495,'lamp'],
-  [1660,239,396],[1410,175,287],[1660,285,179,'feather'],
-  [2070,296,239],[2510,380,353,'lamp'],[3010,452,455],
-  [3630,332,269],[4110,245,369],[4480,311,440],[4910,470,474,'end']
- ],safety:[[395,449,585],[1300,705,533],[3330,653,560],[3150,199,483]]},
- 1:{id:'C1-02',rooms:[0,1480,2850,4700],steps:[
-  [0,420,380],[420,924,535],[1460,440,442,'lamp'],[2025,343,355],
-  [2933,407,450],[3440,230,333],[3840,190,233],[4180,280,337],
-  [4590,420,430,'lamp'],[5130,280,389],[5520,194,322],[5840,249,428],[6235,447,463,'end']
- ],safety:[[2640,460,565],[3430,411,551],[3960,481,517]],anchors:[[0,241,129,false],[3,241,132,true]],notes:[9,10,11]},
- 2:{id:'C1-03',rooms:[0,2290,5630],steps:[
-  [0,1280,477,'bat'],[1280,471,477],[1860,510,418,'lamp'],
-  [2490,220,336,'break',1.85],[2860,326,424,'flip',1.6],[3290,780,506,'bat'],
-  [4160,340,416,'lamp'],[4620,331,344],[5070,198,255,'break',1.35],
-  [5400,253,331],[5770,507,437,'lamp'],[6380,418,472,'end']
- ],safety:[[2390,690,546]],anchors:[[7,177,108,false]]},
- 3:{id:'rain-relay',rooms:[0,1890,2730],steps:[
-  [0,376,510,'lamp'],[376,410,510,'beacon'],[1876,420,330,'lamp'],
-  [2420,185,408,'flip',1.65],[2740,370,489,'lamp'],[3110,791,489,'beacon'],
-  [4010,430,420,'end']
- ],safety:[[1716,465,512]],lights:[[1,2,0],[5,0,1]]},
- 7:{id:'ice-relay',rooms:[0,1550,3580],steps:[
-  [0,510,470],[610,237,375,'phase',0],[979,301,459,'phase',-1.12],
-  [1400,416,510,'lamp'],[1816,414,510,'beacon'],[3838,405,356,'lamp'],
-  [4386,470,439,'end']
- ],safety:[[3680,463,536]],lights:[[4,3,0]]},
- 12:{id:'moon-relay',rooms:[0,1550,3230],steps:[
-  [0,355,510,'lamp'],[355,790,510,'beacon'],[1145,415,510,'lamp'],[1560,389,510],
-  [3039,340,330,'lamp'],[3470,190,250,'break',1.15],[3820,277,368,'flip',1.1],[4240,484,466,'end']
- ],safety:[[2879,520,527]],lights:[[1,0,2],[3,2,0,true]]}
-}
-const arenaIDs={2:'C1-03',6:'tide-duel',9:'frost-duel',13:'moon-duel'}
-const previewOrder=profile==='phase1'?[0,1,2]:[3,7,12,2,6,9,13]
-const revision=campaign?'homeward-2':'bough-1'
-function previewRoute(z,arena){
- const id=campaign?idFor(z):null,region=campaign?storyBook[id][1]:regionOf(z,0)
- const theme=regions[region],plan=campaign?campaignPlan(z):previewStages[z]
+const storyBook=Object.fromEntries(Object.entries(routes).map(([id,c]:[string,any])=>[id,[c.index,c.region,c.tier,c.checkpoints]]))
+function stageRoute(z,arena){
+ const id=idFor(z),region=storyBook[id][1]
+ const theme=regions[region],plan=campaignPlan(z)
  const moon=z===guardian&&(!campaign||data.duel)
- let c
- if(arena||moon)c=arena?prologue():woodMap(z)
+ let c:any
+ if(arena||moon)c=arena?prologue():moonArena()
  else{
   const path=plan.steps.map(([x,w,y,kind,time],i)=>({i,x,w,y,kind,time,
    gap:i?x-plan.steps[i-1][0]-plan.steps[i-1][1]:0,tag:['lamp','bat','end'].includes(kind)?kind:undefined}))
   const safety=(plan.safety||[]).map(([x,w,y])=>({x,w,y,extra:true}))
   c={path,ledges:[...path,...safety],width:path.slice(-1)[0].x+path.slice(-1)[0].w}
  }
- c.stageID=campaign?id:arena||moon?arenaIDs[z]:plan.id
+ c.stageID=id
  c.plan=arena||moon?{}:plan
  c.moon=moon
  if(campaign){c.tier=storyBook[id][2];c.wind=c.plan.wind||[]}
@@ -143,72 +107,10 @@ function previewRoute(z,arena){
 }
 // Campaign IDs, stage sources, biome, movement tier and named lanterns are explicit.
 // Geometry uses the same coordinates as the original one-way collision layer.
-const storyBook={
- 'C1-01':[0,0,0,['hollow','canopy']],
- 'C1-02':[1,0,0,['beach','bells']],
- 'C1-03':[2,0,0,['bough','nest','roost']],
- 'C1-04':[3,1,0,['pier','falls','watch']],
- 'C2-01':[4,1,1,['dock','ferry']],
- 'C2-02':[6,1,1,['well','courtyard','tide']],
- 'C2-03':[7,2,1,['inlet','mirror']],
- 'C2-04':[9,2,1,['roots','veil','web']],
- 'C3-01':[8,3,2,['wind','sun','summit']],
- 'C3-02':[11,3,2,['stair','tower','roof']],
- 'C3-03':[12,3,2,['altar','trial','guards','rings','eclipse']],
- 'C3-04':[13,3,2,['moon']],
- M1:[14,0,0,['cradle']],M2:[15,1,1,['letter']],M3:[16,3,2,['river']]
-}
 const campaignKeys=Object.keys(storyBook),mainKeys=campaignKeys.slice(0,12)
 const sidePaths={M1:['C1-03','C1-04',1],M2:['C2-02','C2-03',2],M3:['C3-02','C3-03',4]}
 const idFor=z=>campaignKeys.find(id=>storyBook[id][0]===z)
-const storyLayouts={
- 4:{rooms:[0,1570,2630,4200],steps:[
-  [0,870,427],[1050,460,413],[1620,536,452,'lamp'],
-  [2656,499,449],[3290,221,349,'flip',1.55],[3650,276,222],
-  [4046,490,372,'lamp'],[5036,212,347,'break',1.85],[5360,530,470,'end']
- ],safety:[[682,700,563],[3180,350,555],[3660,316,501]],enemies:[[3,0,1.04]],
- cues:[[80,'在平地试一次冲刺','Try a dash on the pier.'],[1590,'跑到边缘，二段跳后冲刺过河','Double jump at the edge, then dash across.'],[3980,'先起跳，冲到断木上再向右跳','Dash to the cracked beam and leap off.']]},
- 6:{turn:[1700,2350,2010],rooms:[0,1490,2860,4190],steps:[
-  [0,630,524],[1165,389,338],[1670,350,442,'lamp'],
-  [2140,223,336],[1840,160,227],[2160,286,157],
-  [2590,196,326,'flip',1.55],[2900,508,481,'lamp'],
-  [3958,373,304],[4440,520,420,'lamp'],[5090,442,482,'end']
- ],wind:[1,8],enemies:[[8,1,1.09]],cues:[[0,'跳进蓝色气流，按住跳跃升高','Jump into the current and hold jump to rise.'],[1650,'沿右侧上升，再折回左上方','Climb right and turn back to the left.'],[2830,'再借一次风，留意高处的伏击','Ride the second current. Watch the far ledge.'],[4400,'跨过浪头，再靠近铠王反击','Leap the wave and close in to strike.']]},
- 7:{...previewStages[7],rooms:[0,1220,2360,4380],
-  steps:[[0,880,470],[995,424,470],...previewStages[7].steps.slice(1).map(([x,...rest])=>[x+924,...rest])],
-  safety:[[4480,660,536],[1420,733,565]],lights:[[5,3,0]],
-  cues:[[0,'先试着松开方向，冰面需要提前刹车','Release movement early. Ice carries you forward.'],[930,'光带耗尽，冰面就会消隐','Cross before the ice fades.'],[2310,'三连摆 · 每环变青后松开再抓','Three rings. Release on blue, then grab again.']]},
- 9:{rooms:[0,1400,2850,4270],steps:[
-  [0,1110,486,'snow'],[1240,410,416,'lamp'],
-  [1790,836,463,'hail'],[2750,236,362,'break',1.66],[3100,422,455,'lamp'],
-  [3660,714,435,'hail'],[4510,239,339,'flip',1.37],[4860,485,424,'lamp'],[5460,455,490,'end']
- ],enemies:[[5,0,1.13]],cues:[[0,'练习 · 冰晶锁定后离开红色区域','Practice. Leave the marked lane before ice falls.'],[1210,'引开落冰，给下一跳留出跑道','Bait the ice away from your takeoff.'],[3060,'引开甲虫与冰柱，翻板上不要停','Lure the beetle and the ice aside. Keep moving.'],[4810,'织母标记脚下时，先换位再反击','Move out of the marked lane before striking.']]},
- 8:{rooms:[0,1660,2880,4210],steps:[
-  [0,642,321],[1380,452,507,'lamp'],[1940,295,508],
-  [2770,485,302,'lamp'],[4095,423,493,'lamp'],[4660,198,372,'flip',1.52],
-  [4970,173,257,'break',1.52],[5300,471,409,'end']
- ],safety:[[528,766,543],[3810,314,581]],wind:[3],cues:[[0,'起跳后一直按住跳跃，展开翅翼滑翔','Keep holding jump after takeoff to glide.'],[1380,'跃入风井，不松开翅翼','Hold jump through the updraft.'],[2720,'飞越日栈 · 快到对岸再收翼','Glide across the long span. Fold near the far shore.']]},
- 11:{turn:[1500,2190,1800],rooms:[0,1750,3050,4370],steps:[
-  [0,490,523],[1025,296,348],[1430,376,467,'lamp'],
-  [1940,210,350,'flip',1.81],[1650,164,240],[1940,251,152],
-  [2310,247,276,'break',1.5],[2710,439,430,'lamp'],
-  [3700,300,262],[4140,385,355,'lamp'],[5090,356,450],[5570,434,381,'end']
- ],wind:[1,8],anchors:[[9,241,132,true]],enemies:[[6,1,.85]],cues:[[0,'沿塔内的风井向上','Ride the current up the spire.'],[1410,'踏上翻板，折向左上方的枝头','Use the hinge to spring back to the left.'],[2690,'借第二口井直达塔顶','Rise through the upper shaft.'],[4110,'从塔顶牵丝荡向河岸','Swing from the roof to the riverbank.']]},
- 12:{rooms:[0,1190,2760,4300],steps:[
-  [0,367,492,'lamp'],[367,795,492,'lesson'],[1162,408,492,'lamp'],[1570,940,492,'parry'],
-  ...previewStages[12].steps.map(([x,...rest])=>[x+2510,...rest])],
-  safety:[[5389,520,527]],lights:[[5,0,2],[7,2,0,true]],
-  cues:[[0,'练习 · 金球靠近时轻点回响，两次即可','Practice. Tap Echo as the gold orb approaches, twice.'],[1160,'跃过红刺，弹回两道金光','Leap over red spikes. Return two golden orbs.'],[2520,'点灯击退两波守卫，唤出双环','Light the lamp. Defeat both guards to summon the rings.']]},
- 13:{rooms:[0,1150],steps:[[0,631,448],[741,311,358],[1160,504,476,'lamp'],[1780,452,478,'end']],
-  cues:[[0,'月桥尽头，守月者还在等你','The Keeper waits at the far end of the moon bridge.'],[1110,'金光归还月亮，红刺从上方跃过','Return gold to the moon and jump over red.']]},
- 14:{turn:[690,1310,960],rooms:[0,1090,1930],steps:[[0,544,502],[660,235,399],[1000,295,295],[732,154,184],[1050,320,123],[1520,368,289,'lamp'],[2000,205,390,'flip',2.1],[2380,523,478,'end']],
-  safety:[[555,713,553]],cues:[[0,'听见摇篮了吗？沿树冠向左回望','Listen for the cradle. Turn left in the canopy.']]},
- 15:{rooms:[0,1510,2420],steps:[[0,540,222],[643,172,319,'break',2.2],[970,307,420],[1400,513,526,'lamp'],[2448,330,315],[2570,177,174],[2880,455,276,'end']],
-  wind:[4],cues:[[0,'沉到井底，再循回信的风上岸','Descend to the letter, then ride the rising current.']]},
- 16:{rooms:[0,1430,2430],steps:[[0,521,297],[1390,457,486,'lamp'],[1940,413,355,'beacon'],[2918,302,450],[3350,510,383,'end']],
-  lights:[[2,1,0]],cues:[[0,'让暗河托住翅翼，点亮告别的灯','Glide down the river and light the last lamp.']]}
-}
-function campaignPlan(z){return storyLayouts[z]||previewStages[z]}
+function campaignPlan(z){return routes[idFor(z)]}
 function campaignFlag(s){return !!s.c.tier&&!s.trial&&!s.stag}
 function stageTitle(id){
  const z=storyBook[id][0]
@@ -560,132 +462,10 @@ function endingLights(s){
 }
 
 // [gap, width, surface Y, art, event]. Branches use absolute offsets from a ledge.
-const chapters:any[]=[
-{name:"月照林",bg:"forest",start:"寻回散落的萤火，穿过林尽头的月门",
-story:"第一盏灯亮了。水底传来一声久违的回响。",
-steps:[
-[0,505,530,0],[123,255,458,1],[143,240,390,0,'seed'],[175,390,509,0,'thorn'],[134,225,430,1],[172,325,355,2,'lamp'],
-[565,285,450,1],[175,275,525,0],[179,210,420,1],[183,335,358,0,'bat'],[200,365,468,2,'lamp'],
-[242,280,350,1],[206,435,502,0,'thorn'],[206,205,410,2,'seed'],[182,190,340,1],[236,460,463,2,'end']],
-branches:[[7,15,271,198,'seed'],[6,-110,235,158]],
-hints:[[0,"A / D  移动　　空格  跳跃　　再按一次  二段跳","左侧移动　　右侧羽翼跳跃，连按两次二段跳"],
-[2,"金色萤火藏在树梢，收集它们可解锁另一种结局","收集金色萤火，解锁另一种结局"],
-[4,"靠近金灯，记下归途"],[6,"试着二段跳，飞向上层的枝桠"],[8,"跃过刺蝠，或从上方踩落它"]]},
-{name:"回声晶窟",bg:"cave",start:"晶石记得风的方向。展翅，穿过裂谷。",
-story:"第二盏灯亮了。风穿过石缝，正往云上去。",
-steps:[
-[0,455,482,2],[360,315,452,1],[265,240,369,2,'seed'],[233,390,492,0,'bat'],[178,245,395,1],[305,325,470,2,'lamp'],
-[555,295,391,0],[184,420,490,2,'thorn'],[235,225,415,1],[300,300,360,2,'bat'],[230,330,473,2,'lamp'],
-[383,215,420,1],[241,255,328,0,'seed'],[320,425,465,2,'thorn'],[275,260,412,1,'bat'],[195,345,498,2,'lamp'],
-[355,190,401,0],[301,190,330,1],[385,455,402,2,'end']],
-branches:[[7,-34,222,165],[7,280,203,173,'seed'],[8,60,215,155]],
-hints:[[0,"获得流光　　空中按 Shift 或 X 冲刺，落地恢复","获得流光　　跳起后按双箭头冲刺，落地恢复"],
-[1,"二段跳后接冲刺，可以飞得更远"],[2,"迎面冲刺可击散刺蝠，恢复空中冲刺"],[6,"上方有萤火，试着沿着高台穿过晶窟"],
-[10,"跳到高处再冲刺，越过裂隙"]]},
-{name:"朝云渡",bg:"dawn",start:"最后一阵上升的风，会把灯火送回黎明。",
-story:"晨风越过树梢。远处，有一盏灯回应了你。",
-steps:[
-[0,450,535,0],[533,267,334,2,'seed'],[270,358,445,1,'bat'],[241,386,508,0,'thorn'],[226,345,424,2,'lamp'],
-[600,221,286,1],[352,204,384,2],[304,315,498,0,'bat'],[220,205,391,1],[315,338,508,2,'lamp'],
-[535,237,292,0],[372,390,470,2,'thorn'],[287,240,386,1,'bat'],[285,335,500,2,'lamp'],
-[516,250,325,1,'seed'],[360,245,450,0],[303,210,368,2,'bat'],[350,352,510,2,'lamp'],[1090,300,330,1],[354,485,401,2,'end']],
-branches:[[7,-105,228,167,'seed'],[7,210,230,174]],
-wind:[1,5,10,14],
-hints:[[0,"获得风羽　　按住空格滑翔，进入青色气流乘风上升","按住羽翼滑翔，进入青色气流乘风上升"],
-[1,"松开跳跃可快速降落，冲刺能穿过刺蝠"],[4,"在气流里按住跳跃，顺风飞向高台"],[6,"云端还有一条路"],[9,"长按跳跃滑翔，贴近风柱后再次升空"],[17,"双星锁　·　第一环松手后，立刻再按住牵丝"]]}
-]
-for(const c of chapters){
- let at=0
- c.path=c.steps.map(([gap,w,y,k,tag],i)=>{let x=at+gap;at=x+w;return {i,x,w,y,k,tag,gap}})
- c.width=at
- c.ledges=c.path.concat(c.branches.map(([i,dx,y,w,tag])=>({x:c.path[i].x+dx,y,w,k:1,tag})))
- c.ledges.filter(l=>l.tag==='seed').sort((a,b)=>a.x-b.x).forEach((l,i)=>l.bit=1<<i)
-}
-
-
-
-// Each row is an authored traversal score, read from left to right.
-// A checkpoint precedes every required swing and every instrument puzzle.
-const woods:any[]=[
- ['初月径','First Moon','forest',0xffffff,'','林尽头的月门没有通向黎明。门后，有人在敲一口沉入水底的钟。','The Moon Gate opens on deeper night. Beneath the lake, someone rings a bell.'],
- ['沉钟滩','Sunken Bells','forest',0xa5eafa,'u d ^ v l 123 u u b d l t u d ^ v l 213 d t u b d','一声回响，一道年轮。水底传来三次敲击，像是有人在答话。','A ring of light for every note. Three knocks answer from below.'],
- ['折枝谷','Broken Boughs','forest',0xb9dfbc,'^ v b u d l f f u t v s u d f ^ v b l d u f f d t v','折断的枝条上缠着白线。逆着线走，能看见守林者留下的第一段记忆。','White thread winds around a snapped bough. Follow it to a memory of the Keeper.'],
- ['雨刻廊','Rain Dial','cave',0x9bc6ff,'p u d b l ^ p d f u v l 132 d u p v b s d p f u v l 321','石廊里，每一滴水都比前一滴慢了一拍。那是它等人归来的日子。','In this gallery each drop falls a beat later. The Keeper counted the days this way.'],
- ['萤火渡','Ember Ferry','forest',0xffdd99,'b u t d l o u d o b v s ^ f v o d l u b d p v o l 2312','赤色的火种原本是渡船上的灯。它们在等最后一名乘客。','The red embers were lamps on a ferry. They wait for one last passenger.'],
- ['逆流水井','Wellspring','cave',0x9debe4,'w d d u b l w f v t u l p d w v b s d o u w v l 312 u d','风从井底向上吹。萤火说，井下藏着守林人未曾寄出的信。','The well breathes upwards. At its root lie letters the Keeper never sent.'],
- ['灰羽庭','Court of Ash','dawn',0xc8bce6,'u b v o d l b ^ f v b u l 1321 d o b v l p f u b d s u t v o','守林人曾用鹿角托住月亮。它低下头的时候，整个山谷都睡着了。','Once the Keeper held the moon in its antlers. When it bowed, the valley fell asleep.'],
- ['镜湖','Mirror Mere','cave',0xb2ceff,'3212 u d p f v l w v t u d l 2313 f ^ v o b s w v p f d u d','水里有两个影子。一个是你，另一个用角尖在湖面写下了归途。','Two shadows move on the lake. One is yours. The other traces a way home with its antlers.'],
- ['悬日栈道','Hanging Sun','dawn',0xffddb0,'s d f u p d s o v ^ f d l w v b u d h u d p f f v l 2132','两颗星原是一对眼睛。你松开第二根线时，它们同时眨了一下。','Those twin stars were eyes. As the second thread falls slack, both blink.'],
- ['眠根深处','Sleeping Roots','forest',0x90b2ce,'o d u b l 32123 p v f o u l ^ v b w d l 12321 u t d h o v d b l w d','月光照不到最后一枚年轮。捡起它，便能听清那一夜真正发生的事。','The last growth ring lies beyond moonlight. It still holds the sound of that night.'],
- ['鸣潮阶','Tidal Stair','cave',0xd4abfa,'p u f d o l w v p u t d l b o f ^ v h w d t u v l 31213 d p u o','水位在后退。露出的石阶上刻着一句话：别伤害那头鹿。','The tide withdraws. A plea is carved into the steps. Spare the stag.'],
- ['白枝塔','Ivory Spire','dawn',0xffccab,'w f v u b l o p u d t h d w v f ^ v s b d f p u d l 21312 w v o','鹿角上的荆棘缠住了最后一声钟鸣。把它的光送还给它。','Briars around the antlers hold the last peal captive. Send the light back.'],
- ['月蚀前庭','Eclipse','forest',0x9779bf,'32131 o d u b s w d p f u h v o f ^ v l 13213 d t u p b h o d u v','湖水向两侧分开。只有金色的星火能撕开荆棘。看清红色的预兆，再起跳。','The waters part. Only gold can break the briars. Watch for crimson, then leap.'],
- ['守月之鹿','Moon Keeper','forest',0x9980da,'','荆棘开成了花。守林人终于松开鹿角，月亮落回湖心，露出一条通往晶窟的路。','The briars flower. The stag lowers its crown. Moonlight reveals a road to the grotto.'],
- ['遗枝 · 摇篮','Cradle','forest',0xb7ffdf,'u f ^ v b s 231 u d t o f v','记忆之一。幼鹿第一次抬头，误把月亮当成了母亲的灯。','First memory. A fawn mistook the moon for its mother’s lamp.'],
- ['井底 · 家书','Letters','cave',0xc2b3ff,'w v o d p u l 3123 w d b f u v','记忆之二。它在信中写道，若我举起月亮，你就能认出回家的路。','Second memory. If I lift the moon high enough, you will know the way home.'],
- ['暗河 · 告别','Farewell','dawn',0xffc78f,'o b d h u p f v l 13231 w v t u d','最后的记忆。林中只剩一头老鹿，仍在为早已逝去的旅人照亮归途。','Last memory. An old stag lights the path for a traveller who passed long ago.']
-]
 const glades=[2,5,9], guardian=13
-function woodMap(z){
- if(!z)return chapters[0]
- const [, ,bg,hue,line]=woods[z]
- const c:any={bg,hue,path:[],wind:[],hints:[],bridges:[],plates:[],cracks:[],choirs:[],orbs:[]}
- let x=0
- function add(gap,w,y,tag?){
-  x+=gap
-  const i=c.path.length,l={x,i,gap,w,y,k:(i+z)%3,tag}
-  c.path.push(l);x+=w;return l
- }
- if(z===guardian){
-  add(0,1060,547);add(65,340,490,'end')
- }else{
-  add(0,490,495)
-  const prev=()=>c.path.slice(-1)[0]
-  function lantern(y=455){if(prev().tag!=='lamp')add(144,345,y,'lamp')}
-  for(const token of line.split(' ')){
-   const i=c.path.length,y=prev().y,r=(17*i+z*13)%49
-   switch(token){
-    case 'u':add(146+r,223+r,Math.max(306,y-85));break
-    case '^':add(131+r,182+r,Math.max(279,y-139));break
-    case 'd':add(189+r,241+r,Math.min(526,y+63));break
-    case 'v':add(208+r,240+r,Math.min(530,y+119));break
-    case 't':add(141,448,Math.min(511,y+55),'thorn');break
-    case 'b':add(154+r,390,Math.min(491,y+40),'bat');break
-    case 'f':c.cracks.push(i);add(150+r,182+r,Math.max(315,y-42));break
-    case 'l':lantern();break
-    case 'p':c.plates.push(i);add(142,388,Math.min(495,y+42));add(205,247,Math.min(505,y+4));break
-    case 'o':c.orbs.push(i);add(149,457,Math.min(487,y+52));break
-    case 's':case 'h':{
-     const twin=token==='h'
-     lantern(twin?510:355)
-     c.bridges.push([prev().i,twin])
-     add(twin?1090:565,300,twin?330:450)
-     break
-    }
-    case 'w':{
-     add(150,325,Math.min(512,y+95))
-     c.wind.push(c.path.length);add(535,267,313)
-     break
-    }
-    default:{
-     if(!/^[123]+$/.test(token))throw Error('Bad melody')
-     lantern()
-     const design=[
-      [[106,242,422],[133,162,333],[115,207,445]],
-      [[119,183,394],[97,256,486],[136,168,380]],
-      [[129,171,457],[114,212,370],[104,245,302]],
-      [[115,235,353],[127,176,454],[102,193,398]]
-     ][(z+c.choirs.length)%4]
-     const bells=design.map(shape=>add(shape[0],shape[1],shape[2]))
-     c.choirs.push({bells,code:token,end:x+45})
-     add(126,330,455,'lamp')
-    }
-   }
-  }
-  add(146,445,475,'end')
- }
- c.width=x;c.ledges=c.path
- return c
+function moonArena(){
+ const path=[{i:0,x:0,y:547,gap:0,w:1060,k:1},{i:1,x:1125,y:490,gap:65,w:340,k:2,tag:'end'}]
+ return {width:1465,path,ledges:path,wind:[],hints:[],bridges:[],plates:[],cracks:[],choirs:[],orbs:[]}
 }
 
 // Tethers and traps use world coordinates. A lock checks the full crossing, even during a dash.
@@ -917,7 +697,7 @@ function hunt(s,o,t){
  return o.state!=='tired'&&o.state!=='return'
 }
 // Chapter I state is independent of the three legacy chapter slots.
-const woodTitle=z=>woods[z][en?1:0]
+const woodTitle=z=>routes[idFor(z)].name[en?1:0]
 const memoryCount=()=>count(data.memories)
 const pulseKey=()=>touch?tr('扇刃键','Blade'): 'F'
 function resetWood(s){
@@ -2014,7 +1794,7 @@ class Trail extends Stage {
  [key:string]:any
  create({i,cp,z=0,trial=false}){
   level=this
-  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:preview?previewRoute(z,trial):buildRoute(z,i,trial),cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
+  Object.assign(this,{z,trial,trialWon:false,stag:null,chimes:[],idx:i,c:stageRoute(z,trial),cp,fromSave:cp>0,elapsed:0,falls:0,objects:[],winds:[],seen:new Set(),cool:0,dying:0,leaving:0,face:1,wasGround:false,trail:0,lastCount:-1})
   const c=this.c
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
   this.add.rectangle(640,360,1280,720,0x031932,[.24,.31,.24][i]).setScrollFactor(0)
@@ -2053,13 +1833,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   l.land=land;l.floor=floor;l.tint=[0xffffff,0xc6beff,0xffdfb8][this.idx]
   if(!tag)return
   let o:any={l,x:mid,y,tag}
-  if(tag==='seed'){
-   if(data.seeds[this.idx]&l.bit)return
-   o.y=y-63
-   o.img=this.add.image(mid,o.y,'gem').setDisplaySize(62,62)
-   o.aura=glow(this,mid,o.y,134,0xffb118,.82).setDepth(5)
-   o.ring=this.add.ellipse(mid,o.y,52,62,0xffed91,.15).setDepth(6)
-  }else if(tag==='lamp'){
+  if(tag==='lamp'){
    o.img=this.add.image(mid,y+3,'lamp').setOrigin(.5,1).setDisplaySize(98,128)
    o.aura=glow(this,mid,y-67,163).setDepth(6)
    o.lit=l.i<=this.cp
@@ -2166,15 +1940,7 @@ move(dt,t){
   for(let o of this.objects){
    let dx=Math.abs(x-o.x),dy=y-o.y
    if(o.gone||dx>1100)continue
-   if(o.tag==='seed'){
-    o.img.y=o.ring.y=o.aura.y=o.y+Math.sin(t*3+o.x)*7
-    o.ring.scaleX=Math.cos(t*1.7)
-    if(Math.hypot(dx,dy)<67){
-     o.gone=true;o.img.destroy();o.ring.destroy();o.aura.destroy()
-     data.seeds[this.idx]|=o.l.bit;save();burst(this,o.x,o.y,28,0xffdb69,115);bell()
-     this.tip(tr('寻回萤火　 ·　 ','Firefly found   ·   ')+total()+' / 9',1750)
-    }
-   }else if(o.tag==='lamp'){
+   if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
     if(!o.lit&&dx<86&&dy>-136&&dy<9&&(!preview||onLedge(this,o.l)&&o.l.i>this.cp&&(this.z||o.l.i<7||data.feather))){
      this.cp=data.checkpoint=o.l.i;o.lit=true;if(campaign)markLantern(this);save();bell()
