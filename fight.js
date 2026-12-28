@@ -13,9 +13,9 @@ function floorType(s){
  const l=s.c.ledges.find(a=>a.floor.body.enable&&Math.abs(a.y-s.b.bottom)<9&&s.b.center.x>a.x-16&&s.b.center.x<a.x+a.w+16)
  return l?.material??-1
 }
-let stickAxis=0,stickID=null
+let stickAxis=0,stickY=0,stickID=null
 function releaseStick(){
- stickID=null;stickAxis=0
+ stickID=null;stickAxis=0;stickY=0
  $('thumb').style.transform=''
 }
 function bindStick(){
@@ -24,6 +24,7 @@ function bindStick(){
   if(e.pointerId!==stickID)return
   const r=pad.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)*176/r.width,dy=(e.clientY-r.top-r.height/2)*176/r.height
   const k=Math.min(1,49/(Math.hypot(dx,dy)||1))
+  stickY=Math.sign(dy)*clamp((Math.abs(dy*k)/49-.13)/.87,0,1)
   stickAxis=Math.sign(dx)*clamp((Math.abs(dx*k)/49-.13)/.87,0,1)
   $('thumb').style.transform='translate('+dx*k+'px,'+dy*k+'px)'
  }
@@ -49,6 +50,7 @@ function resetFight(s){
   boosted:0,slick:0,flying:0,helpTimer:0,helpCount:0,chargeReady:false,blade:null})
  if(s.bird){
   const b=s.bird
+  if(campaign){b.img.setAngle(0);b.patternRound=-1;b.previousTier=-1;b.tier=0}
   Object.assign(b,{life:s.trialWon?0:wardens[s.z][2],aim:null,side:1,phase:'sleep',age:0,clock:0,round:0,hit:0})
   b.img.setPosition(1220,249).setVisible(false).clearTint();b.aura.visible=false
   if(s.z!==2)b.img.visible=false
@@ -119,16 +121,18 @@ function gifts(s,dt){
 function insideBlade(s,x,y){
  const a=s.blade
  if(!a)return false
- const dx=(x-a.x)*a.face,dy=y-a.y
+ const yaw=a.yaw??(a.face>0?0:Math.PI)
+ const c=Math.cos(yaw),v=Math.sin(yaw)
+ const dx=(x-a.x)*c+(y-a.y)*v,dy=(y-a.y)*c-(x-a.x)*v
  return dx>=0&&dx*dx+dy*dy<=a.radius*a.radius&&Math.abs(dy)<=dx*.7813
 }
 function bladeArt(s,t){
  const g=s.mark,b=s.b
- const a=s.casting?{x:b.center.x,y:b.center.y-10,face:s.face,radius:204}:s.blade
+ const a=s.casting?{x:b.center.x,y:b.center.y-10,face:s.face,yaw:campaign?s.aim:undefined,radius:204}:s.blade
  if(!a)return
  const progress=s.casting?Math.min(1,s.charge/.32):1
  const hue=s.casting?progress<1?0x97eeff:0xffd373:s.landed?0xffefad:0xc6d1ff
- const center=a.face>0?0:Math.PI,h=.6632
+ const center=a.yaw??(a.face>0?0:Math.PI),h=.6632
  const point=(r,u)=>({x:a.x+Math.cos(center+u)*r,y:a.y+Math.sin(center+u)*r})
  const sector=(r,alpha)=>{
   const ps=[{x:a.x,y:a.y}]
@@ -175,15 +179,16 @@ function combat(s,t,dt){
  const nearBell=s.z&&s.chimes?.some(k=>Math.abs(x-k.x)<116&&Math.abs(b.bottom-k.l.y)<32)
  const nearEmber=s.z&&s.c.orbs.some(i=>{const l=s.c.path[i];return !l.open&&Math.hypot(x-l.core.x,y-l.core.y)<201})
  s.useDevice=!!pressed.pulse&&(nearBell||nearEmber||(preview&&litTarget(s)))
- if(pressed.pulse&&s.stag?.life&&!s.attached){
+ if(pressed.pulse&&(s.stag?.life||campaign&&trainingField(s))&&!s.attached){
   s.parry=.29;s.useDevice=true;fx(503,712,.12,.034)
  }
  if(s.parry>0)s.mark.lineStyle(3,0xffd98f,s.parry*3).strokeCircle(x,y,40+(.29-s.parry)*135)
  if(pressed.pulse&&!s.useDevice&&!s.attached){
   if(s.rest>0)tag(s,tr('冷却 ','Wait ')+s.rest.toFixed(1),'#9edcff',.33)
-  else {s.casting=true;s.charge=0;s.chargeReady=false;fx(262,660,.32,.02)}
+  else {s.aim=s.face>0?0:Math.PI;s.casting=true;s.charge=0;s.chargeReady=false;fx(262,660,.32,.02)}
  }
  if(s.casting&&s.attached)s.casting=false
+ if(campaign&&s.casting)aimBlade(s)
  if(s.casting){
   if(held.pulse){
    s.charge+=dt
@@ -192,7 +197,7 @@ function combat(s,t,dt){
    s.casting=false
    if(s.charge>=.32){
     s.pulse=.21;if(!preview)s.rest=2.4;s.landed=false
-    s.blade={x,y:y-10,face:s.face,radius:204}
+    s.blade={x,y:y-10,face:s.face,yaw:campaign?s.aim:undefined,radius:204}
     fx(750,133,.22,.06,0,'triangle')
     const hit=(px,py)=>{
      s.landed=true;burst(s,px,py,24,0xffcb64,167);labelPop(s,px,py-30,tr('命中','HIT'),'#ffe392')
@@ -207,6 +212,7 @@ function combat(s,t,dt){
      if(insideBlade(s,m.px,m.py)){hit(m.px,m.py);drop(s,m.px,m.py);m.gone=true;m.aura.visible=false;m.bolt=null}
     }
     const a=s.bird
+    const blocked=campaign&&s.z===2&&a?.life&&a.phase==='fight'&&(a.mode!=='rest'||a.spent)&&insideBlade(s,a.img.x,a.img.y)
     if(a&&a.life>0&&a.phase==='fight'&&(!preview||s.z!==2||a.mode==='rest'&&!a.spent)&&insideBlade(s,a.img.x,a.img.y)){
      if(preview){a.spent=true;logPreview(s,'boss_hit',{cycle:a.round})}
      hit(a.img.x,a.img.y);a.life--;a.hit=.25;s.helpTimer=0
@@ -219,7 +225,7 @@ function combat(s,t,dt){
     }
     if(preview){s.rest=s.recovery=s.landed?1.2:.6;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
-    else{tag(s,tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
+    else{tag(s,blocked?tr('护盾抵挡','BLOCKED'):tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
    }else{tag(s,tr('蓄力不足','Too early'),'#ffa47d');if(preview)logPreview(s,'attack_resolved',{result:'short',recovery:0})}
   }
  }
@@ -274,6 +280,7 @@ function raptor(s,dt){
   }
  }
  if(s.z!==2)drawWarden(s)
+ if(campaign&&a.phase==='fight')bossAct(s,a)
  a.aura.setPosition(a.img.x,a.img.y)
 }
 function battleHUD(s){
@@ -299,5 +306,6 @@ function battleHUD(s){
  $('reserve').textContent=s.hasWing?tr('Q · 星翎','Q · Wings'):''
  const a=s.bird||s.stag
  $('bossline').hidden=!a||!a.life||a.phase==='sleep'||a.phase==='intro'
- if(a?.life){$('bossname').textContent=s.bird?wardens[s.z][en?1:0]:tr('守月之鹿','MOON KEEPER');$('bossbar').style.width=100*a.life/(s.bird?wardens[s.z][2]:6)+'%'}
+ if(a?.life){$('bossname').textContent=s.bird?wardens[s.z][en?1:0]:tr('守月之鹿','MOON KEEPER');if(campaign)$('bossname').textContent+='   ·   '+['Ⅰ','Ⅱ','Ⅲ'][s.stag?bossTier(13,a.life):a.tier]
+ $('bossbar').style.width=100*a.life/(s.bird?wardens[s.z][2]:6)+'%'}
 }

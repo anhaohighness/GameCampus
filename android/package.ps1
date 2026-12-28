@@ -9,7 +9,7 @@ New-Item -Type Directory -Force build/res/drawable-nodpi,build/classes,build/dex
 Copy-Item icon.png build/res/drawable-nodpi/icon.png -Force
 & "$Tools/aapt2.exe" compile --dir build/res -o build/res.zip
 Confirm-BuildResult
-& "$Tools/aapt2.exe" link -I $Platform --manifest AndroidManifest.xml -A ../dist -o build/base.apk build/res.zip
+& "$Tools/aapt2.exe" link -I $Platform --manifest AndroidManifest.xml -A ../dist/client -o build/base.apk build/res.zip
 Confirm-BuildResult
 & "$Jdk/bin/javac.exe" -encoding UTF-8 --release 8 -classpath $Platform -d build/classes GameActivity.java
 Confirm-BuildResult

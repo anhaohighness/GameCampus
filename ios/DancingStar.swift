@@ -32,7 +32,7 @@ private final class SaveStore: NSObject, WKScriptMessageHandler {
     private var file: URL? {
         let folder = try? FileManager.default.url(for: .applicationSupportDirectory,
             in: .userDomainMask, appropriateFor: nil, create: true)
-        return folder?.appendingPathComponent("forest-v1.json")
+        return folder?.appendingPathComponent("homeward-v2.json")
     }
 
     var seed: String {
@@ -96,7 +96,7 @@ final class GameController: UIViewController, WKNavigationDelegate {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(storage, name: "saveGame")
-        let setup = "window.starSaveSeed='\(storage.seed)';window.starNative=true;"
+        let setup = "window.starSaveSeed='\(storage.seed)';window.starNative=true;window.starProfile='campaign';"
         config.userContentController.addUserScript(WKUserScript(source: setup,
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: config)

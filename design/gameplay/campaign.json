@@ -2,7 +2,7 @@
   "schema_version": 1,
   "campaign_id": "campaign-v2-3x4",
   "date": "2026-12-27",
-  "status": "architecture_planned_not_implemented",
+  "status": "campaign_v2_implemented_pending_human_playtest",
   "reviewed_source_commit": "2c4b8314391887f2ef20d6e699b2622e55da52e28b9d09dd5a13ddfea65f1e17",
   "counting": {
     "chapters": 3,
@@ -36,8 +36,8 @@
             "G1-01-D"
           ],
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_ready_geometry_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -57,8 +57,8 @@
             "G1-02-D"
           ],
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_ready_geometry_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -79,8 +79,8 @@
             "G1-03-E"
           ],
           "boss": "ashwing",
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_ready_geometry_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -95,8 +95,8 @@
           "phase1": false,
           "rooms": null,
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         }
       ]
@@ -117,8 +117,8 @@
           "phase1": false,
           "rooms": null,
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -134,8 +134,8 @@
           "phase1": false,
           "rooms": null,
           "boss": "tidebreaker",
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -150,8 +150,8 @@
           "phase1": false,
           "rooms": null,
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -166,8 +166,8 @@
           "phase1": false,
           "rooms": null,
           "boss": "frostweaver",
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         }
       ]
@@ -188,8 +188,8 @@
           "phase1": false,
           "rooms": null,
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -205,8 +205,8 @@
           "phase1": false,
           "rooms": null,
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -221,8 +221,8 @@
           "phase1": false,
           "rooms": null,
           "boss": null,
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         },
         {
@@ -237,8 +237,8 @@
           "phase1": false,
           "rooms": null,
           "boss": "moonkeeper",
-          "status": "planned_not_implemented",
-          "room_layout_status": "room_design_pending",
+          "status": "implemented_scripted_clear",
+          "room_layout_status": "runtime_geometry",
           "runtime_index": null
         }
       ]
@@ -252,7 +252,7 @@
       "legacy_unlock_z": 2,
       "unlocks_after": "C1-03",
       "returns_to": "C1-04",
-      "status": "planned_not_implemented"
+      "status": "implemented_scripted_clear"
     },
     {
       "id": "M2",
@@ -261,7 +261,7 @@
       "legacy_unlock_z": 5,
       "unlocks_after": "C2-02",
       "returns_to": "C2-03",
-      "status": "planned_not_implemented"
+      "status": "implemented_scripted_clear"
     },
     {
       "id": "M3",
@@ -270,7 +270,7 @@
       "legacy_unlock_z": 9,
       "unlocks_after": "C3-02",
       "returns_to": "C3-03",
-      "status": "planned_not_implemented"
+      "status": "implemented_scripted_clear"
     }
   ],
   "legacy_route_reuse": [
@@ -344,7 +344,9 @@
     "scope_unchanged": true
   },
   "migration": {
-    "status": "pending_design_and_implementation",
+    "status": "separate_profile_no_auto_migration",
+    "profile": "campaign",
+    "storage_key": "lumentide-campaign-v2",
     "legacy_profile": "v1.5",
     "legacy_save_key": "lumentide1",
     "policy": "保留旧版数据、构建和存档；新版完整战役单独修订与建档，显式映射语义ID，禁止把新序号直接当作旧z/idx/cp",
@@ -357,7 +359,7 @@
   },
   "narrative": {
     "revision": "narrative-v0.1",
-    "status": "authoring_draft_runtime_not_integrated",
+    "status": "dialogues_inscriptions_endings_integrated",
     "docs": "../narrative/README.md",
     "source": "../narrative/story.json",
     "changes_stage_counts": false

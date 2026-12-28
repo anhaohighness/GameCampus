@@ -4,7 +4,7 @@ const clamp=Phaser.Math.Clamp,rand=Phaser.Math.FloatBetween
 const fit=()=>{$('stage').style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+') translate(-50%,-50%)'}
 fit();window.addEventListener('resize',fit)
 const data={zone:0,reach:0,memories:0,woodFalls:0,woodTime:0,fullRun:true,unlocked:0,active:-1,checkpoint:0,seeds:[0,0,0],best:[0,0,0],muted:false}
-const saveKey=profile==='phase1'?'lumentide-phase1-preview1':profile==='relay'?'lumentide-relay-preview1':'lumentide1'
+const saveKey=campaign?'lumentide-campaign-v2':profile==='phase1'?'lumentide-phase1-preview1':profile==='relay'?'lumentide-relay-preview1':'lumentide1'
 let persistent=true
 try{Object.assign(data,JSON.parse(localStorage.getItem(saveKey)||'{}'))}catch{persistent=false}
 if(preview){restorePreview();data.feather=!!data.feather||profile==='relay'}
@@ -42,8 +42,9 @@ $('expand').onclick=async()=>{if(desktop){window.chrome.webview.postMessage('ful
 bindStick()
 function clearKeys(){releaseStick();if(level)level.casting=false;held={};pressed={};document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'))}
 const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyW:'jump',KeyQ:'wing',KeyF:'pulse',KeyE:'hook',KeyX:'dash',ShiftLeft:'dash',ShiftRight:'dash'}
-function push(k){if(!held[k])pressed[k]=true;held[k]=true;$(k).classList.add('held')}
-function lift(k){held[k]=false;$(k).classList.remove('held')}
+if(campaign)Object.assign(keymap,{KeyW:'north',KeyS:'south',ArrowDown:'south'})
+function push(k){if(!held[k])pressed[k]=true;held[k]=true;$(k)?.classList.add('held')}
+function lift(k){held[k]=false;$(k)?.classList.remove('held')}
 addEventListener('keydown',e=>{
  if(state==='stopped'){if(!e.repeat&&e.code==='Enter')primary?.();return}
  if((e.code==='F11'||(e.altKey&&e.code==='Enter'))&&desktop){e.preventDefault();if(!e.repeat)$('expand').click();return}
@@ -96,7 +97,7 @@ function home(){
  tune(0);ui('home')
  const active=data.active>=0
  $('play').textContent=caption()
- primary=$('play').onclick=()=>preview?previewStart(active?data.zone:previewOrder[0],active?data.checkpoint:0,!!(active&&data.duel)):launch(active?data.active:0,active?data.checkpoint:0,active,!!(active&&data.duel))
+ primary=$('play').onclick=()=>preview?previewStart(active?data.zone:campaign?0:previewOrder[0],active?data.checkpoint:0,!!(active&&data.duel)):launch(active?data.active:0,active?data.checkpoint:0,active,!!(active&&data.duel))
 }
 function toHome(){if(preview&&level&&!level.loggedEnd)logPreview(level,'run_end',{reason:'home'});ui('switch');level.scene.start('Title')}
 $('chapters').onclick=()=>{
@@ -107,11 +108,12 @@ $('chapters').onclick=()=>{
 $('help').onclick=help
 function launch(i,cp,keepZone=false,practice=false){
  if(preview&&level?.c&&level.leaving<=0&&!level.loggedEnd)logPreview(level,'run_end',{reason:'switch'})
- const trial=!!(practice&&!i&&wardens[data.zone]);data.duel=trial
+ const trial=!!(practice&&!i&&wardens[data.zone]);data.duel=trial||!!(campaign&&practice&&data.zone===guardian)
+ if(campaign&&data.duel)data.lantern=null
  if(keepZone&&!i&&cp)data.fullRun=false
  if(!keepZone||i){data.zone=0;data.woodTime=0;data.woodFalls=0;data.fullRun=true}
  const z=i?0:data.zone
- tune(preview?(z===guardian?2:regionOf(z,i)%2):regions[regionOf(z,i)].music)
+ tune(campaign?(z===guardian&&data.duel?2:storyBook[data.stage][1]%2):preview?(z===guardian?2:regionOf(z,i)%2):regions[regionOf(z,i)].music)
  sound();ui('switch')
  data.active=i;data.checkpoint=cp;save()
  game.scene.getScenes(true)[0].scene.start('Trail',{i,cp:trial?0:cp,z,trial})
@@ -131,6 +133,7 @@ function showControls(){
   ['摆荡','按住 E，变青后松手，再按跳跃','Swing','Hold E. Release on blue before jumping.'],
   ['暂停','Esc 或 P，可返回主界面或退出','Pause','Esc or P to return home or quit.']
  ]
+ if(campaign)rows.splice(2,0,['瞄准',touch?'蓄力时用摇杆瞄准，松开扇刃攻击':'按住 F，WASD 八向瞄准，松开 F 攻击','Aim',touch?'Aim with the stick while charging':'Hold F, aim with WASD, release F'],['进阶',touch?'双箭头冲刺，长按羽翼滑翔':'Shift 冲刺，长按空格滑翔','Skills',touch?'Arrows to dash, hold wing to glide':'Shift to dash, hold Space to glide'])
  const list=rows.map(([a,b,c,d])=>'<span><b>'+tr(a,c)+'</b>'+tr(b,d)+'</span>').join('')
  dialog(tr('操作说明','Controls'),'<span class="keys">'+list+'</span>',[[tr('返回主界面','Main Menu'),home]],touch?tr('触屏操作','Touch'):tr('键盘操作','Keyboard'))
 }
@@ -177,7 +180,9 @@ function pause(){
  [[tr('继续旅程','Resume'),resume],[tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],...(s.idx===0?[[tr('重玩本段','Restart Trail'),()=>launch(0,0,true,s.trial)],[tr('林间地图','Forest Map'),()=>atlas(resume)]]:[[tr('重玩本章','Restart Chapter'),()=>launch(s.idx,0)]]),[tr('返回主界面','Main Menu'),toHome],[tr('退出游戏','Quit Game'),()=>confirmQuit(()=>{ui('play');pause()}),'exitAction']],(s.idx||s.trial? s.c.name:woodTitle(s.z))+'　 ·　 '+timeLabel(s.elapsed+(s.idx?0:data.woodTime))+tr('　 ·　 萤火 ','   ·   Fireflies  ')+total()+' / 9',resume)
 }
 function complete(s){
- if(preview){s.loggedEnd=true;logPreview(s,'room_exit',{result:'clear'});logPreview(s,'run_end',{reason:'clear'});if(s.trial||!wardens[s.z])return previewEnd(s)}
+ if(campaign&&exitScene(s))return
+ if(preview){s.loggedEnd=true;logPreview(s,'room_exit',{result:'clear'});logPreview(s,'run_end',{reason:'clear'});if(campaign&&s.z===guardian&&!s.stag)return launch(0,0,true,true)
+ if(s.trial||!wardens[s.z])return previewEnd(s)}
  if(!s.idx&&wardens[s.z]&&!s.trial){
   data.woodTime+=s.elapsed;data.woodFalls+=s.falls
   return launch(0,0,true,true)
@@ -323,10 +328,10 @@ class Trail extends Phaser.Scene{
   this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
   this.light=glow(this,0,0,128,0xffb133,.53).setDepth(8)
   this.shadow=this.add.ellipse(0,0,60,9,0x021721,.49).setDepth(7)
-  makeMechanisms(this);populate(this);setupFight(this);this.resetAtLamp()
+  makeMechanisms(this);populate(this);setupFight(this);this.firefly=null;this.finale=this.sunrise=false;if(campaign)placeFirefly(this);this.resetAtLamp()
   ui('play')
-  $('clue').textContent='';show('pulse',true);$('pulse').classList.toggle('late',!!i);$('area').textContent=areaName(i)
-  show('dash',i>0);this.refreshHUD();battleHUD(this)
+  $('clue').textContent='';show('pulse',true);$('pulse').classList.toggle('late',!!i||campaign&&campaignFlag(this));$('area').textContent=areaName(i)
+  show('dash',i>0||campaign&&campaignFlag(this));this.refreshHUD();battleHUD(this)
   if(preview){
    logPreview(this,'run_start',{checkpoint:cp})
    this.tip(data.notice?tr('路线已更新，从本关起点出发','Route revised. Starting at the trailhead.'):hintFor(this))
@@ -396,6 +401,7 @@ class Trail extends Phaser.Scene{
   }
   let status=this.z?pulseKey()+tr('　·　记忆 ','   ·   Memory ')+memoryCount()+' / 3':this.idx?(this.canDash?tr('流光就绪','Dash ready'):tr('流光恢复中','Recharging')):pulseKey()+tr(' 长按蓄力 · 松开斩击',' Hold · Release to strike')
   if(preview){$('seeds').style.display='none';status=this.bird?.life&&this.bird.phase!=='sleep'||this.stag?.life?(data.muted?tr('音乐已静音','Music muted'):'♫ '+(bgm===tracks[3]?tr('烬羽','Ashwing'):tr('荆棘之冠','Crown of Thorns'))):profileTitle()}
+  if(campaign&&!this.bird&&!this.stag)status=chapters[storyBook[this.c.stageID][2]].name+(campaignFlag(this)?this.canDash?tr(' · 冲刺就绪',' · Dash'):tr(' · 落地恢复',' · Land'):'')
   if($('ability').textContent!==status)$('ability').textContent=status
   $('dash').style.opacity=this.canDash?1:.4
   const p=clamp((this.b.center.x-135)/(this.finish-135)*100,0,100)+'%'
@@ -448,7 +454,7 @@ move(dt,t){
   this.wasGround=ground
   if(pressed.jump)this.buffer=.14
   if(dir&&this.dashing<=0)this.face=Math.sign(dir)
-  if(this.idx&&pressed.dash&&this.canDash&&this.cool<=0){
+  if((this.idx||campaign&&campaignFlag(this))&&pressed.dash&&this.canDash&&this.cool<=0){
    this.canDash=false;this.dashing=.192;this.cool=.32;this.coyote=0
    fx(660,117,.27,.053,0,'triangle');burst(this,b.center.x,b.center.y,14,0x60faff)
   }
@@ -459,7 +465,7 @@ move(dt,t){
   }else{
    if(ground)this.fly=0
    const brake=this.slick?0:surfaces[Math.max(0,floorType(this))][2]
-   const goal=dir*(this.boosted?460:365),acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===Math.sign(dir)&&Math.abs(b.velocity.x)>365?780:dir?3100:ground?brake:2130)*dt
+   const goal=dir*(this.boosted?460:365)*(campaign?chargeDrag(this):1),acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===Math.sign(dir)&&Math.abs(b.velocity.x)>365?780:dir?3100:ground?brake:2130)*dt
    b.setVelocityX(b.velocity.x+clamp(goal-b.velocity.x,-acc,acc))
    if(this.buffer>0&&(this.coyote>0||(data.feather&&this.extra&&this.jumpCD<=0))){
     let second=this.coyote<=0
@@ -475,7 +481,7 @@ move(dt,t){
      if(wind.charge>=.28)wind.ridden=true
      const lift=clamp((wind.high-b.center.y)*4,-490,50)
      b.setVelocityY(Math.min(lift,b.velocity.y));this.extra=true;this.canDash=true;this.gliding=true
-    }else if(this.idx===2&&b.velocity.y>105){b.setVelocityY(105);this.gliding=true}
+    }else if((this.idx===2||campaign&&this.c.tier===2&&campaignFlag(this))&&b.velocity.y>105){b.setVelocityY(105);this.gliding=true}
    }
    if(this.flying>0)b.setVelocityY(held.jump?-285:87)
   }
@@ -500,7 +506,7 @@ move(dt,t){
    }else if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
     if(!o.lit&&dx<86&&dy>-136&&dy<9&&(!preview||onLedge(this,o.l)&&o.l.i>this.cp&&(this.z||o.l.i<7||data.feather))){
-     this.cp=data.checkpoint=o.l.i;o.lit=true;save();bell()
+     this.cp=data.checkpoint=o.l.i;o.lit=true;if(campaign)markLantern(this);save();bell()
      burst(this,o.x,o.y-69,23);this.tip(persistent?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
     }
    }else if(o.tag==='end'){
@@ -539,7 +545,7 @@ move(dt,t){
    .setPosition(x-this.face*(idx?12:5),y+bob+(idx===4?-1:idx===3?-6:0))
   if(this.casting){
    const u=Math.min(1,this.charge/.32)
-   this.hero.setAngle(-this.face*12*u).setDisplaySize(size+6*u,size-12*u)
+   this.hero.setAngle(-this.face*12*u+(campaign?Math.sin(this.aim)*this.face*27:0)).setDisplaySize(size+6*u,size-12*u)
    this.light.setTint(u<1?0x7cfbff:0xffc55e).setAlpha(.54).setDisplaySize(155+30*Math.sin(23*t),160)
   }else{
    this.hero.setAngle(0)

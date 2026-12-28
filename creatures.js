@@ -2,7 +2,7 @@
 function populate(s){
  const c=s.c,z=s.z||s.idx*4
  s.pack=[];s.creatures=s.add.graphics().setDepth(9)
- if(preview)return
+ if(preview)return campaign?campaignEnemies(s):undefined
  const avoid=new Set()
  for(const q of c.choirs||[])for(const l of q.bells)avoid.add(l.i)
  for(const list of [c.cracks,c.plates,c.orbs,c.wind])for(const i of list||[])avoid.add(i)

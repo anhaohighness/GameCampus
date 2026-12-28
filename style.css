@@ -154,3 +154,24 @@ button svg{width:31px;height:31px;stroke:currentColor;stroke-linecap:round;strok
 #dialog .exitAction{border-bottom:1px solid #f3b78874}
 #dialog:has(.exitAction) button{height:59px}
 #dialog:has(.exitAction) p{margin:8px auto 13px}
+#dialog:has(.book) .filigree{display:none}
+#dialog:has(.book) h2{font-size:46px;margin:0 0 4px}
+#dialog:has(.book) p{margin:10px 0}
+#dialog .book{display:flex;gap:18px;justify-content:center}
+#dialog .chapter{width:333px;overflow:hidden;border:1px solid #d7b4749c;background:#031829df;border-radius:18px 18px 6px 6px}
+#dialog .chapter b{display:flex;align-items:flex-end;padding:10px 18px;height:125px;background-size:cover;background-position:center;color:#fff0b9;font:30px Brush,serif;text-shadow:0 2px 6px #000}
+:lang(en) #dialog .chapter b{font:21px cinzel,serif}
+#dialog .book .chapter button{display:flex;align-items:center;justify-content:space-between;margin:0;width:100%;height:54px;min-width:0;padding:0 17px;border-bottom:1px solid #ffffff1f;font:20px 'Microsoft Yahei',serif;letter-spacing:1px;text-indent:0}
+:lang(en) #dialog .book .chapter button{font:20px eb-garamond,serif}
+#dialog .chapter button:last-child{color:#95f5f0;background:#14385070}
+#dialog .book button.current{background:#94673561;color:#fff2b6}
+#dialog .chapter i{font:20px Georgia;color:#f4d08d}
+#dialog:has(.book)>button{display:inline-block;height:56px;font-size:21px}
+
+#dialog .tale,#dialog .journal{display:block;max-width:875px;text-align:center;line-height:1.7}
+#dialog .tale{font-size:29px;color:#fff0ca}
+#dialog .journal{font-size:22px}
+#dialog:has(.journal) h2{font-size:47px}
+#dialog:has(.journal)>button{height:53px}
+#dialog:has(.keys) .keys{gap:2px}
+#dialog:has(.keys) .keys span{font-size:19px}

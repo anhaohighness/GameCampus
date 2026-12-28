@@ -99,6 +99,7 @@ function devices(s,dt,t){
  if(preview){
   previewDevices(s,dt,t)
   if(s.bird?.life&&s.bird.phase!=='sleep')for(const x of [454,1341])sealArt(s,x,tr('决斗中','Duel'))
+  if(campaign)for(const w of s.winds)if(!w.ridden&&s.b.center.x>w.left-385&&s.b.center.x<w.right+90)sealArt(s,w.right-15,tr('按住跳跃','Hold jump'))
   if(s.stag?.life)sealArt(s,715,tr('弹反金光','Parry gold'))
  }
  updateRooms(s,t)

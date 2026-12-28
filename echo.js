@@ -44,7 +44,7 @@ function resetWood(s){
  if(s.stag){
   const a=s.stag
   for(const p of a.shots)p.img.destroy()
-  Object.assign(a,{shots:[],life:6,turn:0,wait:2.5,inv:0,age:0})
+  Object.assign(a,{shots:[],thorn:null,recoilUntil:0,life:6,turn:0,wait:2.5,inv:0,age:0})
   a.mask.visible=true;a.aura.visible=true
  }
 }
@@ -78,11 +78,11 @@ function setupWood(s){
   l.core=mote(s,l.x+l.w*.65,l.y-102,100,0xff6348).setDepth(8)
   l.open=false
  }
- if(s.z===guardian)makeStag(s)
+ if(s.z===guardian&&(!campaign||s.c.moon))makeStag(s)
 }
 function ward(s,x,color){
  const g=s.haloInk
- if(preview)sealArt(s,x,tr('弹反金光','Parry gold'))
+ if(preview)sealArt(s,x,s.stag?tr('弹反金光','Parry gold'):tr('按住跳跃','Hold jump'))
  g.lineStyle(24,color,.13).lineBetween(x,0,x,720).lineStyle(2,color).lineBetween(x,0,x,720)
  for(let y=0;y<740;y+=66)g.strokeCircle(x,y+(s.elapsed/32)%66,7)
  if(s.b.center.x>x-24&&s.b.center.x<x+65){

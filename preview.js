@@ -34,23 +34,28 @@ const previewStages={
 }
 const arenaIDs={2:'C1-03',6:'tide-duel',9:'frost-duel',13:'moon-duel'}
 const previewOrder=profile==='phase1'?[0,1,2]:[3,7,12,2,6,9,13]
-const revision='bough-1'
+const revision=campaign?'homeward-2':'bough-1'
 function previewRoute(z,arena){
- const region=regionOf(z,0),theme=regions[region],plan=previewStages[z]
+ const id=campaign?idFor(z):null,region=campaign?storyBook[id][1]:regionOf(z,0)
+ const theme=regions[region],plan=campaign?campaignPlan(z):previewStages[z]
+ const moon=z===guardian&&(!campaign||data.duel)
  let c
- if(arena||z===guardian)c=arena?prologue():woodMap(z)
+ if(arena||moon)c=arena?prologue():woodMap(z)
  else{
   const path=plan.steps.map(([x,w,y,kind,time],i)=>({i,x,w,y,kind,time,
    gap:i?x-plan.steps[i-1][0]-plan.steps[i-1][1]:0,tag:['lamp','bat','end'].includes(kind)?kind:undefined}))
   const safety=(plan.safety||[]).map(([x,w,y])=>({x,w,y,extra:true}))
   c={path,ledges:[...path,...safety],width:path.at(-1).x+path.at(-1).w}
  }
- c.stageID=arena||z===guardian?arenaIDs[z]:plan.id
- c.plan=arena||z===guardian?{}:plan
+ c.stageID=campaign?id:arena||moon?arenaIDs[z]:plan.id
+ c.plan=arena||moon?{}:plan
+ c.moon=moon
+ if(campaign){c.tier=storyBook[id][2];c.wind=c.plan.wind||[]}
  c.theme={...theme,music:region%2}
  return Object.assign(c,{region,hue:0xffffff,bg:['bg_autumn_panorama','bg_rain_panorama','bg_frost_panorama','bg_moon_panorama'][region],rooms:[],orbs:[],choirs:[],hints:[],name:woodTitle(z)})
 }
 function previewSelect(cancel){
+ if(campaign)return campaignMap(cancel)
  const cards=previewOrder.map(z=>{
   const duel=z===6||z===9
   const name=duel?wardens[z][en?1:0]:woodTitle(z)
@@ -68,13 +73,16 @@ function previewSelect(cancel){
  }
  document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>previewStart(+b.dataset.map))
 }
-function profileTitle(){return profile==='phase1'?tr('月照林 · 样章','Moonlit Wood'):tr('灯与丝 · 机关试炼','Light and Thread')}
+function profileTitle(){if(campaign)return tr('星归','Homeward')
+ return profile==='phase1'?tr('月照林 · 样章','Moonlit Wood'):tr('灯与丝 · 机关试炼','Light and Thread')}
 function previewStart(z,cp=0,duel=false){
+ if(campaign)return enterStory(idFor(z),cp,duel)
  data.zone=z
  if(profile==='relay')data.feather=true
  launch(0,cp,true,duel||z===6||z===9)
 }
 function previewEnd(s){
+ if(campaign)return campaignEnd(s)
  const next=profile==='phase1'?[1,2,null][s.z]:({3:7,7:12})[s.z]
  data.active=-1;data.checkpoint=0;data.duel=false
  data.reach=Math.max(data.reach,s.z+1)
@@ -88,6 +96,7 @@ function previewEnd(s){
   profileTitle()+'   ·   '+timeLabel(s.elapsed),toHome)
 }
 function restorePreview(){
+ if(campaign)return campaignRestore()
  const z=data.zone
  const stale=data.revision!==revision
  if(!previewOrder.includes(z)){data.active=-1;data.zone=previewOrder[0];data.checkpoint=0}
@@ -98,7 +107,7 @@ function restorePreview(){
  data.revision=revision
 }
 function logPreview(s,event,fields={}){
- if(!preview||!s?.c)return
+ if(!preview||campaign||!s?.c)return
  const key=saveKey+'-events'
  try{
   const records=JSON.parse(localStorage.getItem(key)||'[]')
@@ -123,12 +132,14 @@ function previewRoom(s){
  s.roomID=room;logPreview(s,'room_enter')
 }
 function hintFor(s){
+ if(campaign&&!s.trial&&s.c.plan.cues)return (s.lastCue||s.c.plan.cues[0])[en?2:1]
  if(s.trial)return s.z===2?tr('红线锁定后躲开，等它低头再蓄力','Dodge the red line. Charge when it bows.'):woodHelp(s.z)
  const key=touch?tr('星环','Ring'):'E'
  switch(s.z){
   case 0:return data.feather?tr('轻羽已醒 · 在空中再跳一次','Jump again in the air.'):tr('先往右跳，再向左上方折返取轻羽','Leap right, then climb back left to the feather.')
   case 1:return tr('按住 ','Hold ')+key+tr('，荡至青光时松手',' and release on blue.')
-  case 2:return tr('面向刺蝠，按住 ','Face the bat. Hold ')+pulseKey()+tr(' 至金色再松开',' until gold, then release.')
+  case 2:if(campaign)return tr(touch?'按住扇刃，摇杆瞄准，金色时松开':'按住 F，WASD 八向瞄准，变金后松开',touch?'Hold Blade. Aim with the stick and release on gold.':'Hold F. Aim with WASD. Release on gold.')
+   return tr('面向刺蝠，按住 ','Face the bat. Hold ')+pulseKey()+tr(' 至金色再松开',' until gold, then release.')
   case 7:return tr('看台沿的光带，熄灭前离开冰面','Leave the ice before its light runs out.')
   case 13:return woodHelp(s.z)
   default:return pulseKey()+tr(' 轻点燃灯，长按蓄力。金灯自动存档。',' · Tap to light, hold to strike. Gold saves.')
@@ -169,6 +180,7 @@ function initTrail(s,ring){
  }
 }
 function rewindTrail(s){
+ if(campaign)rewindCampaign(s)
  for(const m of s.shifts){m.age=0;m.hit=false;m.l.floor.body.enable=true;m.l.land.setScale(m.l.land.scaleX,m.scale).setAlpha(1)}
  for(const w of s.wicks){
   for(const o of w.guards){o.img.destroy();o.aura.destroy()}
@@ -287,6 +299,7 @@ function shiftTile(s,m,dt){
  }else for(let i=-2;i<=2;i++)g.fillStyle(col,.84).fillTriangle(x+37*i-6,y+12,x+37*i+6,y+12,x+37*i,y+23)
 }
 function previewDevices(s,dt,t){
+ if(campaign)campaignDevices(s,dt,t)
  for(const m of s.shifts)shiftTile(s,m,dt)
  for(const w of s.wicks)hangingLight(s,w,dt,t)
  if(s.plume){
@@ -316,7 +329,7 @@ function scenery(s,dt,t){
  const cam=s.cam,w=cam.width,h=cam.height,range=Math.max(0,s.c.width-w)
  const reduced=s.reduced??=matchMedia('(prefers-reduced-motion: reduce)').matches
  const x=s.b.center.x
- const focus=!s.z&&!data.feather&&x>1360&&x<2120?1570:x+(reduced?0:120*s.face)
+ const focus=campaign&&s.c.plan.turn&&x>s.c.plan.turn[0]&&x<s.c.plan.turn[1]?s.c.plan.turn[2]:!s.z&&!data.feather&&x>1360&&x<2120?1570:x+(reduced?0:120*s.face)
  const target=clamp(focus-w/2,0,range)
  cam.scrollX+=(target-cam.scrollX)*(1-Math.exp(-6.5*dt))
  const tex=s.bg,scale=Math.max(w/tex.width,(h+16)/tex.height)

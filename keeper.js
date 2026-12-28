@@ -39,6 +39,7 @@ function keeperFight(s,t,dt){
  a.mask.setPosition(sx,sy).setRotation(Math.sin(t*1.5)*.038)
  a.aura.setPosition(sx,sy).setTint([0x74fff2,0xffbc63,0xf98794][phase])
  ward(s,715,0xffaf6a)
+ if(campaign)moonAct(s,a,phase,sx,sy,t)
  const next=['GR','RGRG','RGRRG'][phase][a.turn%[2,4,5][phase]]
  const gold=next==='G',tone=gold?0xffdd69:0xff4b6b
  if(a.wait<1.04){
@@ -46,6 +47,7 @@ function keeperFight(s,t,dt){
   g.lineStyle(2,tone,.64).lineBetween(0,gold?499:535,828,gold?499:535)
  }
  if(a.wait<=0){
+  if(campaign&&phase>0&&!gold)a.thorn={x:clamp(x,65,645),start:a.age}
   const yy=gold?499:531
   const p={x:819,y:yy,gold,v:-(gold?323:373)-phase*47,back:false,img:glow(s,819,yy,117,tone,.96).setDepth(9)}
   a.shots.push(p);a.turn++;a.wait=[2.45,2.06,1.76][phase]
@@ -62,7 +64,7 @@ function keeperFight(s,t,dt){
   const remove=()=>{p.img.destroy();a.shots.splice(a.shots.indexOf(p),1)}
   if(p.back){
    if(p.x>=sx){
-    remove();a.life--;s.helpTimer=0;burst(s,sx,sy,36,0xffefa1,190);bell();s.cam.shake(110,.004)
+    remove();a.recoilUntil=a.age+.5;a.life--;s.helpTimer=0;burst(s,sx,sy,36,0xffefa1,190);bell();s.cam.shake(110,.004)
     if(!a.life){
      if(preview)tune(s.c.theme.music)
      for(const ball of a.shots)ball.img.destroy()

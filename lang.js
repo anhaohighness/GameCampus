@@ -15,8 +15,9 @@ const english = [
 let en=data.language==='en'
 const tr=(zh,english)=>en?english:zh
 const desktop=!!(window.chrome?.webview&&location.hostname==='star.local')
-const areaName=(i)=>preview&&level?(profile==='phase1'?'1 · 0'+(level.z+1)+'  ':'')+woodTitle(level.z):level?.trial?wardens[level.z][en?1:0]:!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
+const areaName=(i)=>campaign&&level?stageTitle(level.c.stageID):preview&&level?(profile==='phase1'?'1 · 0'+(level.z+1)+'  ':'')+woodTitle(level.z):level?.trial?wardens[level.z][en?1:0]:!i&&level?((level.z>guardian?'✦':String(level.z+1).padStart(2,'0'))+' · '+woodTitle(level.z)):tr('第'+'一二三'[i]+'章  ·  ','I II III'.split(' ')[i]+'  ·  ')+chapters[i].name
 function caption(){
+ if(campaign&&data.finished&&data.active<0)return tr('重游星路','Journey Again')
  return data.active>=0?tr('继续旅程','Continue'):data.unlocked===3?tr('重游林海','Begin Anew'):tr('开始旅程','Begin Journey')
 }
 function localize(){
@@ -29,7 +30,7 @@ function localize(){
  Object.entries({audio:tr('切换声音','Toggle sound'),pause:tr('暂停','Pause'),expand:tr('全屏','Fullscreen'),left:tr('向左','Left'),right:tr('向右','Right'),jump:tr('跳跃','Jump'),dash:tr('冲刺','Dash'),language:tr('切换为英文','Switch to Chinese')}).forEach(([id,s])=>$(id).setAttribute('aria-label',s))
  if(preview){
   document.body.classList.add('sample')
-  $('chapters').textContent=tr('选择关卡','Choose Trail')
+  $('chapters').textContent=campaign?tr('战役地图','Campaign'):tr('选择关卡','Choose Trail')
   document.querySelector('.roman').textContent=profileTitle()
  }
  chapters.forEach((c,i)=>Object.assign(c,(en?english:chinese)[i]))
@@ -52,6 +53,7 @@ $('credit').onclick=()=>dialog(tr('舞星','The Dancing Star'),
  '<br><br>'+tr('尼采《查拉图斯特拉如是说》序言，第五节','Friedrich Nietzsche · Thus Spoke Zarathustra · Prologue, § 5'),
  [[tr('返回','Return'),home]],tr('配乐　·　雨眠之地 / 水的记忆 / 荆棘之冠 / 烬羽','Music   ·   Where the Rain Sleeps / Water Remembers / Crown of Thorns / Ashwing'))
 function help(){
+ if(campaign)return dialog(profileTitle(),tr('沿树冠折返取得轻羽。第二章解锁冲刺，第三章展开滑翔。<br>点按回响可点灯或弹反金光，长按蓄力后松开攻击。<br>金灯记录进度。支线会在下一关前汇回主路。','Find the feather in the canopy. Dash in II and glide in III.<br>Tap Echo for lamps or gold. Hold and release to strike.<br>Lanterns save progress. Memories return to the next trail.'),[[tr('返回','Return'),home]],bookTitle(),home)
  if(preview)return dialog(profileTitle(),tr('金灯自动存档，悬灯需要轻点回响。<br>金环变青后松手，再按住接下一环。<br>避开红线，等烬羽收翼再反击。','Gold lanterns save. Tap Echo to light hanging lamps.<br>Release on blue and hold again for the next ring.<br>Dodge red. Strike when Ashwing folds its wings.'),[[tr('返回','Return'),home],[tr('导出本地试玩记录','Export Local Log'),exportPreview]],tr('记录只保存在本机','Stored on this device only'),home)
  const description=en?
  (touch?'Drag the stick to move. Tap the feather to jump.<br>In Chapter II, tap the double arrow to dash. In III, hold the wing to glide.':

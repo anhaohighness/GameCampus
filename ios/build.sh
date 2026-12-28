@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-if [[ -f ../build.cjs ]]; then node prepare.cjs; fi
+if [[ -f ../build.cjs ]]; then node prepare.cjs --profile campaign; fi
 test -s Game/index.html
 plutil -lint Info.plist PrivacyInfo.xcprivacy DancingStar.xcodeproj/project.pbxproj
 mkdir -p out

@@ -4,7 +4,7 @@ const fs=require('node:fs'), path=require('node:path')
 process.chdir(__dirname)
 if(fs.existsSync('../build.cjs'))require('../build.cjs')
 process.chdir(__dirname)
-let page=fs.readFileSync(process.argv[2]==='--profile'?'../dist/'+process.argv[3]+'-preview.html':'../dist/index.html','utf8')
+let page=fs.readFileSync(process.argv[3]==='campaign'?'../dist/client/index.html':process.argv[2]==='--profile'?'../dist/'+process.argv[3]+'-preview.html':'../dist/index.html','utf8')
 function substitute(before,after){
  if(!page.includes(before))throw new Error('iOS integration point changed: '+before.slice(0,48))
  page=page.replace(before,()=>after)
