@@ -1,0 +1,145 @@
+import { Node, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, gfx } from 'cc'
+import { Actor, Ink, Stage } from './Stage'
+export function node(parent:Node,name:string) {
+    const n=new Node(name)
+    n.layer=Layers.Enum.UI_2D
+    n.parent=parent
+    n.addComponent(UITransform)
+    return n
+}
+export const tint=(c:number,alpha=1)=>new Color(c>>>16&255,c>>>8&255,c&255,Math.round(255*Math.min(1,Math.max(0,alpha))))
+export function label(parent:Node,name:string,size:number,col:number,w=420,h=52){
+    const n=node(parent,name),l=n.addComponent(Label)
+    l.fontFamily='Microsoft YaHei'
+    l.fontSize=size;l.lineHeight=Math.ceil(size*1.36)
+    l.color=tint(col);l.overflow=Label.Overflow.SHRINK
+    l.enableWrapText=true
+    n.getComponent(UITransform)!.setContentSize(w,h)
+    return l
+}
+export function sprite(n:Node){
+    const sp=n.addComponent(Sprite)
+    sp.sizeMode=Sprite.SizeMode.CUSTOM
+    sp.trim=false
+    return sp
+}
+function paint(g:Graphics,a:Ink){
+    g.clear()
+    for(const [op,x,y,w,h,r,z] of a.commands){
+        switch(op){
+        case 'lineStyle': g.lineWidth=x;g.strokeColor=tint(y,w);break
+        case 'fillStyle': g.fillColor=tint(x,y);break
+        case 'fillCircle':g.circle(x,-y,w);g.fill();break
+        case 'strokeCircle':g.circle(x,-y,w);g.stroke();break
+        case 'fillEllipse': case 'strokeEllipse':
+            g.ellipse(x,-y,w/2,h/2);if(op==='fillEllipse')g.fill();else g.stroke();break
+        case 'fillTriangle':g.moveTo(x,-y);g.lineTo(w,-h);g.lineTo(r,-z);g.close();g.fill();break
+        case 'fillRect':g.rect(x,-y-h,w,h);g.fill();break
+        case 'fillRoundedRect':case 'strokeRoundedRect':
+            g.roundRect(x,-y-h,w,h,Math.min(r,Math.abs(w)/2,Math.abs(h)/2))
+            if(op==='fillRoundedRect')g.fill();else g.stroke();break
+        case 'lineBetween':g.moveTo(x,-y);g.lineTo(w,-h);g.stroke();break
+        case 'arc':g.arc(x,-y,w,-h,-r,true);break
+        case 'moveTo':g.moveTo(x,-y);break
+        case 'lineTo':g.lineTo(x,-y);break
+        case 'strokePath':g.stroke();break
+        case 'strokePoints': case 'fillPoints':
+            if(!x.length)break
+            g.moveTo(x[0].x,-x[0].y)
+            for(let j=1;j<x.length;j++)g.lineTo(x[j].x,-x[j].y)
+            if(y)g.close()
+            if(op==='fillPoints')g.fill();else g.stroke();break
+        }
+    }
+}
+export class Forest {
+    private layers:Node[]=[]
+    private live=new Map<Actor,Node>()
+    private pool:Node[]=[]
+    private stage:Stage|null=null
+    constructor(private root:Node,private art:Map<string,SpriteFrame>){
+        for(let i=0;i<20;i++){
+            this.layers[i]=node(root,'Depth '+i)
+            if(i===0)this.layers[.5]=node(root,'Daybreak')
+        }
+    }
+    private remove(a:Actor,n:Node){
+        this.live.delete(a)
+        if(a.kind==='image'&&this.pool.length<160){
+            n.active=false;n.getComponent(Sprite)!.spriteFrame=null;this.pool.push(n)
+        }else n.destroy()
+    }
+    private make(a:Actor){
+        const parent=this.layers[a.depth]||this.layers[0]
+        let n:Node
+        if(a.kind==='text'){
+            const l=label(parent,'World label',a.font,0xffffff,435,a.font*2)
+            l.enableWrapText=false
+            const outline=l.node.addComponent(LabelOutline)
+            outline.width=2;outline.color=tint(0x05132b)
+            n=l.node
+        }else if(a.kind==='image'){
+            n=this.pool.pop()||node(parent,a.texture)
+            n.parent=parent;n.setSiblingIndex(-1)
+            const sp=n.getComponent(Sprite)||sprite(n)
+            sp.color=tint(0xffffff)
+        }else{
+            n=node(parent,a.kind)
+            const g=n.addComponent(Graphics)
+            if(a.kind!=='ink'){
+                g.fillColor=tint(a.tint,a.alpha)
+                const w=a.displayWidth,h=a.displayHeight
+                if(a.kind==='ellipse')g.ellipse(0,0,w/2,h/2)
+                else g.rect(-w/2,-h/2,w,h)
+                g.fill()
+            }else n.addComponent(UIOpacity)
+        }
+        this.live.set(a,n)
+        return n
+    }
+    draw(s:Stage|null,settings:any){
+        if(this.stage!==s){
+            for(const [a,n] of this.live)this.remove(a,n)
+            this.stage=s
+        }
+        if(!s)return
+        const c=s.cam
+        const amp=settings.shake&&!settings.reduced&&c.rumble?c.power*Math.min(1,c.rumble/80):0
+        this.root.setPosition(amp*1100*Math.sin(c.rumble),amp*620*Math.cos(c.rumble*2))
+        for(const [a,n] of this.live)if(a.dead)this.remove(a,n)
+        for(const a of s.actors){
+            let n=this.live.get(a)
+            const x=a.x-c.scrollX*a.scroll
+            const off=a.kind==='image'&&(x+a.displayWidth<0||x-a.displayWidth>1280)
+            if(!a.visible||a.alpha<=0||off){if(n)n.active=false;continue}
+            if(!n)n=this.make(a)
+            const parent=this.layers[a.depth]||this.layers[0]
+            if(n.parent!==parent)n.parent=parent
+            n.active=true
+            n.setPosition(x-640,360-a.y)
+            if(n.angle!==-a.angle)n.angle=-a.angle
+            const ui=n.getComponent(UITransform)!
+            if(a.kind==='image'){
+                const sp=n.getComponent(Sprite)!
+                const frame=this.art.get(a.texture)
+                if(!frame){n.active=false;continue}
+                if(sp.spriteFrame!==frame)sp.spriteFrame=frame
+                if(ui.width!==a.width||ui.height!==a.height)ui.setContentSize(a.width,a.height)
+                ui.setAnchorPoint(a.ox,1-a.oy)
+                sp.color=tint(a.tint,a.alpha)
+                n.setScale(a.scaleX*(a.flipX?-1:1),a.scaleY*(a.flipY?-1:1),1)
+            }else if(a instanceof Ink){
+                const handle=n as any
+                if(handle.revision!==a.revision){
+                    paint(n.getComponent(Graphics)!,a);handle.revision=a.revision
+                }
+                n.getComponent(UIOpacity)!.opacity=Math.round(255*a.alpha)
+                n.setScale(a.scaleX,a.scaleY,1)
+            }else if(a.kind==='text'){
+                const l=n.getComponent(Label)!
+                ui.setAnchorPoint(a.ox,1-a.oy)
+                l.string=a.text;l.color=tint(parseInt(a.color.slice(1),16),a.alpha)
+            }
+        }
+    }
+}

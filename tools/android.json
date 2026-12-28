@@ -1,0 +1,31 @@
+{
+  "name": "DancingStar",
+  "platform": "android",
+  "buildPath": "project://build",
+  "outputName": "android",
+  "debug": false,
+  "md5Cache": false,
+  "startScene": "56843aaa-7f62-4472-9069-92b65cf722db",
+  "scenes": [
+    {
+      "url": "db://assets/DancingStar.scene",
+      "uuid": "56843aaa-7f62-4472-9069-92b65cf722db"
+    }
+  ],
+  "packages": {
+    "android": {
+      "packageName": "studio.lumentide.rain.cocos",
+      "orientation": {
+        "landscapeLeft": true,
+        "landscapeRight": true,
+        "portrait": false,
+        "upsideDown": false
+      },
+      "apiLevel": 35,
+      "appABIs": [
+        "arm64-v8a"
+      ],
+      "useDebugKeystore": true
+    }
+  }
+}

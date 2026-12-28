@@ -17,3 +17,10 @@ node_modules/
 *.idsig
 *.dat
 *.zip
+
+/library/
+/temp/
+/local/
+/profiles/
+/build/
+*.log

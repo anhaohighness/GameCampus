@@ -1,0 +1,37 @@
+# 舞星 · 星归 | 原生客户端
+
+用 Cocos Creator 3.8.7 打开本目录。入口是 `assets/DancingStar.scene`，按 1280 × 720 横屏设计，画面等比缩放。原生分支只面向 Windows x64、Android ARM64 和 iOS。旧版 Phaser 文件、网页容器、下载包和平台脚本仅供历史对照。原生客户端不加载它们。
+
+## 运行与操作
+
+- Windows 解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
+- 安卓测试包使用 `studio.lumentide.rain.cocos`，最低 Android 8.0，仅 ARM64，采用独立调试签名。正式分发前需要发布签名和设备兼容性验证。
+- iOS 交付物为 Creator 工程，含 iOS 原生模板。需要在 Mac 上构建，真机安装时在 Xcode 设置团队和签名。
+- 菜单可用鼠标、方向键和回车。A / D 移动，空格跳跃或滑翔，Shift 冲刺，E 牵丝。F 轻点点灯、攻击或弹反，长按蓄力并用 WASD 瞄准，松开出手。R 回灯，Esc 暂停，M 静音。移动设备使用左摇杆与右侧动作键。
+- 设置可调音量、震屏、减弱动态效果和粒子密度。原生存档键为 `dancingstar-native-v3`，上一份有效记录写入同名的 `-backup` 键。不会改写旧版、试玩版或接力版存档。只有在同一存储中才能尝试读取旧战役键，旧 WebView 存档不会自动跨容器迁移。
+
+## 工程结构
+
+- `assets/scripts/Journey.ts` 保留三章十二个主关、三段记忆、四位守关者、九只萤火与两个结局。剧情数据位于 `assets/resources/story.json`。
+- `Motion.ts` 按固定 60 Hz 模拟平台碰撞和移动。帧率、粒子密度和屏幕尺寸不参与关卡判定。
+- `Stage.ts` 管理场景对象、时序与过渡。`Forest.ts` 用 Cocos Sprite 和 Graphics 绘制分层场景，复用精灵并裁剪屏幕外的图像。
+- `DancingStar.ts` 处理输入、音频、存档、应用前后台和场景启动。`Interface.ts` 负责菜单、战役地图、图鉴、战斗提示和触摸控件。
+- 音乐和绘画取自原工程。原始设计和剧情作者资料保留在完整仓库中。构建只需要导出的资源。
+
+## 生成客户端
+
+使用 Creator 的构建发布面板，或将环境变量 `CREATOR` 设为 Creator 3.8.7 可执行文件路径，再从工程根目录运行以下命令。每个平台的场景和选项在 `tools/*.json` 中。只导出时附加 `--export-only`。
+
+| 平台 | 命令 | 环境 |
+| --- | --- | --- |
+| Windows | `python tools/build-native.py windows` | Visual Studio 2022、桌面 C++、Windows SDK。便携版输出到 build/windows/portable 的空目录 |
+| Android | `python tools/build-native.py android` | 设置 ANDROID_SDK_ROOT、NDK_ROOT、JAVA_HOME。需 SDK 35、NDK r23c、JDK 17 和 Gradle 所需组件 |
+| iOS | `python3 tools/build-native.py ios` | macOS、Xcode、CMake、Creator 3.8.7。生成后以无签名方式检查 Release 编译 |
+
+iOS 建议先在 Mac 打开工程等待导入。如果启用了签名，可通过 DEVELOPMENT_TEAM 传入团队 ID。工程标识可在 tools/ios.json 的 bundleId 中调整。请勿提交个人证书、密钥或包含本机路径的 build 目录。
+
+## 已验证范围
+
+在 Node.js 24 中运行 `node tests/native.cjs`。两次测试均只通过输入推进关卡，分别检查包含三段记忆的路线和九只萤火路线。还会检查可见贴图、暂停恢复、按键清理、备份读取及剧情文件一致性。测试使用内存存档。
+
+本次在 Windows 编译并运行了原生版本，检查了中文菜单和首关移动、跳跃、暂停与恢复。Android 采用本地 NDK、CMake、aapt2、D8 和 apksigner 组装调试 APK，未在手机实测。标准 Gradle 入口和 Mac 的 Xcode 脚本仍待对应环境验证。iOS 在 Windows 导出时缺少平台横屏参数，不能将中间目录视为已生成的 Xcode 工程。手柄、触屏、多种分辨率与长时间稳定性需要真机复测。

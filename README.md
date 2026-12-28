@@ -1,3 +1,13 @@
+# 舞星 · 星归 | Cocos Creator 3.8.7
+
+本分支的原生客户端从 [assets/DancingStar.scene](assets/DancingStar.scene) 启动。用 Creator 打开仓库根目录，构建目标为 Windows x64、Android ARM64、iOS。没有 Linux 客户端。详见 [构建、操作与验证](NATIVE.md)。
+
+`assets/scripts/` 包含原生交互、场景和战役逻辑。运行 `node tests/native.cjs` 可检查两条结局路线与存档恢复。旧版构建和美术源文件保留供对照。下方 2.0 的下载链接、平台依赖和构建说明均属于旧版。
+
+---
+
+## 历史版本 2.0
+
 ![舞星 · The Dancing Star · 2.0](docs/aurora.svg)
 
 <div align="center">

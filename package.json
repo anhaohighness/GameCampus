@@ -1,0 +1,10 @@
+{
+  "name": "DancingStar",
+  "uuid": "69747437-4580-4f86-a1f1-753500892037",
+  "creator": {
+    "version": "3.8.7"
+  },
+  "scripts": {
+    "test": "node tests/native.cjs"
+  }
+}

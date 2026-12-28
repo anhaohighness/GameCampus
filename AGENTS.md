@@ -1,5 +1,14 @@
 # Working on Dancing Star
 
+## Cocos native client
+
+For the native migration, open the repository root with Creator 3.8.7 and follow
+NATIVE.md. Keep the Windows EXE, Android and iOS clients on the shared scene and
+use the 60 Hz campaign simulation in assets/scripts. Run node tests/native.cjs
+after changes. The older profiles and shell builds below are historical baselines.
+Keep every old save namespace separate. Preserve the original narrative and art
+guidance when working on the native client.
+
 ## Narrative authoring baseline — 2026-12-28
 
 Before writing dialogue, lore, ending text or story-led level extensions, read

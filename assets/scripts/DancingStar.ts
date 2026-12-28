@@ -1,0 +1,206 @@
+import { _decorator, Component, resources, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
+import { createJourney } from './Journey'
+import { node, label, Forest } from './Forest'
+import { Interface } from './Interface'
+
+const keys={
+    [KeyCode.KEY_A]:'left',[KeyCode.ARROW_LEFT]:'left',[KeyCode.KEY_D]:'right',[KeyCode.ARROW_RIGHT]:'right',
+    [KeyCode.KEY_W]:'north',[KeyCode.KEY_S]:'south',[KeyCode.ARROW_DOWN]:'south',
+    [KeyCode.ARROW_UP]:'jump',[KeyCode.SPACE]:'jump',[KeyCode.KEY_F]:'pulse',[KeyCode.KEY_E]:'hook',
+    [KeyCode.SHIFT_LEFT]:'dash',[KeyCode.SHIFT_RIGHT]:'dash',[KeyCode.KEY_X]:'dash',[KeyCode.KEY_Q]:'wing'
+}
+@_decorator.ccclass('DancingStar')
+export class DancingStar extends Component {
+    private j:any
+    private forest:Forest
+    private panel:Interface
+    private held=new Map<string,string>()
+    private stickId=-1
+    private clock=0
+    private song:AudioSource
+    private fx:AudioSource
+    private clips=new Map<string,AudioClip>()
+    private current=-1
+    private hidden=false
+    private menu:any
+    private downKeys=new Set<KeyCode>()
+    private prevPad:Record<string,boolean>={}
+    onLoad(){
+        view.setDesignResolutionSize(1280,720,ResolutionPolicy.SHOW_ALL)
+        game.frameRate=60
+        const loading=label(this.node,'Boot',36,0xffdd99,960,120)
+        loading.string='舞 星    ·    HOMEWARD'
+        resources.load('story',JsonAsset,(err,doc)=>{
+            if(err){loading.string=err.message;console.error(err);return}
+            resources.loadDir('art',SpriteFrame,(err,frames)=>{
+                if(err){loading.string=err.message;console.error(err);return}
+                const art=new Map<string,SpriteFrame>()
+                for(const frame of frames)art.set(frame.name,frame)
+                if(!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
+                this.song=node(this.node,'Score').addComponent(AudioSource)
+                this.fx=node(this.node,'Effects').addComponent(AudioSource)
+                this.song.loop=true;this.song.playOnAwake=false
+                this.forest=new Forest(node(this.node,'Forest'),art)
+                this.panel=new Interface(node(this.node,'Interface'),art)
+                this.j=createJourney({
+                    touch:sys.isMobile,
+                    read:(key:string)=>sys.localStorage.getItem(key),
+                    write:(key:string,text:string)=>{
+                        const previous=sys.localStorage.getItem(key)
+                        if(previous){
+                            try{
+                                if(Array.isArray(JSON.parse(previous)?.cleared))sys.localStorage.setItem(key+'-backup',previous)
+                            }catch{ /* Leave the last valid backup in place. */ }
+                        }
+                        sys.localStorage.setItem(key,text)
+                    },
+                    quit:()=>{this.song.stop();if(sys.os!==sys.OS.IOS)game.end()},
+                    fx:(f:number,end:number)=>{
+                        if(!this.j||this.j.data.muted||f===1320||f===1760)return
+                        const name=f===880?'bell':f===750?'blade':f===262?'charge':f===660&&end<200?'roll':f===355||f===660?'leap':end<110?'hurt':f===523?'hit':'shine'
+                        const clip=this.clips.get(name)
+                        if(clip)this.fx.playOneShot(clip,this.j.data.volume*.46)
+                    }
+                },doc.json)
+                resources.loadDir('audio',AudioClip,(err,list)=>{
+                    if(err){console.warn(err);return}
+                    for(const a of list)this.clips.set(a.name,a)
+                })
+                loading.node.destroy()
+                this.bind(true)
+                console.info('DancingStar native ready')
+            })
+        })
+    }
+    private bind(on:boolean){
+        const op=on?'on':'off'
+        const E=Input.EventType
+        for(const [key,fn] of [[E.KEY_DOWN,this.down],[E.KEY_UP,this.up],[E.MOUSE_DOWN,this.click],[E.MOUSE_MOVE,this.hover],
+            [E.TOUCH_START,this.begin],[E.TOUCH_MOVE,this.move],[E.TOUCH_END,this.end],[E.TOUCH_CANCEL,this.cancel],[E.GAMEPAD_INPUT,this.gamepad]] as any[]){
+            if(key)(input as any)[op](key,fn,this)
+        }
+        game[op](Game.EVENT_HIDE,this.hide,this)
+        game[op](Game.EVENT_SHOW,this.show,this)
+    }
+    onDestroy(){this.bind(false)}
+    private hide(){this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause()}
+    private show(){this.hidden=false;this.current=-1}
+    private reset(){
+        for(const k of this.held.values())this.j.key(k,false)
+        this.held.clear();this.stickId=-1;this.j.joystick(0,0)
+    }
+    private press(id:string,k:string){
+        if(!k||this.held.has(id))return
+        this.held.set(id,k);this.j.key(k,true)
+    }
+    private release(id:string){
+        const k=this.held.get(id)
+        this.held.delete(id)
+        if(k&&![...this.held.values()].includes(k))this.j.key(k,false)
+    }
+    private back(){
+        if(this.j.menu)this.j.menu.cancel()
+        else if(this.j.state==='play')this.j.pause()
+        else if(this.j.state==='home')this.j.quit()
+    }
+    private down(e:EventKeyboard){
+        const c=e.keyCode,j=this.j
+        if(this.downKeys.has(c))return
+        this.downKeys.add(c)
+        if(c===KeyCode.ESCAPE||c===KeyCode.MOBILE_BACK){this.back();return}
+        if(c===KeyCode.KEY_M){j.data.muted=!j.data.muted;j.save();return}
+        if(c===KeyCode.KEY_L&&!j.menu){j.language();return}
+        if(c===KeyCode.F11&&sys.os===sys.OS.WINDOWS&&screen.supportsFullScreen){
+            if(screen.fullScreen)screen.exitFullScreen();else screen.requestFullScreen()
+            return
+        }
+        if(j.state==='play'){
+            if(c===KeyCode.KEY_P)j.pause()
+            else if(c===KeyCode.KEY_R)j.level.revive(true)
+            else this.press('k'+c,keys[c])
+        }else if(c===KeyCode.ENTER||c===KeyCode.SPACE)this.panel.navigate('enter')
+        else if(c===KeyCode.ARROW_DOWN||c===KeyCode.ARROW_RIGHT)this.panel.navigate('next')
+        else if(c===KeyCode.ARROW_UP||c===KeyCode.ARROW_LEFT)this.panel.navigate('previous')
+    }
+    private up(e:EventKeyboard){this.downKeys.delete(e.keyCode);this.release('k'+e.keyCode)}
+    private point(e:EventMouse|EventTouch){
+        const p=e.getUILocation()
+        return {x:p.x,y:720-p.y}
+    }
+    private click(e:EventMouse){
+        if(sys.isMobile||e.getButton()!==EventMouse.BUTTON_LEFT)return
+        const {x,y}=this.point(e)
+        if(this.j.state==='play'){if(x>1136&&y<96)this.j.pause()}
+        else this.panel.select(x,y,true)
+    }
+    private hover(e:EventMouse){if(!sys.isMobile&&this.j.state!=='play'){const p=this.point(e);this.panel.select(p.x,p.y,false)}}
+    private begin(e:EventTouch){
+        if(!sys.isMobile)return
+        const id=e.getID(),{x,y}=this.point(e)
+        if(this.j.state!=='play'){this.panel.select(x,y,true);return}
+        if(x>1136&&y<96){this.j.pause();return}
+        if(x<370&&y>347&&this.stickId===-1){this.stickId=id;this.move(e);return}
+        for(const [k,[u,v,r]] of Object.entries(this.panel.pad)){
+            if(k==='dash'&&!this.panel.canDash(this.j.level))continue
+            if(Math.hypot(x-u,y-v)<r+9){this.press('t'+id,k);return}
+        }
+    }
+    private move(e:EventTouch){
+        if(this.stickId!==e.getID())return
+        const p=this.point(e),x=p.x-155,y=p.y-573,h=Math.hypot(x,y)
+        const scale=h<=10?0:Math.min(1,(h-10)/61)/h
+        this.j.joystick(x*scale,y*scale)
+    }
+    private end(e:EventTouch){
+        if(this.stickId===e.getID()){this.stickId=-1;this.j.joystick(0,0)}
+        this.release('t'+e.getID())
+    }
+    private cancel(e:EventTouch){
+        if(this.held.get('t'+e.getID())==='pulse'&&this.j.level)this.j.level.casting=false
+        this.end(e)
+    }
+    private gamepad(e:any){
+        const p=e.gamepad,axis=p.leftStick?.getValue()||{x:0,y:0}
+        const pad={jump:p.buttonSouth,pulse:p.buttonWest,dash:p.buttonEast,hook:p.buttonR1,pause:p.buttonStart}
+        const play=this.j.state==='play'
+        for(const [k,b] of Object.entries(pad)){
+            const on=b?.getValue()>.4
+            if(on===this.prevPad[k])continue
+            this.prevPad[k]=on
+            if(!on)this.release('p'+k)
+            else if(k==='pause'||!play&&k==='dash')this.back()
+            else if(play)this.press('p'+k,k)
+            else if(k==='jump')this.panel.navigate('enter')
+        }
+        const y=p.dpad?.getValue()?.y||axis.y
+        if(!play&&Math.abs(y)>.6&&!this.prevPad.axis)this.panel.navigate(y<0?'next':'previous')
+        this.prevPad.axis=Math.abs(y)>.6
+        if(play)this.j.joystick(Math.abs(axis.x)>.18?axis.x:0,Math.abs(axis.y)>.18?-axis.y:0)
+    }
+    update(dt:number){
+        const j=this.j
+        if(!j||this.hidden)return
+        const next=j.menu||j.state
+        if(this.menu!==next){
+            if(j.state!=='play')this.reset()
+            this.menu=next;this.clock=0
+        }
+        this.clock+=Math.min(dt,.1)
+        while(this.clock>=1/60){j.step();this.clock-=1/60}
+        this.forest.draw(j.level,j.data)
+        this.panel.draw(j,dt)
+        this.song.volume=j.data.muted?0:j.data.volume*.65
+        const clip=this.clips.get(['rain','water','crown','raptor'][j.track])
+        if(j.state!=='stopped'&&clip&&j.track!==this.current){
+            this.song.stop();this.song.clip=clip;this.song.play();this.current=j.track
+        }
+    }
+}
+
+// Bootstrap only the game scene, including in native builds with class stripping.
+director.on(Director.EVENT_AFTER_SCENE_LAUNCH, () => {
+    const scene=director.getScene()
+    if (scene?.name!=='DancingStar') return
+    const canvas=scene.getChildByName('Canvas')
+    if (canvas && !canvas.getComponent(DancingStar)) canvas.addComponent(DancingStar)
+})

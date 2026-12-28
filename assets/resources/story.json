@@ -1,0 +1,1505 @@
+{
+  "schema_version": 1,
+  "revision": "narrative-v0.1",
+  "created_on": "2026-12-28",
+  "status": "authoring_draft_runtime_not_integrated",
+  "reviewed_source_commit": "cf7a9b0cc56ba63ef7974ad2a5dfd6333ae70b6c7c5af7223207724bea7639de",
+  "campaign_id": "campaign-v2-3x4",
+  "campaign_manifest": "../gameplay/campaign.json",
+  "locales": [
+    "zh-CN",
+    "en"
+  ],
+  "speaker_ids": [
+    "narrator",
+    "moth",
+    "traveler_memory",
+    "ashwing",
+    "tidebreaker",
+    "frostweaver",
+    "moonkeeper"
+  ],
+  "profile_policy": {
+    "legacy": "keep_existing_text_and_save_logic",
+    "phase1": "manual_adaptation_required_no_full_ending_unlock",
+    "relay": "mechanism_preview_not_canonical_campaign_progress"
+  },
+  "world_constraints": [
+    "灯蛾不是本基线中的逝者转世或幻觉",
+    "守林人是守月之鹿旧称",
+    "月影的长夜作用局限谷内旧路，非全球时间停止",
+    "萤火不是复活死者的灵魂碎片",
+    "三记忆不垄断主线死亡真相",
+    "普通结局不是收集不足的道德惩罚",
+    "所有新增地点/机关历史均为写作草案，不声称已实装"
+  ],
+  "meta": {
+    "tagline": "META.TAGLINE",
+    "subtitle": "META.SUBTITLE",
+    "description": "META.DESCRIPTION"
+  },
+  "opening": [
+    "OPENING.01",
+    "OPENING.02",
+    "OPENING.03",
+    "OPENING.04",
+    "OPENING.05"
+  ],
+  "chapters": [
+    {
+      "id": "C1",
+      "title": "月照林",
+      "enter_copy": "CHAPTER.C1.ENTER",
+      "clear_copy": "CHAPTER.C1.CLEAR"
+    },
+    {
+      "id": "C2",
+      "title": "回声晶窟",
+      "enter_copy": "CHAPTER.C2.ENTER",
+      "clear_copy": "CHAPTER.C2.CLEAR"
+    },
+    {
+      "id": "C3",
+      "title": "朝云渡",
+      "enter_copy": "CHAPTER.C3.ENTER",
+      "clear_copy": "CHAPTER.C3.CLEAR"
+    }
+  ],
+  "stages": [
+    {
+      "id": "C1-01",
+      "title": "初月径",
+      "enter_copy": "STAGE.C1-01.ENTER",
+      "clear_copy": "STAGE.C1-01.CLEAR",
+      "inspect_copy": "STAGE.C1-01.LOOK",
+      "reveals_on_clear": [
+        "F01"
+      ]
+    },
+    {
+      "id": "C1-02",
+      "title": "沉钟滩",
+      "enter_copy": "STAGE.C1-02.ENTER",
+      "clear_copy": "STAGE.C1-02.CLEAR",
+      "inspect_copy": "STAGE.C1-02.LOOK",
+      "reveals_on_clear": []
+    },
+    {
+      "id": "C1-03",
+      "title": "折枝谷",
+      "enter_copy": "STAGE.C1-03.ENTER",
+      "clear_copy": "STAGE.C1-03.CLEAR",
+      "inspect_copy": "STAGE.C1-03.LOOK",
+      "reveals_on_clear": [
+        "F02"
+      ]
+    },
+    {
+      "id": "C1-04",
+      "title": "雨刻廊",
+      "enter_copy": "STAGE.C1-04.ENTER",
+      "clear_copy": "STAGE.C1-04.CLEAR",
+      "inspect_copy": "STAGE.C1-04.LOOK",
+      "reveals_on_clear": []
+    },
+    {
+      "id": "C2-01",
+      "title": "萤火渡",
+      "enter_copy": "STAGE.C2-01.ENTER",
+      "clear_copy": "STAGE.C2-01.CLEAR",
+      "inspect_copy": "STAGE.C2-01.LOOK",
+      "reveals_on_clear": []
+    },
+    {
+      "id": "C2-02",
+      "title": "灰羽庭",
+      "enter_copy": "STAGE.C2-02.ENTER",
+      "clear_copy": "STAGE.C2-02.CLEAR",
+      "inspect_copy": "STAGE.C2-02.LOOK",
+      "reveals_on_clear": [
+        "F03"
+      ]
+    },
+    {
+      "id": "C2-03",
+      "title": "镜湖",
+      "enter_copy": "STAGE.C2-03.ENTER",
+      "clear_copy": "STAGE.C2-03.CLEAR",
+      "inspect_copy": "STAGE.C2-03.LOOK",
+      "reveals_on_clear": []
+    },
+    {
+      "id": "C2-04",
+      "title": "眠根深处",
+      "enter_copy": "STAGE.C2-04.ENTER",
+      "clear_copy": "STAGE.C2-04.CLEAR",
+      "inspect_copy": "STAGE.C2-04.LOOK",
+      "reveals_on_clear": []
+    },
+    {
+      "id": "C3-01",
+      "title": "悬日栈道",
+      "enter_copy": "STAGE.C3-01.ENTER",
+      "clear_copy": "STAGE.C3-01.CLEAR",
+      "inspect_copy": "STAGE.C3-01.LOOK",
+      "reveals_on_clear": []
+    },
+    {
+      "id": "C3-02",
+      "title": "白枝塔",
+      "enter_copy": "STAGE.C3-02.ENTER",
+      "clear_copy": "STAGE.C3-02.CLEAR",
+      "inspect_copy": "STAGE.C3-02.LOOK",
+      "reveals_on_clear": [
+        "F04"
+      ]
+    },
+    {
+      "id": "C3-03",
+      "title": "月蚀前庭",
+      "enter_copy": "STAGE.C3-03.ENTER",
+      "clear_copy": "STAGE.C3-03.CLEAR",
+      "inspect_copy": "STAGE.C3-03.LOOK",
+      "reveals_on_clear": [
+        "F05"
+      ]
+    },
+    {
+      "id": "C3-04",
+      "title": "守月之鹿",
+      "enter_copy": "STAGE.C3-04.ENTER",
+      "clear_copy": "STAGE.C3-04.CLEAR",
+      "inspect_copy": "STAGE.C3-04.LOOK",
+      "reveals_on_clear": []
+    }
+  ],
+  "memories": [
+    {
+      "id": "M1",
+      "title": "遗枝·摇篮",
+      "enter_copy": "MEMORY.M1.ENTER",
+      "body_copy": "MEMORY.M1.BODY",
+      "clear_copy": "MEMORY.M1.CLEAR"
+    },
+    {
+      "id": "M2",
+      "title": "井底·家书",
+      "enter_copy": "MEMORY.M2.ENTER",
+      "body_copy": "MEMORY.M2.BODY",
+      "clear_copy": "MEMORY.M2.CLEAR"
+    },
+    {
+      "id": "M3",
+      "title": "暗河·告别",
+      "enter_copy": "MEMORY.M3.ENTER",
+      "body_copy": "MEMORY.M3.BODY",
+      "clear_copy": "MEMORY.M3.CLEAR"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F01",
+      "statement": "旧灯与回声保存来路的痕迹",
+      "origin": "existing_motif_with_new_interpretation",
+      "source_refs": [
+        "woods.js: woods[0..1]"
+      ],
+      "earliest_main_order": 1,
+      "guaranteed_stage": "C1-01"
+    },
+    {
+      "id": "F02",
+      "statement": "守关者原本在照看夜路",
+      "origin": "new_draft",
+      "source_refs": [
+        "CHARACTERS.md"
+      ],
+      "earliest_main_order": 3,
+      "guaranteed_stage": "C1-03"
+    },
+    {
+      "id": "F03",
+      "statement": "鹿举光为持灯旅人指引归途",
+      "origin": "existing_text",
+      "source_refs": [
+        "woods.js: woods[6], woods[15]"
+      ],
+      "earliest_main_order": 6,
+      "guaranteed_stage": "C2-02"
+    },
+    {
+      "id": "F04",
+      "statement": "持灯旅人早已长眠，终局不会使其复生",
+      "origin": "existing_core_with_new_mainline_reveal",
+      "source_refs": [
+        "woods.js: woods[16]"
+      ],
+      "earliest_main_order": 10,
+      "guaranteed_stage": "C3-02"
+    },
+    {
+      "id": "F05",
+      "statement": "终局要归还金光、解除荆棘而非杀死守月者",
+      "origin": "existing_motif_with_new_interpretation",
+      "source_refs": [
+        "woods.js: woods[10..13]",
+        "keeper.js"
+      ],
+      "earliest_main_order": 11,
+      "guaranteed_stage": "C3-03"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "DLG.C1-01.WAKE",
+      "stage_id": "C1-01",
+      "trigger": "after_player_has_control_at_first_safe_lantern",
+      "minimum_main_order": 1,
+      "requires_facts": [],
+      "reveals_facts": [
+        "F01"
+      ],
+      "delivery": "safe_scene",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "time_layer": "present",
+          "copy_id": "DLG.C1-01.WAKE.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C1-01.WAKE.02"
+        },
+        {
+          "speaker": "narrator",
+          "time_layer": "present",
+          "copy_id": "DLG.C1-01.WAKE.03"
+        }
+      ]
+    },
+    {
+      "id": "DLG.C1-03.ASHWING",
+      "stage_id": "C1-03",
+      "trigger": "before_boss_intro_from_safe_entry",
+      "minimum_main_order": 3,
+      "requires_facts": [
+        "F01"
+      ],
+      "reveals_facts": [],
+      "delivery": "safe_scene",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "ashwing",
+          "time_layer": "present",
+          "copy_id": "DLG.C1-03.ASHWING.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C1-03.ASHWING.02"
+        },
+        {
+          "speaker": "ashwing",
+          "time_layer": "present",
+          "copy_id": "DLG.C1-03.ASHWING.03"
+        }
+      ]
+    },
+    {
+      "id": "DLG.M1.CRADLE",
+      "stage_id": "M1",
+      "trigger": "inside_optional_memory_at_resting_place",
+      "minimum_main_order": 3,
+      "requires_facts": [
+        "F01"
+      ],
+      "reveals_facts": [],
+      "delivery": "memory",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "moonkeeper",
+          "time_layer": "past",
+          "copy_id": "DLG.M1.CRADLE.01"
+        },
+        {
+          "speaker": "traveler_memory",
+          "time_layer": "past",
+          "copy_id": "DLG.M1.CRADLE.02"
+        },
+        {
+          "speaker": "moonkeeper",
+          "time_layer": "past",
+          "copy_id": "DLG.M1.CRADLE.03"
+        },
+        {
+          "speaker": "traveler_memory",
+          "time_layer": "past",
+          "copy_id": "DLG.M1.CRADLE.04"
+        }
+      ]
+    },
+    {
+      "id": "DLG.C2-02.TIDE",
+      "stage_id": "C2-02",
+      "trigger": "after_tidebreaker_yields_and_before_exit",
+      "minimum_main_order": 6,
+      "requires_facts": [
+        "F02"
+      ],
+      "reveals_facts": [
+        "F03"
+      ],
+      "delivery": "safe_scene",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "tidebreaker",
+          "time_layer": "present",
+          "copy_id": "DLG.C2-02.TIDE.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C2-02.TIDE.02"
+        },
+        {
+          "speaker": "tidebreaker",
+          "time_layer": "present",
+          "copy_id": "DLG.C2-02.TIDE.03"
+        }
+      ]
+    },
+    {
+      "id": "DLG.M2.LETTER",
+      "stage_id": "M2",
+      "trigger": "interact_with_unsent_letter_in_safe_hollow",
+      "minimum_main_order": 6,
+      "requires_facts": [
+        "F03"
+      ],
+      "reveals_facts": [],
+      "delivery": "letter",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "time_layer": "present",
+          "copy_id": "DLG.M2.LETTER.01"
+        },
+        {
+          "speaker": "moonkeeper",
+          "time_layer": "past",
+          "copy_id": "DLG.M2.LETTER.02"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.M2.LETTER.03"
+        }
+      ]
+    },
+    {
+      "id": "DLG.C2-04.WEAVER",
+      "stage_id": "C2-04",
+      "trigger": "after_frostweaver_yields",
+      "minimum_main_order": 8,
+      "requires_facts": [
+        "F03"
+      ],
+      "reveals_facts": [],
+      "delivery": "safe_scene",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "frostweaver",
+          "time_layer": "present",
+          "copy_id": "DLG.C2-04.WEAVER.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C2-04.WEAVER.02"
+        },
+        {
+          "speaker": "frostweaver",
+          "time_layer": "present",
+          "copy_id": "DLG.C2-04.WEAVER.03"
+        }
+      ]
+    },
+    {
+      "id": "DLG.C3-02.RECORD",
+      "stage_id": "C3-02",
+      "trigger": "mandatory_tower_record_at_safe_route_exit",
+      "minimum_main_order": 10,
+      "requires_facts": [
+        "F03"
+      ],
+      "reveals_facts": [
+        "F04"
+      ],
+      "delivery": "inscription",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-02.RECORD.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-02.RECORD.02"
+        }
+      ]
+    },
+    {
+      "id": "DLG.M3.FAREWELL",
+      "stage_id": "M3",
+      "trigger": "inside_optional_dark_river_memory",
+      "minimum_main_order": 10,
+      "requires_facts": [
+        "F04"
+      ],
+      "reveals_facts": [],
+      "delivery": "memory",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "traveler_memory",
+          "time_layer": "past",
+          "copy_id": "DLG.M3.FAREWELL.01"
+        },
+        {
+          "speaker": "moonkeeper",
+          "time_layer": "past",
+          "copy_id": "DLG.M3.FAREWELL.02"
+        },
+        {
+          "speaker": "traveler_memory",
+          "time_layer": "past",
+          "copy_id": "DLG.M3.FAREWELL.03"
+        }
+      ]
+    },
+    {
+      "id": "DLG.C3-03.RETURN",
+      "stage_id": "C3-03",
+      "trigger": "after_safe_parry_practice_before_final_approach",
+      "minimum_main_order": 11,
+      "requires_facts": [
+        "F04"
+      ],
+      "reveals_facts": [
+        "F05"
+      ],
+      "delivery": "inscription",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-03.RETURN.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-03.RETURN.02"
+        }
+      ]
+    },
+    {
+      "id": "DLG.C3-04.REST",
+      "stage_id": "C3-04",
+      "trigger": "after_final_battle_and_before_dawn_coda",
+      "minimum_main_order": 12,
+      "requires_facts": [
+        "F04",
+        "F05"
+      ],
+      "reveals_facts": [],
+      "delivery": "safe_scene",
+      "once_per_story_revision": true,
+      "runtime_status": "not_integrated",
+      "lines": [
+        {
+          "speaker": "moonkeeper",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-04.REST.01"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-04.REST.02"
+        },
+        {
+          "speaker": "moonkeeper",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-04.REST.03"
+        },
+        {
+          "speaker": "moth",
+          "time_layer": "present",
+          "copy_id": "DLG.C3-04.REST.04"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "END.FIRST",
+      "title_copy": "END.FIRST.TITLE",
+      "body_copy": "END.FIRST.BODY",
+      "coda_copy": "END.FIRST.CODA",
+      "requires": [
+        "main_path_complete"
+      ],
+      "requires_all_memories": false,
+      "not_legacy_runtime_change": true
+    },
+    {
+      "id": "END.SEA",
+      "title_copy": "END.SEA.TITLE",
+      "body_copy": "END.SEA.BODY",
+      "coda_copy": "END.SEA.CODA",
+      "requires": [
+        "main_path_complete",
+        "all_nine_fireflies"
+      ],
+      "requires_all_memories": false,
+      "not_legacy_runtime_change": true
+    }
+  ],
+  "ending_selection_priority": [
+    "END.SEA",
+    "END.FIRST"
+  ],
+  "condition_terms": {
+    "main_path_complete": "新版C3-04最终对决及主路完成；非任意试玩通关",
+    "all_nine_fireflies": "新版主线九枚收集物均取得；实际存档ID映射待实现"
+  },
+  "mechanic_hint_copy_ids": [
+    "HINT.JUMP",
+    "HINT.TETHER",
+    "HINT.ECHO",
+    "HINT.PARRY"
+  ],
+  "expansion_hooks": [
+    {
+      "id": "HOOK.FERRY",
+      "title": "末班渡灯",
+      "possible_after": "C2-01",
+      "kind": "optional_room_pitch",
+      "registered_stage": false,
+      "premise": "一盏旧渡灯总朝空岸照，后来者要调整的是渡灯朝向，而非等待死人登船。",
+      "player_action": "在可见岸线间判断应照亮哪处新落点，再用已有牵丝/回响通过。",
+      "future_dialogue_seed": "船不回旧岸了，灯还能照新岸。",
+      "constraints": [
+        "不复活持灯旅人",
+        "不强制新增渡船系统",
+        "立项后才分配房间/关卡ID"
+      ]
+    },
+    {
+      "id": "HOOK.BELL",
+      "title": "断钟工坊",
+      "possible_after": "C1-04",
+      "kind": "optional_room_pitch",
+      "registered_stage": false,
+      "premise": "不同年代修过的铃没有统一音色，留下的是来往者修路的办法。",
+      "player_action": "利用现有可辨音/光反馈观察回响路径，不加一组照答案跑腿的长音序。",
+      "future_dialogue_seed": "这一道补痕，是谁留下的？",
+      "constraints": [
+        "声音线索有视觉替代",
+        "不让新工匠NPC全知",
+        "不改变已确定的主线顺序"
+      ]
+    },
+    {
+      "id": "HOOK.ICE",
+      "title": "未拆的冰丝桥",
+      "possible_after": "C2-04",
+      "kind": "optional_room_pitch",
+      "registered_stage": false,
+      "premise": "织母退去后，桥可以保留一部分旧线，也给风留出通道。",
+      "player_action": "在已有移动能力下选择稳妥或直接的路线，环境结果体现选择但不新设道德分。",
+      "future_dialogue_seed": "补好，不一定要补满。",
+      "constraints": [
+        "不把拆线等同遗忘死者",
+        "不新增必须的能力奖励",
+        "支路回到原主线安全处"
+      ]
+    },
+    {
+      "id": "HOOK.AFTERDAWN",
+      "title": "晨后的夜路",
+      "possible_after": "C3-04",
+      "kind": "postgame_pitch",
+      "registered_stage": false,
+      "premise": "归光后第一次正常的夜晚，新来者也可能迷路，守护成为共同的日常。",
+      "player_action": "以较短的新行程使用已有动作，展示灯位与道路的新用途。",
+      "future_dialogue_seed": "这次，轮到我留一盏灯。",
+      "constraints": [
+        "不再次冻结全谷以撤销结局",
+        "不让死者作为活人回归",
+        "需要独立战役修订才计为新增关卡"
+      ]
+    }
+  ],
+  "strings": [
+    {
+      "id": "META.TAGLINE",
+      "kind": "tagline",
+      "text": {
+        "zh-CN": "有些路，要转身才能看见。",
+        "en": "Some paths appear only when you turn."
+      }
+    },
+    {
+      "id": "META.SUBTITLE",
+      "kind": "subtitle",
+      "text": {
+        "zh-CN": "穿过长夜，把一盏旧灯留给后来者。",
+        "en": "Cross the long night. Leave a light for those who follow."
+      }
+    },
+    {
+      "id": "META.DESCRIPTION",
+      "kind": "description",
+      "text": {
+        "zh-CN": "披着花瓣斗篷的灯蛾沿旧灯与回声前行，穿过森林、冰湖与云间栈道，寻找迟迟没有到来的晨光。路的尽头，一头老鹿仍举着月亮。",
+        "en": "A moth in a petal cloak follows old lanterns and echoes through woods, frozen shores and cloud paths, seeking a dawn that never comes. At the end of the road, an old stag still holds the moon."
+      }
+    },
+    {
+      "id": "OPENING.01",
+      "kind": "opening",
+      "text": {
+        "zh-CN": "灯蛾醒来时，雨已经停了。",
+        "en": "When the moth woke, the rain had stopped."
+      }
+    },
+    {
+      "id": "OPENING.02",
+      "kind": "opening",
+      "text": {
+        "zh-CN": "岸边有一盏没熄的金灯。",
+        "en": "A golden lantern still burned by the shore."
+      }
+    },
+    {
+      "id": "OPENING.03",
+      "kind": "opening",
+      "text": {
+        "zh-CN": "它顺着灯光走到月门前。",
+        "en": "It followed the light to the Moon Gate."
+      }
+    },
+    {
+      "id": "OPENING.04",
+      "kind": "opening",
+      "text": {
+        "zh-CN": "门后没有晨光。",
+        "en": "There was no dawn beyond it."
+      }
+    },
+    {
+      "id": "OPENING.05",
+      "kind": "opening",
+      "text": {
+        "zh-CN": "只有水底，一声迟来的钟。",
+        "en": "Only a bell, answering late beneath the water."
+      }
+    },
+    {
+      "id": "CHAPTER.C1.ENTER",
+      "kind": "chapter_enter",
+      "text": {
+        "zh-CN": "树下的灯一盏接着一盏。先认得脚下的路，再听远处的钟。",
+        "en": "Lanterns lead from tree to tree. Learn the path beneath you, then listen for the distant bell."
+      }
+    },
+    {
+      "id": "CHAPTER.C1.CLEAR",
+      "kind": "chapter_clear",
+      "text": {
+        "zh-CN": "林尽头落起细雨。那盏举得很高的灯，还在更深的地方。",
+        "en": "Fine rain begins at the forest's edge. The light held high is farther in."
+      }
+    },
+    {
+      "id": "CHAPTER.C2.ENTER",
+      "kind": "chapter_enter",
+      "text": {
+        "zh-CN": "渡口已经空了。水声沿石缝下行，灯光却指向另一岸。",
+        "en": "The ferry landing is empty. Water slips into the rock; the lights point across."
+      }
+    },
+    {
+      "id": "CHAPTER.C2.CLEAR",
+      "kind": "chapter_clear",
+      "text": {
+        "zh-CN": "冰丝松开一线。风从上方落下来，带着旧纸和树叶的气味。",
+        "en": "The ice-thread parts. Air descends from above, carrying the scent of old paper and leaves."
+      }
+    },
+    {
+      "id": "CHAPTER.C3.ENTER",
+      "kind": "chapter_enter",
+      "text": {
+        "zh-CN": "风越过断桥，把湖上的碎光送向高塔。",
+        "en": "Wind crosses the broken bridge, lifting the lake's scattered light toward the tower."
+      }
+    },
+    {
+      "id": "CHAPTER.C3.CLEAR",
+      "kind": "chapter_clear",
+      "text": {
+        "zh-CN": "月影回到湖中。路有了尽头，也有了新的来人。",
+        "en": "The moon's reflection returns to the lake. The path has an end, and new travelers."
+      }
+    },
+    {
+      "id": "STAGE.C1-01.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "金灯照着低枝。树冠上，有一点暖金色的光。",
+        "en": "The lantern lights the low branches. Something gold glimmers in the crown."
+      }
+    },
+    {
+      "id": "STAGE.C1-01.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "轻羽落在肩上。越过最后一截树枝，你看见了另一盏灯。",
+        "en": "The feather settles on your shoulder. Beyond the last branch, another lantern waits."
+      }
+    },
+    {
+      "id": "STAGE.C1-01.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "灯座上留着一行小字：走错了，也可以回来。",
+        "en": "Small words remain on the base: A wrong turn need not be the last."
+      }
+    },
+    {
+      "id": "STAGE.C1-02.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "半口石钟沉在水里。金线从钟旁伸向对岸。",
+        "en": "Half a stone bell lies underwater. A golden thread reaches toward the far bank."
+      }
+    },
+    {
+      "id": "STAGE.C1-02.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "最后一声钟落下，水面浮出一条细细的旧路。",
+        "en": "As the last note fades, a narrow old path shows itself across the water."
+      }
+    },
+    {
+      "id": "STAGE.C1-02.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "三口钟的底部，都磨出了常被碰触的亮边。",
+        "en": "The bases of all three bells shine where passing hands once touched them."
+      }
+    },
+    {
+      "id": "STAGE.C1-03.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "白线缠着断枝。树梢深处，一双红眼正跟着你的脚步。",
+        "en": "White thread wraps a broken bough. Red eyes follow your footsteps from the crown."
+      }
+    },
+    {
+      "id": "STAGE.C1-03.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "烬羽收起尖翼，让出窄路。旧灯背面的刻字说，它从前替过路者巡看林梢。",
+        "en": "Ashwing folds its sharp wings and yields the path. An old lamp inscription names it a watcher for passing travelers."
+      }
+    },
+    {
+      "id": "STAGE.C1-03.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "枝上有一道旧刻痕，刚好够一盏提灯挂住。",
+        "en": "An old notch in the branch is just large enough to hold a lantern."
+      }
+    },
+    {
+      "id": "STAGE.C1-04.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "雨沿石廊一滴滴落下。墙边的灯座，有新旧两层补痕。",
+        "en": "Rain falls drop by drop through the gallery. Its lamp bases bear repairs from different years."
+      }
+    },
+    {
+      "id": "STAGE.C1-04.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "走出石廊，水声忽然近了。岸边的旧灯仍朝着渡口。",
+        "en": "Beyond the gallery, the water sounds close. The old shore lights still face the landing."
+      }
+    },
+    {
+      "id": "STAGE.C1-04.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "石缝里夹着断掉的灯芯，后来又有人接长了它。",
+        "en": "A broken wick is caught in the stone. Someone later joined a new length to it."
+      }
+    },
+    {
+      "id": "STAGE.C2-01.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "渡船不在岸边。几盏赤色火种，还照着上船的位置。",
+        "en": "No ferry rests by the bank. Red embers still light the place where passengers boarded."
+      }
+    },
+    {
+      "id": "STAGE.C2-01.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "灯火在水面接成一线。对岸不远处，风从井口向上吹。",
+        "en": "The lights join across the water. Beyond the far bank, wind rises from a well."
+      }
+    },
+    {
+      "id": "STAGE.C2-01.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "渡牌背面刻着：末班也留灯。",
+        "en": "On the back of the ferry sign: Leave a light for the last crossing."
+      }
+    },
+    {
+      "id": "STAGE.C2-02.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "井底的风托起旧叶。上方庭院里，铠钳敲响了湿石。",
+        "en": "Wind lifts old leaves from the well. Above, an armored claw strikes wet stone."
+      }
+    },
+    {
+      "id": "STAGE.C2-02.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "庭门旧刻写着：守林人曾举起月亮，为持灯旅人照亮归途。",
+        "en": "The old court inscription reads: The Keeper raised the moon to guide the lantern-bearer home."
+      }
+    },
+    {
+      "id": "STAGE.C2-02.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "石壁上有许多水位线，最低的一道旁边画着一盏小灯。",
+        "en": "Watermarks line the wall. A small lantern is drawn beside the lowest one."
+      }
+    },
+    {
+      "id": "STAGE.C2-03.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "冰面很亮，脚步却不容易停。先看看宽岸，再往湖心去。",
+        "en": "The ice shines, but stopping takes room. Look over the broad shore before crossing."
+      }
+    },
+    {
+      "id": "STAGE.C2-03.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "两道倒影在水里分开。一道跟着你，另一道仍留在远处。",
+        "en": "Two reflections part on the water. One follows you; the other remains far away."
+      }
+    },
+    {
+      "id": "STAGE.C2-03.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "湖里的月影，像被一双看不见的角轻轻托着。",
+        "en": "The moon's reflection seems cradled by a pair of unseen antlers."
+      }
+    },
+    {
+      "id": "STAGE.C2-04.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "冰丝接住断桥，也封住了退路。深处的蓝光正缓缓起伏。",
+        "en": "Ice-thread holds the broken bridge, and closes the way back. Blue light pulses in the depths."
+      }
+    },
+    {
+      "id": "STAGE.C2-04.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "织母松开一束旧线。冰后露出的台阶，一直向风里去。",
+        "en": "The Weaver releases a bundle of old thread. Steps beyond the ice rise into the wind."
+      }
+    },
+    {
+      "id": "STAGE.C2-04.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "一截被冰丝包住的栏杆，留下了多年握过的位置。",
+        "en": "A rail wrapped in ice-thread is worn smooth where travelers held it."
+      }
+    },
+    {
+      "id": "STAGE.C3-01.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "风把碎光举过断桥。松开不一定会坠落，先找好下一处落脚。",
+        "en": "Wind carries scattered light above the broken bridge. Letting go need not mean falling; find the next landing first."
+      }
+    },
+    {
+      "id": "STAGE.C3-01.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "白枝塔从云后显出来。塔顶没有人，灯却还亮着。",
+        "en": "The Ivory Spire emerges beyond the clouds. No one stands at its summit, but the lamp still burns."
+      }
+    },
+    {
+      "id": "STAGE.C3-01.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "栏边挂着两枚旧星环，金属在风里轻轻相碰。",
+        "en": "Two old star-rings hang by the rail, touching softly in the wind."
+      }
+    },
+    {
+      "id": "STAGE.C3-02.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "石阶一层层往上，旧刻字也一行行往上。",
+        "en": "The steps climb one level at a time. Lines of old writing climb with them."
+      }
+    },
+    {
+      "id": "STAGE.C3-02.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "塔上刻着：持灯旅人已长眠。愿后来者，仍有灯可循。",
+        "en": "The tower inscription reads: The lantern-bearer rests beyond this life. May those who follow still find a light."
+      }
+    },
+    {
+      "id": "STAGE.C3-02.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "塔栏磨出了长久倚靠的弧痕，旁边的灯座却被擦得很干净。",
+        "en": "The tower rail is worn into a curve from years of leaning. The lamp base beside it has been carefully cleaned."
+      }
+    },
+    {
+      "id": "STAGE.C3-03.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "金光穿过旧纹路，又折回原处。前庭的石面留着无数道这样的痕迹。",
+        "en": "Gold light follows the old grooves and turns back. Countless such traces mark the forecourt."
+      }
+    },
+    {
+      "id": "STAGE.C3-03.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "你把光送回最后一道纹路。湖水向两侧退开，露出安静的路。",
+        "en": "You return the light through the last groove. The lake parts, revealing a quiet path."
+      }
+    },
+    {
+      "id": "STAGE.C3-03.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "石面刻着：别伤害那头鹿。把它的光，送还给它。",
+        "en": "The stone reads: Do not harm the stag. Return its light."
+      }
+    },
+    {
+      "id": "STAGE.C3-04.ENTER",
+      "kind": "stage_enter",
+      "text": {
+        "zh-CN": "鹿角间的月亮很低。荆棘还在生长，它却没有挪开举灯的姿势。",
+        "en": "The moon hangs low between the antlers. Briars keep growing, but the Keeper still holds the light."
+      }
+    },
+    {
+      "id": "STAGE.C3-04.CLEAR",
+      "kind": "stage_clear",
+      "text": {
+        "zh-CN": "荆棘松开了。月影落回湖心，水面第一次照见了晨色。",
+        "en": "The briars loosen. The moon's reflection settles on the lake, and the water catches dawn."
+      }
+    },
+    {
+      "id": "STAGE.C3-04.LOOK",
+      "kind": "environment",
+      "text": {
+        "zh-CN": "角尖旧裂痕旁，还留着许多次重新托起月影的磨痕。",
+        "en": "Beside the cracks at the antler tips, worn places show how often the moonlight was lifted again."
+      }
+    },
+    {
+      "id": "MEMORY.M1.ENTER",
+      "kind": "memory_enter",
+      "text": {
+        "zh-CN": "低枝底下，留着一大一小两道旧影。",
+        "en": "Two old shadows linger beneath the low branch, one large and one small."
+      }
+    },
+    {
+      "id": "MEMORY.M1.BODY",
+      "kind": "memory_body",
+      "text": {
+        "zh-CN": "幼鹿向湖边跑去，把月亮认作母亲的灯。旅人没有催它，只在身后慢慢跟着。",
+        "en": "The fawn runs toward the lake, mistaking the moon for its mother's lantern. The traveler does not hurry it, but follows."
+      }
+    },
+    {
+      "id": "MEMORY.M1.CLEAR",
+      "kind": "memory_clear",
+      "text": {
+        "zh-CN": "回声淡去以后，那条小径仍然可以往回走。",
+        "en": "When the echo fades, the little path still leads back."
+      }
+    },
+    {
+      "id": "MEMORY.M2.ENTER",
+      "kind": "memory_enter",
+      "text": {
+        "zh-CN": "信纸没有地址。折痕却被反复压平过。",
+        "en": "The letter has no address. Its folds have been smoothed again and again."
+      }
+    },
+    {
+      "id": "MEMORY.M2.BODY",
+      "kind": "memory_body",
+      "text": {
+        "zh-CN": "若我举起月亮，你就能认出回家的路。信写到这里，便没有往下写。",
+        "en": "If I lift the moon high enough, you will know the way home. The letter ends there."
+      }
+    },
+    {
+      "id": "MEMORY.M2.CLEAR",
+      "kind": "memory_clear",
+      "text": {
+        "zh-CN": "你把信留在干燥的石槽。风绕过它，继续往上吹。",
+        "en": "You leave the letter in its dry hollow. The wind passes around it and rises."
+      }
+    },
+    {
+      "id": "MEMORY.M3.ENTER",
+      "kind": "memory_enter",
+      "text": {
+        "zh-CN": "暗河没有把声音带走。它把一句旧话，藏在了最缓的水里。",
+        "en": "The dark river has not carried every voice away. It keeps an old sentence in its quietest water."
+      }
+    },
+    {
+      "id": "MEMORY.M3.BODY",
+      "kind": "memory_body",
+      "text": {
+        "zh-CN": "那人已经走完一生。回声里留下的，却是告别之前，一次普通的相伴。",
+        "en": "The traveler has lived their life. The echo holds an ordinary moment together, before the farewell."
+      }
+    },
+    {
+      "id": "MEMORY.M3.CLEAR",
+      "kind": "memory_clear",
+      "text": {
+        "zh-CN": "水声重新盖过旧脚步。你知道该把这一盏灯，留给谁看见了。",
+        "en": "Water covers the old footsteps again. You know whom this light can guide now."
+      }
+    },
+    {
+      "id": "END.FIRST.TITLE",
+      "kind": "ending_title",
+      "text": {
+        "zh-CN": "晨光初至",
+        "en": "First Light"
+      }
+    },
+    {
+      "id": "END.FIRST.BODY",
+      "kind": "ending_body",
+      "text": {
+        "zh-CN": "月影落回湖心，鹿角上的荆棘慢慢松开。那人没有回来，路却重新亮了。灯蛾回头看了一眼，继续向晨光里走。",
+        "en": "The moon's reflection settles on the lake, and the briars loosen from the antlers. The traveler has not returned, but the path is lit again. The moth looks back once, then walks into dawn."
+      }
+    },
+    {
+      "id": "END.FIRST.CODA",
+      "kind": "ending_coda",
+      "text": {
+        "zh-CN": "鹿仍在湖边。夜来时，它会为新的脚步留一盏灯。",
+        "en": "The Keeper remains by the lake. When night comes, it leaves a light for new footsteps."
+      }
+    },
+    {
+      "id": "END.SEA.TITLE",
+      "kind": "ending_title",
+      "text": {
+        "zh-CN": "万萤归海",
+        "en": "A Sea of Stars"
+      }
+    },
+    {
+      "id": "END.SEA.BODY",
+      "kind": "ending_body",
+      "text": {
+        "zh-CN": "九点微光在风中相认，沿路的萤群一处处亮起来。有人接过渡口的灯，有人补好桥上的线。那一夜，整片森林都为后来者亮着。",
+        "en": "Nine small lights find one another in the wind. Fireflies wake along the path. One keeper tends the landing lamp; another mends the bridge-thread. That night, the whole forest shines for those still to come."
+      }
+    },
+    {
+      "id": "END.SEA.CODA",
+      "kind": "ending_coda",
+      "text": {
+        "zh-CN": "不必再由一双鹿角，举起整条夜路。",
+        "en": "One pair of antlers need not hold the whole night path alone."
+      }
+    },
+    {
+      "id": "HINT.JUMP",
+      "kind": "mechanic_hint",
+      "text": {
+        "zh-CN": "轻羽已醒。在空中再按一次{jump}。",
+        "en": "The feather is awake. Press {jump} again in the air."
+      }
+    },
+    {
+      "id": "HINT.TETHER",
+      "kind": "mechanic_hint",
+      "text": {
+        "zh-CN": "按住{tether}牵住星环，见青光后松手。",
+        "en": "Hold {tether} to catch the ring. Release when it shines blue."
+      }
+    },
+    {
+      "id": "HINT.ECHO",
+      "kind": "mechanic_hint",
+      "text": {
+        "zh-CN": "按住{echo}蓄力，变金后松开。",
+        "en": "Hold {echo} to charge. Release when it turns gold."
+      }
+    },
+    {
+      "id": "HINT.PARRY",
+      "kind": "mechanic_hint",
+      "text": {
+        "zh-CN": "金光靠近时轻点{echo}；红刺从上方越过。",
+        "en": "Tap {echo} as gold approaches. Jump over the red thorns."
+      }
+    },
+    {
+      "id": "DLG.C1-01.WAKE.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "金灯还亮着。灯蛾把触角伸进暖光里。",
+        "en": "The lantern still burns. The moth reaches its antennae into the warmth."
+      }
+    },
+    {
+      "id": "DLG.C1-01.WAKE.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "前面……还有一盏。",
+        "en": "There is another one ahead."
+      }
+    },
+    {
+      "id": "DLG.C1-01.WAKE.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "它收好斗篷，沿着低枝往前去。",
+        "en": "It gathers its cloak and follows the low branches."
+      }
+    },
+    {
+      "id": "DLG.C1-03.ASHWING.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "停。前面的枝，不认你的脚步。",
+        "en": "Stop. These branches do not know your steps."
+      }
+    },
+    {
+      "id": "DLG.C1-03.ASHWING.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "我只想过去。",
+        "en": "I only want to pass."
+      }
+    },
+    {
+      "id": "DLG.C1-03.ASHWING.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "那就看清脚下。",
+        "en": "Then watch where you land."
+      }
+    },
+    {
+      "id": "DLG.M1.CRADLE.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "那是母亲的灯吗？",
+        "en": "Is that Mother's lantern?"
+      }
+    },
+    {
+      "id": "DLG.M1.CRADLE.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "是月亮。先别跑，岸边还滑。",
+        "en": "It is the moon. Slow down; the bank is slippery."
+      }
+    },
+    {
+      "id": "DLG.M1.CRADLE.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "它会等我吗？",
+        "en": "Will it wait for me?"
+      }
+    },
+    {
+      "id": "DLG.M1.CRADLE.04",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "我陪你走过去看看。",
+        "en": "I will walk with you and see."
+      }
+    },
+    {
+      "id": "DLG.C2-02.TIDE.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "这条水路，今夜借你。",
+        "en": "The waterway is yours tonight."
+      }
+    },
+    {
+      "id": "DLG.C2-02.TIDE.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "是谁把灯放得那么高？",
+        "en": "Who put that light so high?"
+      }
+    },
+    {
+      "id": "DLG.C2-02.TIDE.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "守林人。它总怕远行的认不出岸。",
+        "en": "The Keeper. Always afraid a traveler might miss the shore."
+      }
+    },
+    {
+      "id": "DLG.M2.LETTER.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "这封信没有寄出去。",
+        "en": "This letter was never sent."
+      }
+    },
+    {
+      "id": "DLG.M2.LETTER.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "若我举起月亮，你就能认出回家的路。",
+        "en": "If I lift the moon high enough, you will know the way home."
+      }
+    },
+    {
+      "id": "DLG.M2.LETTER.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "原来，它一直举着。",
+        "en": "So it has been holding it all this time."
+      }
+    },
+    {
+      "id": "DLG.C2-04.WEAVER.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "这里的每一根线，都接过脚步。",
+        "en": "Every thread here has held a passing step."
+      }
+    },
+    {
+      "id": "DLG.C2-04.WEAVER.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "现在，风过不去了。",
+        "en": "Now the wind cannot pass."
+      }
+    },
+    {
+      "id": "DLG.C2-04.WEAVER.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "……那就留一点空。",
+        "en": "Then we must leave a little room."
+      }
+    },
+    {
+      "id": "DLG.C3-02.RECORD.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "持灯旅人已长眠。愿后来者，仍有灯可循。",
+        "en": "The lantern-bearer rests beyond this life. May those who follow still find a light."
+      }
+    },
+    {
+      "id": "DLG.C3-02.RECORD.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "那盏灯……已经等了很久。",
+        "en": "That light has waited a long time."
+      }
+    },
+    {
+      "id": "DLG.M3.FAREWELL.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "要是哪一天，我走不到这里了……",
+        "en": "If one day I cannot make the journey here..."
+      }
+    },
+    {
+      "id": "DLG.M3.FAREWELL.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "我会把灯举得更高。",
+        "en": "I will hold the light higher."
+      }
+    },
+    {
+      "id": "DLG.M3.FAREWELL.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "那也留一盏，给你自己。",
+        "en": "Then leave one for yourself as well."
+      }
+    },
+    {
+      "id": "DLG.C3-03.RETURN.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "别伤害那头鹿。把它的光，送还给它。",
+        "en": "Do not harm the stag. Return its light."
+      }
+    },
+    {
+      "id": "DLG.C3-03.RETURN.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "我知道该往哪里送了。",
+        "en": "I know where the light must go."
+      }
+    },
+    {
+      "id": "DLG.C3-04.REST.01",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "我只是……还记得举灯的样子。",
+        "en": "I only... still remember how to hold the light."
+      }
+    },
+    {
+      "id": "DLG.C3-04.REST.02",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "路还在。",
+        "en": "The path is still here."
+      }
+    },
+    {
+      "id": "DLG.C3-04.REST.03",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "还会有人来吗？",
+        "en": "Will someone else come?"
+      }
+    },
+    {
+      "id": "DLG.C3-04.REST.04",
+      "kind": "dialogue",
+      "text": {
+        "zh-CN": "会的。我就是。",
+        "en": "Yes. I did."
+      }
+    },
+    {
+      "id": "PROFILE.PHASE1.CLEAR",
+      "kind": "preview_clear",
+      "text": {
+        "zh-CN": "烬羽让开了道路。雨声从林外传来，灯蛾的旅程还没有结束。",
+        "en": "Ashwing yields the path. Rain sounds beyond the woods; the moth's journey is not over."
+      }
+    },
+    {
+      "id": "PROFILE.RELAY.CLEAR",
+      "kind": "preview_clear",
+      "text": {
+        "zh-CN": "灯与丝的试炼已完成。回到选关，可再次探寻不同的路。",
+        "en": "The Light and Thread trials are complete. Return to trail selection to explore another route."
+      }
+    },
+    {
+      "id": "SYSTEM.RETRY",
+      "kind": "system",
+      "text": {
+        "zh-CN": "回到金灯旁，再试一次。",
+        "en": "Return to the golden lantern and try again."
+      }
+    },
+    {
+      "id": "SYSTEM.MEMORY.ENTER",
+      "kind": "system",
+      "text": {
+        "zh-CN": "这是旧路留下的回声。",
+        "en": "This is an echo left along the old path."
+      }
+    },
+    {
+      "id": "SYSTEM.MEMORY.EXIT",
+      "kind": "system",
+      "text": {
+        "zh-CN": "回声散去，眼前的路仍在。",
+        "en": "The echo fades. The path before you remains."
+      }
+    }
+  ],
+  "profile_copy": {
+    "phase1_clear": "PROFILE.PHASE1.CLEAR",
+    "relay_clear": "PROFILE.RELAY.CLEAR"
+  },
+  "system_copy": {
+    "retry": "SYSTEM.RETRY",
+    "memory_enter": "SYSTEM.MEMORY.ENTER",
+    "memory_exit": "SYSTEM.MEMORY.EXIT"
+  }
+}
