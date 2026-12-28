@@ -1,3 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 72" width="236" height="72">
- <style>@keyframes sweep{0%,20%{transform:translateX(-110px)}65%,100%{transform:translateX(400px)}}.beam{animation:sweep 4.8s infinite}@media(prefers-reduced-motion:reduce){.beam{display:none}}</style><defs><linearGradient id="g" x2="1" y2=".8"><stop stop-color="#173e51"/><stop offset="1" stop-color="#071528"/></linearGradient><linearGradient id="shine"><stop stop-color="#dabaff" stop-opacity="0"/><stop offset=".49" stop-color="#dabaff" stop-opacity=".16"/><stop offset="1" stop-color="#dabaff" stop-opacity="0"/></linearGradient><clipPath id="mask"><rect x="2" y="2" width="232" height="68" rx="13"/></clipPath></defs>
- <rect x="2" y="2" width="232" height="68" rx="13" fill="url(#g)" stroke="#dabaff"/><g fill="#dabaff" font-family="Segoe UI,Arial,sans-serif"><path transform="translate(21,22)" fill-rule="evenodd" d="M4 0H23V28H4ZM6 3V23H21V3ZM12 24V26H16V24Z"/><text x="63" y="33" font-weight="bold" font-size="20">iOS</text><text x="63" y="53" letter-spacing="1.6" font-size="12">XCODE · 16+</text><path d="M205 26V44M198 37L205 44L212 37M197 48H213" stroke="#dabaff" fill="none" stroke-width="2"/></g><g clip-path="url(#mask)"><path class="beam" fill="url(#shine)" d="M0 0H90L52 72H-38Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="78" viewBox="0 0 236 78" role="img" aria-labelledby="title">
+  <title id="title">下载 iOS Creator 工程 ZIP，45.9 MiB</title>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2=".65">
+      <stop stop-color="#302b50"/><stop offset="1" stop-color="#07172b"/>
+    </linearGradient>
+    <linearGradient id="ray">
+      <stop stop-color="#ddc4ff" stop-opacity="0"/><stop offset=".5" stop-color="#ddc4ff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ddc4ff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="edge"><rect x="3" y="3" width="230" height="72" rx="16"/></clipPath>
+  </defs>
+  <style>
+    @keyframes glint{0%,12%{transform:translateX(0)}52%,100%{transform:translateX(340px)}}
+    @keyframes drop{0%,14%,31%,100%{transform:translateY(0)}22%{transform:translateY(4px)}}
+    @keyframes twinkle{0%,55%,100%{opacity:.6}25%{opacity:1}}
+    .beam{animation:glint 5.6s 1.04s ease-in-out infinite}
+    .arrow{animation:drop 5.6s 1.04s ease-in-out infinite}
+    .star{animation:twinkle 2.8s 1.04s ease-in-out infinite}
+    @media (prefers-reduced-motion:reduce){.arrow,.beam,.star{animation:none}.beam{display:none}}
+  </style>
+  <rect x="2.5" y="2.5" width="231" height="73" rx="16" fill="url(#night)" stroke="#ddc4ff" stroke-width="1.5"/>
+  <g fill="#ddc4ff">
+    <g transform="translate(39 39)">
+      <circle r="23.5" fill="none" stroke="#ddc4ff" stroke-opacity=".34"/>
+      <circle r="27.5" fill="none" stroke="#ddc4ff" stroke-dasharray="1 5" opacity=".36"/>
+      <g fill="none" stroke="#ddc4ff" stroke-width="2.4" stroke-linecap="round"><rect x="-10" y="-16" width="20" height="32" rx="4"/><path d="M-3-12h6M-3 12h6"/></g><path d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7Z"/>
+      <path class="star" d="M17-25Q18-18 24-17Q18-16 17-9Q16-16 10-17Q16-18 17-25Z"/>
+    </g>
+    <g font-family="Segoe UI,Arial,sans-serif">
+      <text x="77" y="36" font-size="21" font-weight="700">iOS</text>
+      <text x="78" y="56" font-size="11.5" font-weight="600" letter-spacing="1.1" fill="#e2eaf6">CREATOR · ZIP</text>
+    </g>
+    <g transform="translate(205 38)" fill="none" stroke="#ddc4ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+      <path class="arrow" d="M0-12V5M-7-2L0 5L7-2"/>
+      <path d="M-10 9v2q0 2 2 2H8q2 0 2-2V9"/>
+    </g>
+  </g>
+  <g clip-path="url(#edge)"><path class="beam" fill="url(#ray)" d="M-55 0H0L-29 78H-84Z"/></g>
+</svg>

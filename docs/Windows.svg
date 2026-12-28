@@ -1,3 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 72" width="236" height="72">
- <style>@keyframes sweep{0%,20%{transform:translateX(-110px)}65%,100%{transform:translateX(400px)}}.beam{animation:sweep 4.8s infinite}@media(prefers-reduced-motion:reduce){.beam{display:none}}</style><defs><linearGradient id="g" x2="1" y2=".8"><stop stop-color="#173e51"/><stop offset="1" stop-color="#071528"/></linearGradient><linearGradient id="shine"><stop stop-color="#fee09e" stop-opacity="0"/><stop offset=".49" stop-color="#fee09e" stop-opacity=".16"/><stop offset="1" stop-color="#fee09e" stop-opacity="0"/></linearGradient><clipPath id="mask"><rect x="2" y="2" width="232" height="68" rx="13"/></clipPath></defs>
- <rect x="2" y="2" width="232" height="68" rx="13" fill="url(#g)" stroke="#fee09e"/><g fill="#fee09e" font-family="Segoe UI,Arial,sans-serif"><path transform="translate(21,22)" fill-rule="evenodd" d="M0 3L11 1V12H0ZM13 1L26 0V12H13ZM0 14H11V25L0 23ZM13 14H26V27L13 25Z"/><text x="63" y="33" font-weight="bold" font-size="20">Windows</text><text x="63" y="53" letter-spacing="1.6" font-size="12">EXE · x64</text><path d="M205 26V44M198 37L205 44L212 37M197 48H213" stroke="#fee09e" fill="none" stroke-width="2"/></g><g clip-path="url(#mask)"><path class="beam" fill="url(#shine)" d="M0 0H90L52 72H-38Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="78" viewBox="0 0 236 78" role="img" aria-labelledby="title">
+  <title id="title">下载 Windows x64 EXE，65.3 MiB</title>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2=".65">
+      <stop stop-color="#3b3540"/><stop offset="1" stop-color="#07172b"/>
+    </linearGradient>
+    <linearGradient id="ray">
+      <stop stop-color="#ffe3a5" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3a5" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffe3a5" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="edge"><rect x="3" y="3" width="230" height="72" rx="16"/></clipPath>
+  </defs>
+  <style>
+    @keyframes glint{0%,12%{transform:translateX(0)}52%,100%{transform:translateX(340px)}}
+    @keyframes drop{0%,14%,31%,100%{transform:translateY(0)}22%{transform:translateY(4px)}}
+    @keyframes twinkle{0%,55%,100%{opacity:.6}25%{opacity:1}}
+    .beam{animation:glint 5.6s 0s ease-in-out infinite}
+    .arrow{animation:drop 5.6s 0s ease-in-out infinite}
+    .star{animation:twinkle 2.8s 0s ease-in-out infinite}
+    @media (prefers-reduced-motion:reduce){.arrow,.beam,.star{animation:none}.beam{display:none}}
+  </style>
+  <rect x="2.5" y="2.5" width="231" height="73" rx="16" fill="url(#night)" stroke="#ffe3a5" stroke-width="1.5"/>
+  <g fill="#ffe3a5">
+    <g transform="translate(39 39)">
+      <circle r="23.5" fill="none" stroke="#ffe3a5" stroke-opacity=".34"/>
+      <circle r="27.5" fill="none" stroke="#ffe3a5" stroke-dasharray="1 5" opacity=".36"/>
+      <path d="M-14-11l12-1.8V-1h-12zm14-2.1L15-15v14H0zM-14 1h12v11.8l-12-1.7zM0 1h15v14L0 13.1z"/>
+      <path class="star" d="M17-25Q18-18 24-17Q18-16 17-9Q16-16 10-17Q16-18 17-25Z"/>
+    </g>
+    <g font-family="Segoe UI,Arial,sans-serif">
+      <text x="77" y="36" font-size="21" font-weight="700">Windows</text>
+      <text x="78" y="56" font-size="11.5" font-weight="600" letter-spacing="1.1" fill="#e2eaf6">EXE · x64</text>
+    </g>
+    <g transform="translate(205 38)" fill="none" stroke="#ffe3a5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+      <path class="arrow" d="M0-12V5M-7-2L0 5L7-2"/>
+      <path d="M-10 9v2q0 2 2 2H8q2 0 2-2V9"/>
+    </g>
+  </g>
+  <g clip-path="url(#edge)"><path class="beam" fill="url(#ray)" d="M-55 0H0L-29 78H-84Z"/></g>
+</svg>

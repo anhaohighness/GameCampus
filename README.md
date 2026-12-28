@@ -1,50 +1,94 @@
-# 舞星 · 星归
+![舞星 · The Dancing Star · 星归 2.1.0](docs/aurora.svg)
 
-Cocos Creator 3.8.7 原生横版冒险游戏。穿过三章十二个主关和三段记忆，寻找九只萤火，挑战四位守关者，探索两个结局。
+<div align="center">
 
-## 下载 2.1.0
+**星归　·　3 章 / 12 主关 / 3 段记忆 / 4 位守关者 / 2 个结局**
 
-**[下载 Windows 64 位游戏 EXE（65.3 MiB）](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Windows-x64.exe)**
+循着最后一盏灯飞进林中。在暴雨里换绳，在镜湖上刹住脚步，把月光还给森林。
 
-下载完成后，按 **Ctrl + J** 打开浏览器下载列表，双击 `DancingStar-2.1.0-Windows-x64.exe`。首次运行确认解压后会启动游戏，以后双击同一文件即可。此测试版未经代码签名。
+[![下载 Windows x64 单文件 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Windows-x64.exe)
+[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Android-arm64.apk)
+[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-iOS-Creator.zip)
 
-点击链接后浏览器可能直接开始下载，不会自动打开游戏。若下载中断，可在 [GitHub Releases 的 Assets 列表](https://github.com/anhaohighness/GameCampus/releases/tag/v2.1.0) 选择对应文件重试。
+[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Windows-x64.zip)　·　[全部制品与更新说明](https://github.com/anhaohighness/GameCampus/releases/tag/v2.1.0)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/SHA256SUMS.txt)
 
-| 平台 | 下载 | 使用方法 |
+</div>
+
+<details>
+<summary><b>第一次下载？</b>　安装、运行与版本辨认</summary>
+
+- **Windows x64**　[单文件 EXE](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Windows-x64.exe) 约 65.3 MiB。按 Ctrl + J 查看下载记录，下载完成后双击，首次确认解压后启动。启动器需要 .NET Framework 4.8，当前版本未签名。使用便携 ZIP 时请完整解压，保留 DLL 和 Resources。
+- **Android 8.0 及以上**　[ARM64 测试版 APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Android-arm64.apk) 约 56.7 MiB，调试签名，构建号 3。
+- **iPhone / iPad**　[Creator 工程 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-iOS-Creator.zip) 约 45.9 MiB。在 Mac 上打开 DancingStar 目录，用 Creator 导出工程，再用 Xcode 配置团队和签名。暂未提供 IPA。
+
+启动画面显示 Cocos Creator 3.8.7 与运行平台，Windows 窗口标题为 `DancingStar 2.1.0 - Cocos 3.8.7`。GitHub 的 Code → Download ZIP 下载的是源码。
+
+</details>
+
+## 林中有三条岔路
+
+| 篇章 | 主路 | 可选记忆 |
+| :---: | --- | --- |
+| 一 | 初月径 → 沉钟滩 → **折枝谷** → 雨刻廊 | 遗枝 · 摇篮 |
+| 二 | 萤火渡 → **灰羽庭** → 镜湖 → **眠根深处** | 井底 · 家书 |
+| 三 | 悬日栈道 → 白枝塔 → 月蚀前庭 → **守月之鹿** | 暗河 · 告别 |
+
+金灯记住你的落脚处。走完一段记忆，最终战便多一颗生命晶石。若你在九处岔路寻回萤火，黎明时会看到另一个结局。
+
+[查看关卡剖面](docs/routes.svg)　·　[战役设计](design/gameplay/STAR-RETURN.md)　·　[故事设定（含剧透）](design/narrative/README.md)
+
+## 扇刃与摆荡
+
+第一章，回身跳向左上方的短枝，再跃回树冠取得轻羽。第二章学会冲刺，第三章借风滑翔。遇见烬羽时，等红线锁定再横移，趁它收翼落地蓄力反击。
+
+| 动作 | 键盘 | 触屏 |
 | --- | --- | --- |
-| Windows 备用下载 | [便携版 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Windows-x64.zip) | 解压到新文件夹，保留 DLL 和 Resources，运行 `DancingStar.exe` |
-| Android ARM64 | [测试版 APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Android-arm64.apk) | Android 8.0 及以上，调试签名，版本号 2.1.0，构建号 3 |
-| iOS | [Creator 工程 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-iOS-Creator.zip) | 在 Mac 上解压，用 Creator 打开 DancingStar 目录，再用 Xcode 编译签名。暂未提供 IPA |
+| 移动与跳跃 | A / D 移动，空格跳跃 | 左摇杆与跳跃键 |
+| 点灯、敲钟、弹反金光 | 轻按 F | 轻点扇刃或弹反键 |
+| 蓄力斩 | 按住 F，用 WASD 瞄准，变金后松开 | 按住扇刃，用摇杆瞄准后松开 |
+| 牵丝 | 按住 E 抓环，松手后换环 | 按住牵丝，松手脱离 |
+| 冲刺与滑翔 | Shift 冲刺，长按空格滑翔 | 点按冲刺，长按跳跃滑翔 |
+| 使用星翎 | 拾取后按 Q | 点按星翎键 |
 
-[校验下载文件的 SHA-256](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/SHA256SUMS.txt)
+<details>
+<summary><b>守关者图鉴</b>　四场战斗与 16 个动作帧</summary>
 
-**辨认 Windows 版本**　启动后标题栏应为 `DancingStar 2.1.0 - Cocos 3.8.7`，EXE 文件版本为 `2.1.0.3`。旧快捷方式可能仍指向早期同名程序。GitHub 的 Code → Download ZIP 获取的是项目源码，请使用本页的平台下载链接。
+<table>
+<tr>
+<td width="50%"><img src="docs/native/ashwing.png" alt="烬羽锁定俯冲目标"><br><b>烬羽巡猎者</b>　红线定下落点，再侧身让开。</td>
+<td width="50%"><img src="docs/native/tide.png" alt="铠王举钳蓄势"><br><b>潮汐铠王</b>　看准巨钳落下的时机，跃过浪头。</td>
+</tr>
+<tr>
+<td><img src="docs/native/frost.png" alt="织母锁定落冰位置"><br><b>镜霜织母</b>　把落冰引向一边，给自己留条退路。</td>
+<td><img src="docs/native/moon.png" alt="守月之鹿发出金光"><br><b>守月之鹿</b>　弹回金光，跳过红刺。</td>
+</tr>
+</table>
 
-## 2.1.0 更新
+以上为 Windows 原生测试场景，使用指定站位和道具展示战斗。[动作图集](assets/resources/art/guardians.png)　·　[启动画面](docs/native/boot.png)
 
-- 启动页显示实际引擎版本和运行平台。铜轴翻板、裂台和光门用翻转、裂纹和灯点提示危险。
-- 四位守关者加入 [16 个动作帧](assets/resources/art/guardians.png)。观察举钳、收翼和蓄势动作决定何时跳跃或反击。
-- 状态栏显示二段跳、牵丝、冲刺、滑翔、临时道具与剩余时间。拾取星翎后按 Q 或触屏星翎键飞行。
+</details>
 
-![潮汐铠王举钳时的状态栏与预警](docs/native/tide.png)
+<details>
+<summary><b>开发与验证</b>　Cocos Creator 3.8.7</summary>
 
-Windows 原生测试场景，使用指定道具和站位展示界面。[启动画面](docs/native/boot.png) · [守月之鹿](docs/native/moon.png) · [15 关剖面](docs/routes.svg) · [操作与验证范围](NATIVE.md)
-
-## 从源码构建
-
-用 Creator 3.8.7 打开仓库根目录，入口为 [DancingStar.scene](assets/DancingStar.scene)。准备 Node.js 24、Python 3 和目标平台工具链，将 `CREATOR` 指向编辑器可执行文件。[查看各平台环境与输出目录](NATIVE.md#生成客户端)
+用 Creator 打开仓库根目录，入口为 [DancingStar.scene](assets/DancingStar.scene)。准备 Node.js 24、Python 3 和对应平台的工具链，将 `CREATOR` 指向编辑器可执行文件。先运行检查，再选择目标平台的构建命令。
 
 ```sh
 npm run check
+npm run check:art
 npm run build -- windows
 npm run build -- android
 npm run build -- ios
 ```
 
-在相应平台选择一条构建命令。只检查配置可用 `npm run build -- --check`。修改 [关卡数据](assets/resources/campaign.json) 后运行 `npm run map` 更新路线图。
+修改 [关卡数据](assets/resources/campaign.json) 后运行 `npm run map`。开发与交接统一在 `main`。Android 触控和 iOS 编译签名仍需设备验证。
 
-## 仓库与交接
+[构建说明](NATIVE.md)　·　[交接记录](HANDOFF.md)　·　[三端配置](tools/native.json)　·　[第三方许可](licenses.txt)
 
-- `main` 用于开发。游戏脚本位于 [assets/scripts](assets/scripts)，原生模板位于 [native/engine](native/engine)，三端共用 [构建配置](tools/native.json)。
-- 在 `main` 的[交接记录](HANDOFF.md)查看五个阶段的改动、验证范围和待办事项。后续交接也更新同一份文件。
-- [战役设计](design/gameplay/STAR-RETURN.md) · [剧情](design/narrative/README.md) · [早期设计与素材](design/archive)。旧网页客户端可从历史提交 `1a25469` 查看。
+</details>
+
+## The Dancing Star · Homeward
+
+Follow the lanterns through twelve stages and three optional memories. Find all nine fireflies to see the second ending. Hold **F** to aim, release on gold, and hold **E** to swing between rings.
+
+[Windows EXE](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Windows-x64.exe) · [Android test APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-Android-arm64.apk) · [iOS Creator project](https://github.com/anhaohighness/GameCampus/releases/download/v2.1.0/DancingStar-2.1.0-iOS-Creator.zip) · [Release notes](https://github.com/anhaohighness/GameCampus/releases/tag/v2.1.0)
