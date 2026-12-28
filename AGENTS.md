@@ -3,11 +3,13 @@
 ## Cocos native client
 
 For the native migration, open the repository root with Creator 3.8.7 and follow
-NATIVE.md. Keep the Windows EXE, Android and iOS clients on the shared scene and
+NATIVE.md and HANDOFF.md. Use assets/resources/campaign.json for geometry. Run npm test and npm run map after edits. Keep the Windows EXE, Android and iOS clients on the shared scene and
 use the 60 Hz campaign simulation in assets/scripts. Run node tests/native.cjs
 after changes. The older profiles and shell builds below are historical baselines.
 Keep every old save namespace separate. Preserve the original narrative and art
 guidance when working on the native client.
+
+The following notes describe the historical 2.0 development process. In case of conflict, follow the native handoff. Do not restore the removed web builds.
 
 ## Narrative authoring baseline — 2026-12-28
 
@@ -72,7 +74,7 @@ asset loading or packaging, read:
 
 1. `design/art/v3/IMPLEMENTATION.md` — source findings, approved direction, ordered tasks and acceptance criteria.
 2. `design/art/v3/manifest.json` — 18 exact source assets, dimensions, checksums, roles and region/boss mappings.
-3. `design/art/v3/index.html` — visual review and draggable panorama crop preview.
+3. Run `node design/art/v3/verify.cjs` to verify original assets and native sprite frames.
 
 The user requested varied compositions, all four boss encounters, and scenery that
 moves gently as the protagonist progresses. Preserve the painterly fairy-tale style

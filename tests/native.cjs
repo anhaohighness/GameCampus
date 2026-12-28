@@ -36,6 +36,18 @@ async function run(){
  assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
+ let restoredLights=0
+ for(const [id,route] of Object.entries(routes)){
+  const indices=route.steps.map((a,i)=>a[3]==='lamp'?i:-1).filter(i=>i>=0)
+  route.checkpoints.forEach((lantern,k)=>{
+   mem.set(saveKey,JSON.stringify({stage:id,lantern,cleared:Object.keys(routes),active:0,checkpoint:999}))
+   const restored=createJourney(host,story,routes)
+   assert.equal(restored.data.stage,id)
+   assert.equal(restored.data.checkpoint,indices[k],id+' '+lantern)
+   restoredLights++
+  })
+ }
+ console.log('OK named lanterns',restoredLights)
  const art=new Set(fs.readdirSync(__dirname+'/../assets/resources/art').filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)))
  for(const gather of [false,true]){
   mem.clear()
@@ -203,7 +215,7 @@ async function run(){
   }
   const runs=gather?[0,1,2,3,4,6,7,9,8,11,12,13]:[0,1,2,14,3,4,6,15,7,9,8,11,16,12,13]
   for(const z of runs){
-   const r=play(z,{gather,first:z===0,side:z>=14})
+   const r=play(z,{gather,low:z===1&&!gather,first:z===0,side:z>=14})
    assert.equal(r[0],'OK',JSON.stringify(r))
    console.log(r.join(' '))
   }

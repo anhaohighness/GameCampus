@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
 const root = __dirname;
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 assert.equal(manifest.schema_version, 1);
@@ -32,15 +31,15 @@ for (const a of manifest.assets) {
 assert.deepEqual(counts, { avatar: 6, static_background: 4, panorama: 4, battle_key_art: 4 });
 assert.deepEqual(manifest.assets.filter(a => a.kind === 'panorama').map(a => a.region_index), [0, 1, 2, 3]);
 assert.deepEqual(manifest.assets.filter(a => a.kind === 'battle_key_art').map(a => a.route_z), [2, 6, 9, 13]);
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const embedded = html.match(/<script id="asset-data" type="application\/json">([\s\S]*?)<\/script>/);
-assert(embedded, 'gallery must work offline with embedded manifest');
-assert.deepEqual(JSON.parse(embedded[1]), manifest);
-for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
-  if (!/application\/json/.test(match[1])) new vm.Script(match[2], { filename: 'index.html' });
+const art=path.resolve(root,'../../../assets/resources/art');
+for(const key of ['m0','m1','m2','m3','m4','m5','ashwing','tidebreaker','frostweaver','moonkeeper','bg_autumn_panorama','bg_rain_panorama','bg_frost_panorama','bg_moon_panorama']){
+  const file=path.join(art,key+'.png');
+  assert(fs.existsSync(file),key);
+  const meta=JSON.parse(fs.readFileSync(file+'.meta','utf8'));
+  assert(Object.values(meta.subMetas).some(m=>m.importer==='sprite-frame'),key);
 }
 for (const f of ['../../../AGENTS.md', 'IMPLEMENTATION.md']) {
   // AGENTS lives at repository root, three parents above design/art/v3.
   assert(fs.existsSync(path.resolve(root, f)), f);
 }
-console.log(`Verified ${manifest.assets.length} PNG originals, roles, 4 panoramas, 4 bosses and offline gallery manifest.`);
+console.log(`Verified ${manifest.assets.length} PNG originals, roles, 4 panoramas, 4 bosses and Creator sprite frames.`);
