@@ -1,11 +1,15 @@
 {
   "name": "DancingStar",
+  "version": "2.0.1",
   "uuid": "69747437-4580-4f86-a1f1-753500892037",
   "creator": {
     "version": "3.8.7"
   },
   "scripts": {
+    "build": "node tools/build.cjs",
     "test": "node tests/geometry.cjs && node tests/native.cjs",
-    "map": "node tools/routes.cjs"
+    "map": "node tools/routes.cjs",
+    "check": "node tools/build.cjs --check && npm test",
+    "check:art": "node design/art/v3/verify.cjs"
   }
 }

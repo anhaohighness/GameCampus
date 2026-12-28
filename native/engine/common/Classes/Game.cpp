@@ -36,7 +36,11 @@
 Game::Game() = default;
 
 int Game::init() {
+#ifdef DS_WINDOW_TITLE
+  _windowInfo.title = DS_WINDOW_TITLE;
+#else
   _windowInfo.title = GAME_NAME;
+#endif
   // configurate window size
 #if CC_PLATFORM == CC_PLATFORM_WINDOWS
   _windowInfo.height = 540;

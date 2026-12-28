@@ -20,15 +20,17 @@
 
 ## 生成客户端
 
-使用 Creator 的构建发布面板，或将环境变量 `CREATOR` 设为 Creator 3.8.7 可执行文件路径，再从工程根目录运行以下命令。每个平台的场景和选项在 `tools/*.json` 中。只导出时附加 `--export-only`。
+从工程根目录执行。使用 Node.js 24 和 Python 3，必要时通过环境变量 PYTHON 指定解释器。将 CREATOR 设为 Creator 3.8.7 可执行文件路径。三端共用 tools/native.json，场景 UUID 来自场景的 .meta，分辨率来自 Creator 工程设置。
 
-| 平台 | 命令 | 环境 |
+| 平台 | 命令 | 环境和输出 |
 | --- | --- | --- |
-| Windows | `python tools/build-native.py windows` | Visual Studio 2022、桌面 C++、Windows SDK。便携版输出到 build/windows/portable 的空目录 |
-| Android | `python tools/build-native.py android` | 设置 ANDROID_SDK_ROOT、NDK_ROOT、JAVA_HOME。需 SDK 35、NDK r23c、JDK 17 和 Gradle 所需组件 |
-| iOS | `python3 tools/build-native.py ios` | macOS、Xcode、CMake、Creator 3.8.7。生成后以无签名方式检查 Release 编译 |
+| Windows | `npm run build -- windows` | Visual Studio 2022、桌面 C++、Windows SDK。每次在 build/windows/portable 下生成独立目录，包含 Windows 文件夹和带版本号的 ZIP |
+| Android | `npm run build -- android` | 设置 ANDROID_SDK_ROOT、NDK_ROOT、JAVA_HOME。需 SDK 35、NDK r23c、JDK 17 和 Gradle 所需组件。脚本打印调试 APK 路径 |
+| iOS | `npm run build -- ios` | macOS、Xcode、CMake、Creator 3.8.7。生成 Xcode 工程并以无签名方式检查 Release 编译 |
 
-iOS 建议先在 Mac 打开工程等待导入。如果启用了签名，可通过 DEVELOPMENT_TEAM 传入团队 ID。工程标识可在 tools/ios.json 的 bundleId 中调整。请勿提交个人证书、密钥或包含本机路径的 build 目录。
+附加 `--export-only` 可只导出。执行 `npm run build -- --check` 可在没有 SDK 时检查三端配置与版本标识。也可直接调用 `python tools/build-native.py windows`，按需替换平台名。iOS 建议先在 Mac 上打开工程等待导入，签名团队通过 DEVELOPMENT_TEAM 传入。移动端标识在 tools/native.json 的 mobileId 中调整。请勿提交证书、密钥或本机 build 目录。
+
+发布时同步 package.json 的 version、tools/native.json 的 buildNumber、Windows 资源和窗口标题、Android Gradle 与 iOS Info.plist。运行 npm run check，完整仓库另执行 npm run check:art。核对压缩包、签名和客户端显示的版本后，更新 README 下载表、校验值和 HANDOFF.md。使用新的构建标签，保留既有下载地址。
 
 ## 编辑地形
 
@@ -39,7 +41,7 @@ iOS 建议先在 Mac 打开工程等待导入。如果启用了签名，可通�
 - `guides` 每项为 [起点索引, 目标索引, 中文提示, 英文提示]。风井、机关与萤火也引用平台索引，调整顺序时要一起复核。
 - `checkpoints` 按点灯顺序记录存档名称。存档恢复时根据灯名重算位置。
 
-提交前用 Node 24 执行 `npm test` 和 `node design/art/v3/verify.cjs`。前者检查重叠、模拟返回点的跳跃、两条完整路线及存档恢复。后者核对原图与 Creator 贴图。首关易错位置、触摸手感和引导清晰度仍需实际试玩。
+在完整仓库中执行 `npm test` 和 `npm run check:art`。前者检查重叠、模拟返回点的跳跃、两条完整路线及存档恢复。后者核对原图与 Creator 贴图。首关易错位置、触摸手感和引导清晰度仍需实际试玩。
 
 ## 已验证范围
 

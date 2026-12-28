@@ -20,7 +20,7 @@
 
 | 执行项 | 本轮结果 |
 | --- | --- |
-| `node design/art/v3/verify.cjs` 及 `node export-panoramas.cjs` | 校验 18 张 PNG。4 长图和 4 战斗插画导出为 WebP，按构建白名单加载。phase1 只用一张长图。 |
+| `node design/art/v3/verify.cjs` 及 `node design/archive/export-panoramas.cjs` | 校验 18 张 PNG。4 长图和 4 战斗插画导出为 WebP，按构建白名单加载。phase1 只用一张长图。 |
 | `node tests/preview.cjs` | Chrome 模拟按键，01 两个起跳位置，02 高低路和不同松手点，03 五轮击败烬羽。雨刻廊双环、镜湖三环、月蚀前庭两波召唤与双环通关。另三位 Boss 验证入场与选曲。前后比对原版存档夹具相同。 |
 | `node ios/prepare.cjs --profile relay` 后 `node tests/art-preview.cjs` | Chromium 与 WebKit 打开四页图鉴，切换语言、触屏暂停恢复、横竖切换。Chromium 另测关门、点灯、重试、翻板碰撞与暂停、召唤清理、断台重生、进战后音频时钟推进、单轨及静音。 |
 | `node tests/scenes.cjs` | [左上折返](../../docs/preview-feather.jpg)、[裂台和翻板](../../docs/preview-hinge.jpg)、[悬灯与锁](../../docs/preview-rain-wick.jpg)、[锁定](../../docs/preview-ashwing-lock.jpg)、[收翼](../../docs/preview-ashwing-rest.jpg)、[插画图鉴](../../docs/preview-guardian-art.jpg)。定点摆位用于核对画面，另以输入测试验证通路。 |

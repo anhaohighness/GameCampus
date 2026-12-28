@@ -1,0 +1,24 @@
+{
+  "buildNumber": 2,
+  "scene": "assets/DancingStar.scene",
+  "mobileId": "studio.lumentide.rain.cocos",
+  "orientation": {
+    "landscapeLeft": true,
+    "landscapeRight": true,
+    "portrait": false,
+    "upsideDown": false
+  },
+  "windows": {
+    "targetPlatform": "win64"
+  },
+  "android": {
+    "apiLevel": 35,
+    "appABIs": ["arm64-v8a"],
+    "useDebugKeystore": true
+  },
+  "ios": {
+    "iphoneos": true,
+    "simulator": false,
+    "skipUpdateXcodeProject": false
+  }
+}

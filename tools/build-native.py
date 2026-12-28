@@ -1,58 +1,176 @@
-"""Export the Dancing Star Creator project and compile one native client."""
+"""One Creator export configuration for Windows, Android and iOS."""
 import argparse
+from datetime import datetime
 import json
 import os
+import plistlib
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
-project = Path(__file__).resolve().parent.parent
-parser = argparse.ArgumentParser()
-parser.add_argument("platform", choices=["windows", "ios", "android"])
-parser.add_argument("--export-only", action="store_true")
-args = parser.parse_args()
-target = args.platform
-if target == "ios" and sys.platform != "darwin":
-    sys.exit("An iOS export requires macOS with Cocos Creator and Xcode.")
-if target == "windows" and sys.platform != "win32":
-    sys.exit("Use Windows with Visual Studio 2022 and C++ support.")
-if "CREATOR" not in os.environ:
-    sys.exit("Set CREATOR to the Cocos Creator 3.8.7 executable.")
-creator = Path(os.environ["CREATOR"]).resolve(strict=True)
-config = json.loads((project / "tools" / (target + ".json")).read_text())
-options = config["packages"][target]
-if target == "android":
-    options.update(sdkPath=os.environ["ANDROID_SDK_ROOT"], ndkPath=os.environ["NDK_ROOT"],
-                   javaHome=os.environ["JAVA_HOME"])
-if target == "ios" and os.environ.get("DEVELOPMENT_TEAM"):
-    options["teamid"] = os.environ["DEVELOPMENT_TEAM"]
-with tempfile.TemporaryDirectory(prefix="DancingStar-") as temp:
-    settings = Path(temp) / "options.json"
-    settings.write_text(json.dumps(config))
-    result = subprocess.run([str(creator), "--project", str(project), "--build",
-                             f"platform={target};configPath={settings}"], cwd=project)
-    if result.returncode not in (0, 36):
-        sys.exit(f"Creator exited with {result.returncode}")
-base = project / "build" / target
-if not (base / "data/assets/main/index.js").exists():
-    sys.exit("No game bundle was generated.")
-if args.export_only:
-    sys.exit(0)
-if target == "windows":
-    cmake = creator.parent / "resources/tools/cmake/bin/cmake.exe"
-    subprocess.run([str(cmake) if cmake.exists() else "cmake", "--build", str(base / "proj"),
-                    "--config", "Release", "--target", "DancingStar"], check=True)
-    subprocess.run([sys.executable, str(project / "tools/windows-package.py"),
-                    str(base / "portable")], check=True)
-elif target == "ios":
-    projects = list(base.rglob("DancingStar.xcodeproj"))
-    if not projects:
-        sys.exit("Open Creator's iOS build panel on the Mac and generate the Xcode project.")
-    subprocess.run(["xcodebuild", "-project", str(projects[0]), "-target", "DancingStar-mobile",
-                    "-sdk", "iphoneos", "-configuration", "Release", "CODE_SIGNING_ALLOWED=NO",
-                    "build"], check=True)
-else:
-    gradle = "gradlew.bat" if os.name == "nt" else "gradlew"
-    subprocess.run([str(base / "proj" / gradle), ":DancingStar:assembleDebug"],
-                   cwd=base / "proj", check=True)
+ROOT = Path(__file__).resolve().parent.parent
+TARGETS = ("windows", "android", "ios")
+
+
+def read_json(relative):
+    return json.loads((ROOT / relative).read_text(encoding="utf-8"))
+
+
+def configuration(target):
+    settings = read_json("tools/native.json")
+    app = read_json("package.json")["name"]
+    scene = settings["scene"]
+    if not (ROOT / scene).is_file():
+        raise SystemExit(f"Missing Creator scene: {scene}")
+    uuid = read_json(scene + ".meta")["uuid"]
+    options = settings[target]
+    if target == "windows":
+        size = read_json("settings/v2/packages/project.json")["general"]["designResolution"]
+        options.update(width=size["width"], height=size["height"])
+    else:
+        key = "packageName" if target == "android" else "bundleId"
+        options[key] = settings["mobileId"]
+        options["orientation"] = settings["orientation"]
+    return {
+        "name": app, "platform": target, "outputName": target,
+        "buildPath": "project://build", "debug": False, "md5Cache": False,
+        "startScene": uuid, "scenes": [{"url": "db://" + scene, "uuid": uuid}],
+        "packages": {target: options},
+    }
+
+
+def check_versions():
+    app = read_json("package.json")
+    version = app["version"]
+    number = read_json("tools/native.json")["buildNumber"]
+    native = ROOT / "native/engine"
+    rc = (native / "win64/game.rc").read_text(encoding="utf-8")
+    cmake = (native / "win64/CMakeLists.txt").read_text(encoding="utf-8")
+    gradle = (native / "android/app/build.gradle").read_text(encoding="utf-8")
+    ios = plistlib.loads((native / "ios/Info.plist").read_bytes())
+    win = f"{version}.{number}".replace(".", ",")
+    if any(f"{key} {win}" not in rc for key in ("FILEVERSION", "PRODUCTVERSION")):
+        raise SystemExit("Mismatched Windows version resource")
+    if f'{app["name"]} {version} - Cocos {app["creator"]["version"]}' not in cmake:
+        raise SystemExit("Mismatched Windows title")
+    if f'versionName "{version}"' not in gradle or f"versionCode {number}" not in [line.strip() for line in gradle.splitlines()]:
+        raise SystemExit("Mismatched Android version")
+    if ios["CFBundleShortVersionString"] != version or ios["CFBundleVersion"] != str(number):
+        raise SystemExit("Mismatched iOS version")
+
+
+def require_path(variable):
+    path = os.environ.get(variable)
+    if not path or not Path(path).exists():
+        raise SystemExit(f"Set {variable} to an existing path.")
+    return Path(path).resolve()
+
+
+def export(target, config):
+    if target == "ios" and sys.platform != "darwin":
+        raise SystemExit("iOS export requires macOS, Creator and Xcode.")
+    if target == "windows" and sys.platform != "win32":
+        raise SystemExit("Windows export requires Windows and Visual Studio 2022.")
+    creator = require_path("CREATOR")
+    if not creator.is_file():
+        raise SystemExit("CREATOR must point to the Creator executable.")
+    options = config["packages"][target]
+    if target == "android":
+        options.update(sdkPath=str(require_path("ANDROID_SDK_ROOT")),
+                       ndkPath=str(require_path("NDK_ROOT")),
+                       javaHome=str(require_path("JAVA_HOME")))
+    if target == "ios" and os.environ.get("DEVELOPMENT_TEAM"):
+        options["teamid"] = os.environ["DEVELOPMENT_TEAM"]
+    with tempfile.TemporaryDirectory(prefix="DancingStar-") as tmp:
+        settings = Path(tmp) / "options.json"
+        settings.write_text(json.dumps(config), encoding="utf-8")
+        result = subprocess.run([str(creator), "--project", str(ROOT), "--build",
+                                 f"platform={target};configPath={settings}"], cwd=ROOT)
+        if result.returncode not in (0, 36):
+            raise SystemExit(f"Creator exited with {result.returncode}")
+    base = ROOT / "build" / target
+    if not (base / "data/assets/main/index.js").is_file():
+        raise SystemExit("Missing native game bundle.")
+    return creator, base
+
+
+def package_windows(base, name):
+    release = base / "proj/Release"
+    portable = base / "portable"
+    portable.mkdir(exist_ok=True)
+    # Every run owns a new output directory. A running EXE can stay open.
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    out = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=portable))
+    folder = out / "Windows"
+    folder.mkdir()
+    shutil.copy2(release / (name + ".exe"), folder)
+    for dll in release.glob("*.dll"):
+        if dll.name.lower().startswith(("dbg", "msvcp140d", "vcruntime140d", "vcruntime140_1d", "ucrtbased")):
+            continue
+        shutil.copy2(dll, folder)
+    shutil.copytree(base / "data", folder / "Resources")
+    shutil.copy2(ROOT / "LICENSE", folder / "LICENSE.txt")
+    shutil.copy2(ROOT / "licenses.txt", folder / "Original-credits.txt")
+    version = read_json("package.json")["version"]
+    archive = out / f"{name}-{version}-Windows-x64.zip"
+    with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
+        for path in sorted(folder.rglob("*")):
+            if path.is_file():
+                z.write(path, path.relative_to(folder).as_posix())
+    print(folder / (name + ".exe"))
+    print(archive)
+    return archive
+
+
+def compile_client(target, name, creator, base):
+    proj = base / "proj"
+    if target == "windows":
+        cmake = creator.parent / "resources/tools/cmake/bin/cmake.exe"
+        subprocess.run([str(cmake) if cmake.exists() else "cmake", "--build", str(proj),
+                        "--config", "Release", "--target", name], check=True)
+        package_windows(base, name)
+    elif target == "ios":
+        project = next(base.rglob(name + ".xcodeproj"), None)
+        if project is None:
+            raise SystemExit("Creator did not generate the Xcode project.")
+        subprocess.run(["xcodebuild", "-project", str(project), "-target", name + "-mobile",
+                        "-sdk", "iphoneos", "-configuration", "Release", "CODE_SIGNING_ALLOWED=NO",
+                        "build"], check=True)
+        print(project)
+    else:
+        wrapper = [str(proj / "gradlew.bat")] if os.name == "nt" else ["sh", str(proj / "gradlew")]
+        subprocess.run([*wrapper, f":{name}:assembleDebug"], cwd=proj, check=True)
+        apks = list((proj / "build" / name / "outputs/apk").rglob("*debug*.apk"))
+        if not apks:
+            raise SystemExit("Missing Android debug APK.")
+        for apk in apks:
+            print(apk)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("platform", nargs="?", choices=TARGETS)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Resolve project settings without an SDK.")
+    mode.add_argument("--export-only", action="store_true", help="Stop after Creator export.")
+    args = parser.parse_args()
+    check_versions()
+    if args.check:
+        for target in ([args.platform] if args.platform else TARGETS):
+            config = configuration(target)
+            print(target, config["scenes"][0]["url"], config["packages"][target])
+        return
+    if not args.platform:
+        parser.error("select windows, android or ios")
+    config = configuration(args.platform)
+    creator, base = export(args.platform, config)
+    print(base)
+    if not args.export_only:
+        compile_client(args.platform, config["name"], creator, base)
+
+
+if __name__ == "__main__":
+    main()

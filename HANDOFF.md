@@ -33,3 +33,9 @@ TypeScript 和全战役回放通过。执行 `node tests/geometry.cjs --audit` �
 已通过 npm test、TypeScript、18 张原图校验及两端 Creator 导出。自动验证包含 15 关、25 条返回路径、35 盏存档灯、两个结局。第一条回放走第二关下层绕行和三段记忆，第二条走上层收齐 9 只萤火。Windows 独立测试副本完成首关资源加载、起跳、暂停、恢复。Android ARM64 调试 APK 通过签名校验。请勿把构建产物、签名密钥或本地路径提交到仓库。
 
 交接给下一阶段时优先做首次玩家试玩、手柄、Android 触摸和多屏比例检查。iOS 当前提供 Creator 工程，尚需 Mac 上导出、编译、签名和实机验证。自动回放不会验证玩家能否读懂每处提示。阶段 01 至 05 的改动分别保存在本文件的 Git 历史中。
+
+## 2.0.1 · 仓库与构建入口
+
+从 main 继续。handoff/cocos-stages 留作历史交接，build-2.0.1 单独保存三端交付物与 SHA256SUMS.txt。根目录的历史美术、参考素材及导出脚本移至 design/archive，四首重复音频保留 assets/resources/audio 中的副本。第五阶段的关卡、脚本与存档逻辑未变。
+
+运行 npm run check、npm run check:art 和 npm run build -- 平台名。Windows 窗口标题已实测，文件版本 2.0.1.2。隔离运行首关读取到三个下层平台。Android 导出后使用本机原生工具组装，APK 版本 2.0.1、构建号 2，v2 和 v3 签名通过。iOS 交付 Creator 工程。后续仍需验证完整 Gradle 流程、移动端真机和 Mac 上的 Xcode 构建。下次更新请同步发布包、README 和本记录。
