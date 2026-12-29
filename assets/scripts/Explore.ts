@@ -275,6 +275,31 @@ export class Explore extends Stage {
         this.focus();this.paint()
         if(!this.riding){this.devices(held,pressed);this.fight(dt)}
     }
+    // A raised root marks the exact strip where flower seeds stop.
+    private root(g:any,x:number,y:number){
+        g.fillStyle(0x190f1b,.55).fillEllipse(x,y+2,103,13)
+        for(const side of [-1,1]){
+            for(const [w,col] of [[17,0x321923],[12,0x743423],[4,0xc96530]]){
+                g.lineStyle(w,col).lineBetween(x+side*38,y-1,x+side*15,y-13)
+                    .lineBetween(x+side*15,y-13,x+side*7,y-35)
+            }
+        }
+        for(const [w,col,dx] of [[34,0x331620,0],[26,0x773325,0],[12,0xa84722,-4],[4,0xe38642,-6]]){
+            g.lineStyle(w,col).lineBetween(x+dx,y-15,x-4+dx,y-43)
+                .lineBetween(x-4+dx,y-43,x+4+dx,y-67)
+        }
+        g.fillStyle(0x381b20).fillEllipse(x+4,y-68,36,18)
+        g.fillStyle(0xefab64).fillEllipse(x+4,y-69,30,12)
+        g.fillStyle(0x893f27).fillEllipse(x+4,y-69,20,8)
+        g.fillStyle(0xffce86).fillEllipse(x+4,y-69,9,4)
+        for(const [u,h,side] of [[-10,-41,-1],[13,-51,1],[-5,-64,-1]]){
+            g.lineStyle(4,0x71301f).lineBetween(x+u,y+h,x+u+side*16,y+h-17)
+            const cx=x+u+side*16,cy=y+h-17
+            g.fillStyle(0x991c22).fillTriangle(cx-15,cy-5,cx+15,cy-6,cx,cy+6)
+            g.fillStyle(0xed4521).fillTriangle(cx-10,cy+1,cx,cy-16,cx+6,cy+3)
+            g.fillStyle(0xffb549).fillTriangle(cx-2,cy+1,cx+side*12,cy-10,cx+4,cy+3)
+        }
+    }
     paint(){
         const {record,data}=this.ctx,b=this.s.b,g=this.ink.clear(),p=this.plan
         const x=b.center.x,y=b.bottom,v=b.velocity
@@ -296,7 +321,13 @@ export class Explore extends Stage {
                 g.lineStyle(2,0xffd071,.6).lineBetween(l.cx-32,l.y-98,l.cx,l.y-124).lineBetween(l.cx,l.y-124,l.cx+32,l.y-98)
             }
         }
-        if(a.cx===d.cx&&!p.seals&&!p.cellRoom)for(const offset of [-44,44])g.lineStyle(2,0xffdf95,.45).lineBetween(a.cx+offset,a.y,d.cx+offset,d.y)
+        if(a.cx===d.cx&&!p.seals&&!p.cellRoom)for(const offset of [-46,46]){
+            const u=a.cx+offset
+            g.lineStyle(6,0x2a1722,.78).lineBetween(u,a.y,u,d.y)
+            g.lineStyle(2,0xf0be77,.85).lineBetween(u-1,a.y,u-1,d.y)
+            for(let h=Math.min(a.y,d.y)+28;h<Math.max(a.y,d.y);h+=96)
+                g.fillStyle(0xf4bd75).fillCircle(u,h,3.5)
+        }
         if(!p.seals&&!p.cellRoom){
             const px=this.riding?x:a.cx,py=this.riding?y:a.y
             g.lineStyle(3,0xffd184,.74).lineBetween(px-44,py,px-44,py-98).lineBetween(px-44,py-98,px+44,py-98).lineBetween(px+44,py-98,px+44,py)
@@ -310,7 +341,7 @@ export class Explore extends Stage {
                 g.lineStyle(3,col,.82).lineBetween(u-15,h-12,u-2,h).lineBetween(u-2,h,u-8,h+9).lineBetween(u-8,h+9,u+8,h+19)
                 g.fillStyle(col,.64).fillCircle(u+14,h-12,3)
             }
-            if(k==='root')g.fillStyle(0x72412d).fillRoundedRect(u-16,h-25,32,88,13).lineStyle(4,0xffc37d).lineBetween(u-12,h-14,u-12,h+36)
+            if(k==='root')this.root(g,u,l.y)
             if(k==='exit'&&this.unlocked){
                 const pulse=data.reduced?0:Math.sin(this.age*3)*5
                 g.fillStyle(0xffdf85,.16).fillCircle(u+p.out*90,h,26+pulse)
@@ -319,7 +350,8 @@ export class Explore extends Stage {
                 g.lineStyle(5,0xffe49e).lineBetween(e-12*p.out,h-14,e,h).lineBetween(e,h,e-12*p.out,h+14)
             }
             if(k==='dew'&&!this.run.dew)g.fillStyle(0xff8d89).fillCircle(u,h,13).fillStyle(0xffffff).fillRect(u-2,h-8,4,16).fillRect(u-8,h-2,16,4)
-            if(!p.cellRoom&&(l===a||l===d)||p.floors?.includes(l.i)||k==='seal'||k.startsWith('note')){
+            if(!p.cellRoom&&(l===a||l===d||p.floors?.includes(l.i)||k==='seal'||k.startsWith('note'))){
+                if(b.support===l&&Math.abs(x-u)<60)continue
                 const note=k.startsWith('note')&&this.s.melody.notes[Number(k.slice(4))]
                 const lit=note?note.lit:p.floors?.includes(l.i)?p.floors.indexOf(l.i)<=record.floor:k==='seal'?this.run.keys.includes(l.i):record.open
                 const col=lit?0x70ffce:note?note.color:0xffd38f

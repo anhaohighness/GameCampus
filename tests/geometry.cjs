@@ -27,6 +27,31 @@ async function run(){
   const ledges=path.concat(safety),width=path.at(-1).x+path.at(-1).w
   assert(width>=3*c.originalWidth,id+' expansion')
   assert(c.enemies.length>=4&&c.enemies.every(([i,k])=>path[i]&&k>=0&&k<10))
+  const zone=c.explore
+  assert.equal(c.steps[zone.start][3],'lamp',id+' entry')
+  assert.equal(c.steps[zone.end][3],'lamp',id+' return')
+  assert(zone.end>=zone.start)
+  assert.equal(zone.out,c.course.start*(-1)**c.course.turns.filter(t=>t.lamp<=zone.end).length)
+  if(zone.cell)assert(zone.tiles[zone.cache],id+' secret entrance')
+  for(const room of [zone,zone.cell].filter(Boolean)){
+   const {tiles,lift,links}=room
+   assert(tiles.some(([,,,role])=>role==='exit'),id+' exit')
+   assert(lift.every(i=>tiles[i]),id+' lift')
+   assert((room.seals||0)<=tiles.filter(a=>a[3]==='seal').length,id+' seals')
+   const graph=tiles.map(()=>[])
+   for(const edge of links){
+    const [a,b]=edge.split('-').map(Number)
+    assert(tiles[a]&&tiles[b]&&a!==b,id+' broken map edge '+edge)
+    graph[a].push(b);graph[b].push(a)
+   }
+   const reach=new Set([0])
+   for(const i of reach)for(const n of graph[i])reach.add(n)
+   assert.equal(reach.size,tiles.length,id+' isolated platform on map')
+   for(const [x,y,w,tag] of tiles){
+    assert(x>=w/2&&w>=120&&y>100,id+' room bounds')
+    if(tag?.startsWith('note'))assert(c.notes.keys[+tag.slice(4)],id+' invalid island')
+   }
+  }
   assert(c.loops.length)
   for(const [hub,left,top] of c.loops){
    assert.equal(c.steps[hub][3],'lamp')

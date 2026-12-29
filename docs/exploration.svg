@@ -1,0 +1,420 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 2240" width="1500" height="2240" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<rect x="0" y="0" width="1500" height="2240" rx="3" fill="#081928"/>
+<text x="62" y="80" fill="#f3eee3" font-size="42">舞星   /   星归     ·     探索区地图</text>
+<text x="64" y="132" fill="#93adbf" font-size="22">金色为入口，青色为出口，橙色为机关或音符。带金边的青点需要折返。隐藏房间留给你发现。</text>
+<rect x="47" y="180" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="71" y="222" fill="#ffcf70" font-size="20">C1-01</text>
+<text x="163" y="222" fill="#f3eee3" font-size="23">初灯树洞</text>
+<path d="M270.91215616681455,475L176.1561668145519,421.9230769230769" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M176.1561668145519,421.9230769230769L92,363.0076923076923" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M92,363.0076923076923L179.36823425022183,277.55384615384617" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M270.91215616681455,475L367.2741792369122,416.0846153846154" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M367.2741792369122,416.0846153846154L454,355.5769230769231" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M454,355.5769230769231L364.0621118012422,268" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="258.91215616681455" y="471" width="24" height="8" rx="3" fill="#73e0bf"/>
+<circle cx="270.91215616681455" cy="475" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="164.1561668145519" y="417.9230769230769" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="80" y="359.0076923076923" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="167.36823425022183" y="273.55384615384617" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="355.2741792369122" y="412.0846153846154" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="442" y="351.5769230769231" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="352.0621118012422" y="264" width="24" height="8" rx="3" fill="#ff8e78"/>
+<text x="67" y="531" fill="#93adbf" font-size="18">二段跳取印 · 落回初灯</text>
+<rect x="521" y="180" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="545" y="222" fill="#ffcf70" font-size="20">C1-02</text>
+<text x="637" y="222" fill="#f3eee3" font-size="23">沉钟滩 · 钟楼</text>
+<path d="M745.4396551724138,475L653.3793103448276,424.6613636363636" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M653.3793103448276,424.6613636363636L566,371.5" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M566,371.5L655.5637931034482,319.75" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M655.5637931034482,319.75L745.4396551724138,268" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M745.4396551724138,475L835.9396551724137,423.25" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M835.9396551724137,423.25L928,371.0295454545454" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M928,371.0295454545454L836.251724137931,321.16136363636366" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M836.251724137931,321.16136363636366L745.4396551724138,268" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="733.4396551724138" y="471" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="745.4396551724138" cy="475" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="641.3793103448276" y="420.6613636363636" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="554" y="367.5" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="643.5637931034482" y="315.75" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="823.9396551724137" y="419.25" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="916" y="367.0295454545454" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="824.251724137931" y="317.16136363636366" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="733.4396551724138" y="264" width="24" height="8" rx="3" fill="#73e0bf"/>
+<text x="541" y="531" fill="#93adbf" font-size="18">站到音符旁，轻按扇刃</text>
+<rect x="995" y="180" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="1019" y="222" fill="#ffcf70" font-size="20">C1-03</text>
+<text x="1111" y="222" fill="#f3eee3" font-size="23">折枝谷 · 双径</text>
+<path d="M1402,316.8426966292135L1348.1641025641024,292.42134831460675" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1348.1641025641024,292.42134831460675L1296.1846153846154,268" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1296.1846153846154,268L1244.2051282051282,291.723595505618" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1244.2051282051282,291.723595505618L1190.3692307692309,276.14044943820227" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1190.3692307692309,276.14044943820227L1136.5333333333333,298.23595505617976" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1136.5333333333333,298.23595505617976L1082.3261538461538,313.5865168539326" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1082.3261538461538,313.5865168539326L1040,375.45393258426964" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,375.45393258426964L1087.5241025641026,454.0674157303371" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1087.5241025641026,454.0674157303371L1142.4738461538461,435.4606741573034" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1142.4738461538461,435.4606741573034L1193.1538461538462,456.3932584269663" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1193.1538461538462,456.3932584269663L1246.9897435897435,475" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1246.9897435897435,475L1296.1846153846154,450.57865168539325" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1296.1846153846154,450.57865168539325L1346.3076923076924,475" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1346.3076923076924,475L1402,475" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1402,316.8426966292135L1353.7333333333333,355.2191011235955" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1353.7333333333333,355.2191011235955L1299.897435897436,361.03370786516854" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1299.897435897436,361.03370786516854L1246.0615384615385,362.661797752809" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1246.0615384615385,362.661797752809L1192.225641025641,373.82584269662925" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1192.225641025641,373.82584269662925L1139.3179487179486,385.4550561797753" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1193.1538461538462,456.3932584269663L1139.3179487179486,385.4550561797753" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1348.1641025641024,292.42134831460675L1299.897435897436,361.03370786516854" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1296.1846153846154,268L1246.0615384615385,362.661797752809" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1244.2051282051282,291.723595505618L1192.225641025641,373.82584269662925" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="1390" y="312.8426966292135" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="1402" cy="316.8426966292135" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="1336.1641025641024" y="288.42134831460675" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1284.1846153846154" y="264" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1232.2051282051282" y="287.723595505618" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1178.3692307692309" y="272.14044943820227" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1124.5333333333333" y="294.23595505617976" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1070.3261538461538" y="309.5865168539326" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1028" y="371.45393258426964" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="1075.5241025641026" y="450.0674157303371" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1130.4738461538461" y="431.4606741573034" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1181.1538461538462" y="452.3932584269663" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1234.9897435897435" y="471" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1284.1846153846154" y="446.57865168539325" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1334.3076923076924" y="471" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1341.7333333333333" y="351.2191011235955" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1390" y="471" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="1287.897435897436" y="357.03370786516854" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1234.0615384615385" y="358.661797752809" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="1180.225641025641" y="369.82584269662925" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1127.3179487179486" y="381.4550561797753" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="1015" y="531" fill="#93adbf" font-size="18">向左跃上树冠，或走下根桥</text>
+<rect x="47" y="584" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="71" y="626" fill="#ffcf70" font-size="20">C1-04</text>
+<text x="163" y="626" fill="#f3eee3" font-size="23">雨刻廊 · 灯桥</text>
+<path d="M454,762.5625L379.32167832167835,716.41875" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M379.32167832167835,716.41875L307.1748251748252,672" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M307.1748251748252,672L233.76223776223776,689.25" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M233.76223776223776,689.25L159.08391608391608,726.76875" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M159.08391608391608,726.76875L92,797.0625" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M454,762.5625L372.993006993007,842.34375" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M372.993006993007,842.34375L297.04895104895104,879" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M297.04895104895104,879L223.63636363636363,857.4375" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M223.63636363636363,857.4375L155.03356643356642,831.5625" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M92,797.0625L155.03356643356642,831.5625" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="442" y="758.5625" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="454" cy="762.5625" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="367.32167832167835" y="712.41875" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="295.1748251748252" y="668" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="221.76223776223776" y="685.25" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="147.08391608391608" y="722.76875" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="80" y="793.0625" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="360.993006993007" y="838.34375" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="285.04895104895104" y="875" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="211.63636363636363" y="853.4375" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="143.03356643356642" y="827.5625" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="67" y="935" fill="#93adbf" font-size="18">沿外檐跳跃，或下楼点灯开桥</text>
+<rect x="521" y="584" width="452" height="380" rx="16" fill="#113039"/>
+<text x="545" y="626" fill="#ffcf70" font-size="20">M1</text>
+<text x="637" y="626" fill="#f3eee3" font-size="23">摇篮 · 归枝</text>
+<path d="M746.5265911072363,879L653.4228421970357,827.6068965517242" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M653.4228421970357,827.6068965517242L566,776.6896551724138" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M566,776.6896551724138L649.6355710549259,724.3448275862069" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M649.6355710549259,724.3448275862069L739.2676547515257,672" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M739.2676547515257,672L835.2118570183086,721.4896551724138" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M928,775.2620689655173L835.2118570183086,721.4896551724138" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M839.6303400174368,826.6551724137931L928,775.2620689655173" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M746.5265911072363,879L839.6303400174368,826.6551724137931" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="734.5265911072363" y="875" width="24" height="8" rx="3" fill="#73e0bf"/>
+<circle cx="746.5265911072363" cy="879" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="641.4228421970357" y="823.6068965517242" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="554" y="772.6896551724138" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="637.6355710549259" y="720.3448275862069" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="727.2676547515257" y="668" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="827.6303400174368" y="822.6551724137931" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="916" y="771.2620689655173" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="823.2118570183086" y="717.4896551724138" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="541" y="935" fill="#93adbf" font-size="18">绕过树洞，取星印后落回入口</text>
+<rect x="995" y="584" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="1019" y="626" fill="#ffcf70" font-size="20">C2-01</text>
+<text x="1111" y="626" fill="#f3eee3" font-size="23">萤火渡 · 潮沟</text>
+<path d="M1040,712.3246753246754L1171.3060931899643,712.3246753246754" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1171.3060931899643,712.3246753246754L1245.0035842293908,672" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1245.0035842293908,672L1324.1505376344085,702.6467532467533" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1324.1505376344085,702.6467532467533L1402,749.961038961039" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,712.3246753246754L1111.621505376344,798.3506493506493" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1111.621505376344,798.3506493506493L1176.236559139785,851.0415584415584" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1176.236559139785,851.0415584415584L1249.6745519713263,879" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1249.6745519713263,879L1324.1505376344085,817.1688311688312" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1402,749.961038961039L1324.1505376344085,817.1688311688312" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="1028" y="708.3246753246754" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="1040" cy="712.3246753246754" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="1159.3060931899643" y="708.3246753246754" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1233.0035842293908" y="668" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1312.1505376344085" y="698.6467532467533" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1390" y="745.961038961039" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="1099.621505376344" y="794.3506493506493" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1164.236559139785" y="847.0415584415584" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1237.6745519713263" y="875" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="1312.1505376344085" y="813.1688311688312" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="1015" y="935" fill="#93adbf" font-size="18">冲刺跨沟，或沿低岸绕行</text>
+<rect x="47" y="988" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="71" y="1030" fill="#ffcf70" font-size="20">C2-02</text>
+<text x="163" y="1030" fill="#f3eee3" font-size="23">灰羽庭 · 涡流</text>
+<path d="M272.5207413945278,1283L176.66902030008828,1259.2614678899083" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M176.66902030008828,1259.2614678899083L93.59752868490733,1233.1490825688074" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M93.59752868490733,1233.1490825688074L179.8640776699029,1206.5619266055046" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M179.8640776699029,1206.5619266055046L266.1306266548985,1179.9747706422017" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M266.1306266548985,1179.9747706422017L363.57987643424536,1153.1502293577983" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M363.57987643424536,1153.1502293577983L448.24889673433364,1127.5126146788991" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M448.24889673433364,1127.5126146788991L363.57987643424536,1102.5871559633028" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M272.8402471315093,1076L363.57987643424536,1102.5871559633028" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M272.5207413945278,1283L368.37246248896736,1256.6502293577983" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M368.37246248896736,1256.6502293577983L454,1230.5378440366972" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M454,1230.5378440366972L365.1774051191527,1204.6628440366972" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M266.1306266548985,1179.9747706422017L365.1774051191527,1204.6628440366972" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M266.1306266548985,1179.9747706422017L176.0300088261253,1152.4380733944954" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M176.0300088261253,1152.4380733944954L92,1126.3256880733945" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M92,1126.3256880733945L179.8640776699029,1100.2133027522937" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M179.8640776699029,1100.2133027522937L272.8402471315093,1076" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="260.5207413945278" y="1279" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="272.5207413945278" cy="1283" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="164.66902030008828" y="1255.2614678899083" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="81.59752868490733" y="1229.1490825688074" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="167.8640776699029" y="1202.5619266055046" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="254.1306266548985" y="1175.9747706422017" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="164.0300088261253" y="1148.4380733944954" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="80" y="1122.3256880733945" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="167.8640776699029" y="1096.2133027522937" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="260.8402471315093" y="1072" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="356.37246248896736" y="1252.6502293577983" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="442" y="1226.5378440366972" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="353.1774051191527" y="1200.6628440366972" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="351.57987643424536" y="1149.1502293577983" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="436.24889673433364" y="1123.5126146788991" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="351.57987643424536" y="1098.5871559633028" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="67" y="1339" fill="#93adbf" font-size="18">左侧借风上升 · 右侧沿岩壁跳跃</text>
+<rect x="521" y="988" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="545" y="1030" fill="#ffcf70" font-size="20">C2-03</text>
+<text x="637" y="1030" fill="#f3eee3" font-size="23">镜湖 · 湖心</text>
+<path d="M746.7705956907478,1150.7983193277312L676.8022813688212,1112.5294117647059" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M676.8022813688212,1112.5294117647059L612.339670468948,1076" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M612.339670468948,1076L566,1171.672268907563" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M566,1171.672268907563L630.6920152091254,1208.2016806722688" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M630.6920152091254,1208.2016806722688L687.1254752851711,1248.2100840336134" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M746.7705956907478,1283L687.1254752851711,1248.2100840336134" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M746.7705956907478,1150.7983193277312L814.4448669201521,1110.7899159663866" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M814.4448669201521,1110.7899159663866L880.9721166032953,1076" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M880.9721166032953,1076L928,1171.672268907563" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M928,1171.672268907563L862.8491761723701,1208.2016806722688" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M862.8491761723701,1208.2016806722688L806.4157160963244,1248.2100840336134" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M746.7705956907478,1283L806.4157160963244,1248.2100840336134" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="734.7705956907478" y="1146.7983193277312" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="746.7705956907478" cy="1150.7983193277312" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="664.8022813688212" y="1108.5294117647059" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="600.339670468948" y="1072" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="802.4448669201521" y="1106.7899159663866" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="868.9721166032953" y="1072" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="554" y="1167.672268907563" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="618.6920152091254" y="1204.2016806722688" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="916" y="1167.672268907563" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="850.8491761723701" y="1204.2016806722688" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="734.7705956907478" y="1279" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="675.1254752851711" y="1244.2100840336134" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="794.4157160963244" y="1244.2100840336134" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="541" y="1339" fill="#93adbf" font-size="18">靠近音符，用扇刃选择挑战</text>
+<rect x="995" y="988" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="1019" y="1030" fill="#ffcf70" font-size="20">C2-04</text>
+<text x="1111" y="1030" fill="#f3eee3" font-size="23">眠根 · 冰窟</text>
+<path d="M1040,1224.7532467532467L1115.6794425087107,1173.2272727272727" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1115.6794425087107,1173.2272727272727L1188.331707317073,1124.3896103896104" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1188.331707317073,1124.3896103896104L1258.2090592334496,1076" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1258.2090592334496,1076L1328.338675958188,1119.909090909091" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1328.338675958188,1119.909090909091L1402,1186.6688311688313" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,1224.7532467532467L1114.418118466899,1283" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1114.418118466899,1283L1187.574912891986,1265.974025974026" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1187.574912891986,1265.974025974026L1260.7317073170732,1268.6623376623377" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1260.7317073170732,1268.6623376623377L1327.3296167247386,1232.8181818181818" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1402,1186.6688311688313L1327.3296167247386,1232.8181818181818" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="1028" y="1220.7532467532467" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="1040" cy="1224.7532467532467" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="1103.6794425087107" y="1169.2272727272727" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1176.331707317073" y="1120.3896103896104" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1246.2090592334496" y="1072" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1316.338675958188" y="1115.909090909091" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1390" y="1182.6688311688313" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="1102.418118466899" y="1279" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1175.574912891986" y="1261.974025974026" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="1248.7317073170732" y="1264.6623376623377" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1315.3296167247386" y="1228.8181818181818" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="1015" y="1339" fill="#93adbf" font-size="18">把落冰引到冰墙，或从上层绕过</text>
+<rect x="47" y="1392" width="452" height="380" rx="16" fill="#113039"/>
+<text x="71" y="1434" fill="#ffcf70" font-size="20">M2</text>
+<text x="163" y="1434" fill="#f3eee3" font-size="23">井底 · 绳梯</text>
+<path d="M272.848026868178,1480L176.49706129303107,1519.9473684210527" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M176.49706129303107,1519.9473684210527L92,1579.2631578947369" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M92,1579.2631578947369L177.10495382031905,1630.8315789473684" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M177.10495382031905,1630.8315789473684L273.151973131822,1687" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M272.848026868178,1480L367.07136859781696,1530.6" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M367.07136859781696,1530.6L454,1591.3684210526317" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M454,1591.3684210526317L370.1108312342569,1639.0631578947368" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M273.151973131822,1687L370.1108312342569,1639.0631578947368" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="260.848026868178" y="1476" width="24" height="8" rx="3" fill="#73e0bf"/>
+<circle cx="272.848026868178" cy="1480" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="164.49706129303107" y="1515.9473684210527" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="80" y="1575.2631578947369" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="165.10495382031905" y="1626.8315789473684" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="261.151973131822" y="1683" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="355.07136859781696" y="1526.6" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="442" y="1587.3684210526317" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="358.1108312342569" y="1635.0631578947368" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="67" y="1743" fill="#93adbf" font-size="18">任选一边下井，拉绳返回</text>
+<rect x="521" y="1392" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="545" y="1434" fill="#ffcf70" font-size="20">C3-01</text>
+<text x="637" y="1434" fill="#f3eee3" font-size="23">悬日栈道 · 云桥</text>
+<path d="M928,1480L770.2051282051282,1548.019538188277" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M770.2051282051282,1548.019538188277L703.374358974359,1571.9182948490231" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M703.374358974359,1571.9182948490231L637.2397435897436,1578.5364120781528" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M637.2397435897436,1578.5364120781528L566,1614.9360568383659" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M928,1480L863.025641025641,1568.6092362344582" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M863.025641025641,1568.6092362344582L798.0512820512821,1634.4227353463589" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M798.0512820512821,1634.4227353463589L729.5961538461538,1668.9840142095914" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M729.5961538461538,1668.9840142095914L664.6217948717949,1687" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M664.6217948717949,1687L605.9128205128205,1659.4245115452932" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M566,1614.9360568383659L605.9128205128205,1659.4245115452932" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="916" y="1476" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="928" cy="1480" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="758.2051282051282" y="1544.019538188277" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="691.374358974359" y="1567.9182948490231" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="625.2397435897436" y="1574.5364120781528" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="554" y="1610.9360568383659" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="851.025641025641" y="1564.6092362344582" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="786.0512820512821" y="1630.4227353463589" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="717.5961538461538" y="1664.9840142095914" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="652.6217948717949" y="1683" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="593.9128205128205" y="1655.4245115452932" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="541" y="1743" fill="#93adbf" font-size="18">按住跳跃滑翔 · 低处有回风</text>
+<rect x="995" y="1392" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="1019" y="1434" fill="#ffcf70" font-size="20">C3-02</text>
+<text x="1111" y="1434" fill="#f3eee3" font-size="23">白枝塔 · 双翼</text>
+<path d="M1217.767857142857,1687L1124.0357142857142,1670.0074626865671" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1124.0357142857142,1670.0074626865671L1040,1652.2425373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,1652.2425373134329L1132.1160714285713,1634.4776119402986" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1132.1160714285713,1634.4776119402986L1217.767857142857,1617.4850746268658" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1617.4850746268658L1124.0357142857142,1600.4925373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1124.0357142857142,1600.4925373134329L1040,1583.5" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,1583.5L1128.8839285714287,1566.5074626865671" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1128.8839285714287,1566.5074626865671L1217.767857142857,1548.7425373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1548.7425373134329L1124.0357142857142,1530.9776119402984" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1124.0357142857142,1530.9776119402984L1040,1513.676119402985" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,1513.676119402985L1129.2071428571428,1496.9925373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1480L1129.2071428571428,1496.9925373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1687L1311.5,1670.0074626865671" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1311.5,1670.0074626865671L1395.5357142857142,1653.0149253731342" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1395.5357142857142,1653.0149253731342L1308.267857142857,1634.4776119402986" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1617.4850746268658L1308.267857142857,1634.4776119402986" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1617.4850746268658L1309.8839285714284,1601.2649253731342" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1309.8839285714284,1601.2649253731342L1395.5357142857142,1583.5" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1395.5357142857142,1583.5L1308.267857142857,1566.5074626865671" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1548.7425373134329L1308.267857142857,1566.5074626865671" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1548.7425373134329L1314.732142857143,1530.668656716418" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1314.732142857143,1530.668656716418L1402,1513.3671641791045" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1402,1513.3671641791045L1313.1160714285716,1496.9925373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1217.767857142857,1480L1313.1160714285716,1496.9925373134329" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="1205.767857142857" y="1683" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="1217.767857142857" cy="1687" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="1112.0357142857142" y="1666.0074626865671" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1028" y="1648.2425373134329" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1120.1160714285713" y="1630.4776119402986" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1205.767857142857" y="1613.4850746268658" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1299.5" y="1666.0074626865671" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1383.5357142857142" y="1649.0149253731342" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1296.267857142857" y="1630.4776119402986" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1112.0357142857142" y="1596.4925373134329" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1028" y="1579.5" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1116.8839285714287" y="1562.5074626865671" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1205.767857142857" y="1544.7425373134329" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1205.767857142857" y="1476" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="1297.8839285714284" y="1597.2649253731342" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1383.5357142857142" y="1579.5" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1296.267857142857" y="1562.5074626865671" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1112.0357142857142" y="1526.9776119402984" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1028" y="1509.676119402985" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1117.2071428571428" y="1492.9925373134329" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1302.732142857143" y="1526.668656716418" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1390" y="1509.3671641791045" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1301.1160714285716" y="1492.9925373134329" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="1015" y="1743" fill="#93adbf" font-size="18">沿塔壁向上跳，按住跳跃滑翔</text>
+<rect x="47" y="1796" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="71" y="1838" fill="#ffcf70" font-size="20">C3-03</text>
+<text x="163" y="1838" fill="#f3eee3" font-size="23">月蚀 · 回廊</text>
+<path d="M92,1996.6323529411766L164.1512027491409,1956.6783088235295" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M164.1512027491409,1956.6783088235295L236.3024054982818,1914.8216911764705" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M236.3024054982818,1914.8216911764705L307.20962199312714,1884" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M307.20962199312714,1884L376.87285223367695,1919.7683823529412" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M376.87285223367695,1919.7683823529412L454,1989.0220588235295" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M92,1996.6323529411766L162.90721649484536,2063.6029411764707" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M162.90721649484536,2063.6029411764707L237.54639175257734,2091" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M237.54639175257734,2091L309.4487972508591,2070.832720588235" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M309.4487972508591,2070.832720588235L378.1168384879725,2030.8786764705883" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M454,1989.0220588235295L378.1168384879725,2030.8786764705883" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="80" y="1992.6323529411766" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="92" cy="1996.6323529411766" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="152.1512027491409" y="1952.6783088235295" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="224.3024054982818" y="1910.8216911764705" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="295.20962199312714" y="1880" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="364.87285223367695" y="1915.7683823529412" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="442" y="1985.0220588235295" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="150.90721649484536" y="2059.6029411764707" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="225.54639175257734" y="2087" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="297.4487972508591" y="2066.832720588235" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="366.1168384879725" y="2026.8786764705883" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="67" y="2147" fill="#93adbf" font-size="18">下层弹回金光开门，或绕至屋脊</text>
+<rect x="521" y="1796" width="452" height="380" rx="16" fill="#10273a"/>
+<text x="545" y="1838" fill="#ffcf70" font-size="20">C3-04</text>
+<text x="637" y="1838" fill="#f3eee3" font-size="23">月庭 · 双辉</text>
+<path d="M745.8052805280528,2091L654.7079207920792,2040.0827586206897" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M654.7079207920792,2040.0827586206897L574.0643564356436,1989.6413793103447" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M574.0643564356436,1989.6413793103447L647.539603960396,1937.296551724138" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M647.539603960396,1937.296551724138L566,1891.6137931034482" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M745.8052805280528,2091L833.9158415841584,2037.703448275862" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M833.9158415841584,2037.703448275862L919.9356435643565,1989.1655172413793" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M919.9356435643565,1989.1655172413793L841.3828382838284,1936.8206896551724" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M841.3828382838284,1936.8206896551724L928,1884" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="733.8052805280528" y="2087" width="24" height="8" rx="3" fill="#73e0bf"/>
+<circle cx="745.8052805280528" cy="2091" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="642.7079207920792" y="2036.0827586206897" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="562.0643564356436" y="1985.6413793103447" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="635.539603960396" y="1933.296551724138" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="554" y="1887.6137931034482" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="821.9158415841584" y="2033.703448275862" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="907.9356435643565" y="1985.1655172413793" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="829.3828382838284" y="1932.8206896551724" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="916" y="1880" width="24" height="8" rx="3" fill="#ff8e78"/>
+<text x="541" y="2147" fill="#93adbf" font-size="18">点亮两翼星印 · 回到中庭</text>
+<rect x="995" y="1796" width="452" height="380" rx="16" fill="#113039"/>
+<text x="1019" y="1838" fill="#ffcf70" font-size="20">M3</text>
+<text x="1111" y="1838" fill="#f3eee3" font-size="23">暗河 · 风眼</text>
+<path d="M1040,1946.5549450549452L1112.8475274725274,1907.8846153846155" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1112.8475274725274,1907.8846153846155L1185.4464285714287,1884" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1185.4464285714287,1884L1258.293956043956,1925.7032967032967" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1258.293956043956,1925.7032967032967L1330.3956043956046,1991.6703296703297" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1330.3956043956046,1991.6703296703297L1402,1953.3791208791208" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1040,1946.5549450549452L1116.576923076923,2040.576923076923" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1116.576923076923,2040.576923076923L1189.9217032967033,2091" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1189.9217032967033,2091L1262.0233516483518,2065.978021978022" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1262.0233516483518,2065.978021978022L1333.6277472527472,2032.2362637362637" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1402,1953.3791208791208L1333.6277472527472,2032.2362637362637" fill="none" stroke="#63849a" stroke-width="3"/>
+<rect x="1028" y="1942.5549450549452" width="24" height="8" rx="3" fill="#ffcf70"/>
+<circle cx="1040" cy="1946.5549450549452" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
+<rect x="1100.8475274725274" y="1903.8846153846155" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1173.4464285714287" y="1880" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1246.293956043956" y="1921.7032967032967" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1318.3956043956046" y="1987.6703296703297" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1390" y="1949.3791208791208" width="24" height="8" rx="3" fill="#73e0bf"/>
+<rect x="1104.576923076923" y="2036.576923076923" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1177.9217032967033" y="2087" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1250.0233516483518" y="2061.978021978022" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="1321.6277472527472" y="2028.2362637362637" width="24" height="8" rx="3" fill="#f3eee3"/>
+<text x="1015" y="2147" fill="#93adbf" font-size="18">绕过瀑布，借风升到河岸</text>
+</svg>

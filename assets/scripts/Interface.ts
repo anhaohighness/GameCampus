@@ -79,7 +79,8 @@ export class Interface {
             const [x,y]=pos(i)
             if(!seen.has(i)&&!adjacent.has(i)&&i!==0)continue
             const col=i===at?gold:seen.has(i)?mint:0x74939e
-            this.box(g,x,y,36,16,seen.has(i)?col:navy,1,6,col)
+            this.box(g,x,y,36,16,seen.has(i)?col:0x8ab2c2,1,6)
+            if(!seen.has(i))this.box(g,x,y,29,10,navy,1,4)
             if(at===i)this.diamond(g,x,y-22,7,gold)
             if(seen.has(i)&&i===plan.cache&&record.inner?.found)this.diamond(g,x,y+22,6,mint)
         }
@@ -175,6 +176,8 @@ export class Interface {
     }
     private readout(key:string,text:string,x:number,y:number,w:number,size=19,color=cream,h=36){
         const l=this.field[key]??=this.text(this.status,'',x,y,w,h,size,color)
+        // The same label follows its panel when a note, area or landing changes the layout.
+        if(l.node.position.x!==x-640||l.node.position.y!==360-y)l.node.setPosition(x-640,360-y)
         if(l.string!==text)l.string=text
     }
     padVisible(key:string,s:any){
@@ -294,7 +297,7 @@ export class Interface {
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)
         this.readout('route',route,640,48,232,18,gold)
         const hint=s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
-        const hintY=s.area?155:s.b.bottom<255?615:notes?158:139
+        const hintY=s.area?(notes?155:104):s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
         if(j.touch){

@@ -6,18 +6,8 @@
 <text x="68" y="200" fill="#ffcf70" font-size="19">C1-01</text>
 <text x="68" y="236" fill="#f3eee3" font-size="24">初月径</text>
 <path d="M276 211h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="527.624,214.672 559,209.428 589.74,204.276 559.848,198.94 529.108,194.064 559.53,189.004 589.846,183.76 559,178.746 528.26,174.1 559.106,169.04" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="527.624" cy="214.672" r="6" fill="#ffcf70"/>
-<circle cx="559" cy="209.428" r="2" fill="#f3eee3"/>
-<circle cx="589.74" cy="204.276" r="2" fill="#f3eee3"/>
-<circle cx="559.848" cy="198.94" r="2" fill="#f3eee3"/>
-<circle cx="529.108" cy="194.064" r="2" fill="#f3eee3"/>
-<circle cx="559.53" cy="189.004" r="2" fill="#f3eee3"/>
-<circle cx="589.846" cy="183.76" r="2" fill="#f3eee3"/>
-<circle cx="559" cy="178.746" r="2" fill="#f3eee3"/>
-<circle cx="528.26" cy="174.1" r="2" fill="#f3eee3"/>
-<circle cx="559.106" cy="169.04" r="4" fill="#73e0bf"/>
-<text x="541" y="256" fill="#ffcf70" font-size="18">攀枝</text>
+<path d="M521 201l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="532" y="256" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M842 211h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1074.15,170.696 1044.258,181 1014.154,193.88 1043.94,205.84 1074.892,220.1 1044.788,230.68" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1074.15" cy="170.696" r="6" fill="#ffcf70"/>
@@ -86,14 +76,8 @@
 <circle cx="477.258" cy="457.176" r="4" fill="#73e0bf"/>
 <text x="460" y="502" fill="#ffcf70" font-size="18">越岭</text>
 <path d="M680 457h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="831.15,416.696 801.258,427 771.154,439.88 800.94,451.84 831.892,466.1 801.788,476.68" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="831.15" cy="416.696" r="6" fill="#ffcf70"/>
-<circle cx="801.258" cy="427" r="2" fill="#f3eee3"/>
-<circle cx="771.154" cy="439.88" r="2" fill="#f3eee3"/>
-<circle cx="800.94" cy="451.84" r="2" fill="#f3eee3"/>
-<circle cx="831.892" cy="466.1" r="2" fill="#f3eee3"/>
-<circle cx="801.788" cy="476.68" r="4" fill="#73e0bf"/>
-<text x="784" y="502" fill="#ffcf70" font-size="18">跳落</text>
+<path d="M764 447l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="775" y="502" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M924 457h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1094.624,460.672 1126,455.428 1156.74,450.276 1126.848,444.94 1096.108,440.064 1126.53,435.004 1156.846,429.76 1126,424.746 1095.26,420.1 1126.106,415.04" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1094.624" cy="460.672" r="6" fill="#ffcf70"/>
@@ -125,20 +109,8 @@
 <circle cx="477.894" cy="538.04" r="4" fill="#73e0bf"/>
 <text x="460" y="625" fill="#ffcf70" font-size="18">攀枝</text>
 <path d="M600 580h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="831.468,597.38 800.94,591.952 771.048,586.616 803.378,581.28 771.26,575.944 802.318,570.608 833.906,565.18 802.742,559.936 833.058,554.508 801.788,549.08 770.624,543.79 802.848,538.408" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="831.468" cy="597.38" r="6" fill="#ffcf70"/>
-<circle cx="800.94" cy="591.952" r="2" fill="#f3eee3"/>
-<circle cx="771.048" cy="586.616" r="2" fill="#f3eee3"/>
-<circle cx="803.378" cy="581.28" r="2" fill="#f3eee3"/>
-<circle cx="771.26" cy="575.944" r="2" fill="#f3eee3"/>
-<circle cx="802.318" cy="570.608" r="2" fill="#f3eee3"/>
-<circle cx="833.906" cy="565.18" r="2" fill="#f3eee3"/>
-<circle cx="802.742" cy="559.936" r="2" fill="#f3eee3"/>
-<circle cx="833.058" cy="554.508" r="2" fill="#f3eee3"/>
-<circle cx="801.788" cy="549.08" r="2" fill="#f3eee3"/>
-<circle cx="770.624" cy="543.79" r="2" fill="#f3eee3"/>
-<circle cx="802.848" cy="538.408" r="4" fill="#73e0bf"/>
-<text x="784" y="625" fill="#ffcf70" font-size="18">登塔</text>
+<path d="M764 570l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="775" y="625" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M1004 580h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1096.214,538.27 1125.258,552.438 1155.68,563.524 1126.424,575.346 1095.79,586.064 1126.53,580.82 1157.27,575.668 1127.484,570.424 1095.896,565.134" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1096.214" cy="538.27" r="6" fill="#ffcf70"/>
@@ -156,18 +128,8 @@
 <text x="68" y="692" fill="#73e0bf" font-size="19">M1</text>
 <text x="68" y="728" fill="#f3eee3" font-size="24">遗枝 · 摇篮</text>
 <path d="M356 703h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="591.436,693.792 560.59,688.41 529.214,683.12 560.06,677.738 591.224,672.54 560.272,667.204 528.472,661.96 558.788,676.312 589.74,687.904 559.742,703.176" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="591.436" cy="693.792" r="6" fill="#ffcf70"/>
-<circle cx="560.59" cy="688.41" r="2" fill="#f3eee3"/>
-<circle cx="529.214" cy="683.12" r="2" fill="#f3eee3"/>
-<circle cx="560.06" cy="677.738" r="2" fill="#f3eee3"/>
-<circle cx="591.224" cy="672.54" r="2" fill="#f3eee3"/>
-<circle cx="560.272" cy="667.204" r="2" fill="#f3eee3"/>
-<circle cx="528.472" cy="661.96" r="2" fill="#f3eee3"/>
-<circle cx="558.788" cy="676.312" r="2" fill="#f3eee3"/>
-<circle cx="589.74" cy="687.904" r="2" fill="#f3eee3"/>
-<circle cx="559.742" cy="703.176" r="4" fill="#73e0bf"/>
-<text x="541" y="748" fill="#ffcf70" font-size="18">越岭</text>
+<path d="M521 693l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="532" y="748" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M762 703h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1012.776,694.528 1043.834,689.514 1075.104,684.224 1044.788,679.072 1013.412,674.196 1044.046,669.228 1075.846,663.938 1045.636,680.36 1012.776,694.528" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1012.776" cy="694.528" r="6" fill="#ffcf70"/>
@@ -185,14 +147,8 @@
 <text x="68" y="815" fill="#ffcf70" font-size="19">C2-01</text>
 <text x="68" y="851" fill="#f3eee3" font-size="24">萤火渡</text>
 <path d="M356 826h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="507.15,785.696 477.258,796 447.154,808.88 476.94,820.84 507.892,835.1 477.788,845.68" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="507.15" cy="785.696" r="6" fill="#ffcf70"/>
-<circle cx="477.258" cy="796" r="2" fill="#f3eee3"/>
-<circle cx="447.154" cy="808.88" r="2" fill="#f3eee3"/>
-<circle cx="476.94" cy="820.84" r="2" fill="#f3eee3"/>
-<circle cx="507.892" cy="835.1" r="2" fill="#f3eee3"/>
-<circle cx="477.788" cy="845.68" r="4" fill="#73e0bf"/>
-<text x="460" y="871" fill="#ffcf70" font-size="18">跳落</text>
+<path d="M440 816l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="451" y="871" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M600 826h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="831.786,784.27 802.742,798.438 772.32,809.524 801.576,821.346 832.21,832.064 801.47,826.82 770.73,821.668 800.516,816.424 832.104,811.134" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="831.786" cy="784.27" r="6" fill="#ffcf70"/>
@@ -235,14 +191,8 @@
 <circle cx="445.776" cy="940.528" r="4" fill="#73e0bf"/>
 <text x="460" y="994" fill="#ffcf70" font-size="18">回环</text>
 <path d="M680 949h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="831.15,908.696 801.258,919 771.154,931.88 800.94,943.84 831.892,958.1 801.788,968.68" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="831.15" cy="908.696" r="6" fill="#ffcf70"/>
-<circle cx="801.258" cy="919" r="2" fill="#f3eee3"/>
-<circle cx="771.154" cy="931.88" r="2" fill="#f3eee3"/>
-<circle cx="800.94" cy="943.84" r="2" fill="#f3eee3"/>
-<circle cx="831.892" cy="958.1" r="2" fill="#f3eee3"/>
-<circle cx="801.788" cy="968.68" r="4" fill="#73e0bf"/>
-<text x="784" y="994" fill="#ffcf70" font-size="18">跳落</text>
+<path d="M764 939l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="775" y="994" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M924 949h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1155.786,907.27 1126.742,921.438 1096.32,932.524 1125.576,944.346 1156.21,955.064 1125.47,949.82 1094.73,944.668 1124.516,939.424 1156.104,934.134" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1155.786" cy="907.27" r="6" fill="#ffcf70"/>
@@ -310,18 +260,8 @@
 <circle cx="437.712" cy="1214.68" r="4" fill="#73e0bf"/>
 <text x="419.5" y="1240" fill="#ffcf70" font-size="18">跳落</text>
 <path d="M599 1195h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="712.936,1185.792 682.09,1180.41 650.714,1175.12 681.56,1169.738 712.724,1164.54 681.772,1159.204 649.972,1153.96 680.288,1168.312 711.24,1179.904 681.242,1195.176" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="712.936" cy="1185.792" r="6" fill="#ffcf70"/>
-<circle cx="682.09" cy="1180.41" r="2" fill="#f3eee3"/>
-<circle cx="650.714" cy="1175.12" r="2" fill="#f3eee3"/>
-<circle cx="681.56" cy="1169.738" r="2" fill="#f3eee3"/>
-<circle cx="712.724" cy="1164.54" r="2" fill="#f3eee3"/>
-<circle cx="681.772" cy="1159.204" r="2" fill="#f3eee3"/>
-<circle cx="649.972" cy="1153.96" r="2" fill="#f3eee3"/>
-<circle cx="680.288" cy="1168.312" r="2" fill="#f3eee3"/>
-<circle cx="711.24" cy="1179.904" r="2" fill="#f3eee3"/>
-<circle cx="681.242" cy="1195.176" r="4" fill="#73e0bf"/>
-<text x="662.5" y="1240" fill="#ffcf70" font-size="18">越岭</text>
+<path d="M642.5 1185l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="653.5" y="1240" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M762 1195h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="953.286,1153.27 924.242,1167.438 893.82,1178.524 923.076,1190.346 953.71,1201.064 922.97,1195.82 892.23,1190.668 922.016,1185.424 953.604,1180.134" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="953.286" cy="1153.27" r="6" fill="#ffcf70"/>
@@ -354,17 +294,8 @@
 <text x="68" y="1307" fill="#73e0bf" font-size="19">M2</text>
 <text x="68" y="1343" fill="#f3eee3" font-size="24">井底 · 家书</text>
 <path d="M276 1318h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="588.786,1276.27 559.742,1290.438 529.32,1301.524 558.576,1313.346 589.21,1324.064 558.47,1318.82 527.73,1313.668 557.516,1308.424 589.104,1303.134" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="588.786" cy="1276.27" r="6" fill="#ffcf70"/>
-<circle cx="559.742" cy="1290.438" r="2" fill="#f3eee3"/>
-<circle cx="529.32" cy="1301.524" r="2" fill="#f3eee3"/>
-<circle cx="558.576" cy="1313.346" r="2" fill="#f3eee3"/>
-<circle cx="589.21" cy="1324.064" r="2" fill="#f3eee3"/>
-<circle cx="558.47" cy="1318.82" r="2" fill="#f3eee3"/>
-<circle cx="527.73" cy="1313.668" r="2" fill="#f3eee3"/>
-<circle cx="557.516" cy="1308.424" r="2" fill="#f3eee3"/>
-<circle cx="589.104" cy="1303.134" r="4" fill="#73e0bf"/>
-<text x="541" y="1363" fill="#ffcf70" font-size="18">探井</text>
+<path d="M521 1308l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="532" y="1363" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M842 1318h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1074.15,1277.696 1044.258,1288 1014.154,1300.88 1043.94,1312.84 1074.892,1327.1 1044.788,1337.68" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1074.15" cy="1277.696" r="6" fill="#ffcf70"/>
@@ -394,18 +325,8 @@
 <circle cx="477.152" cy="1399.408" r="4" fill="#73e0bf"/>
 <text x="460" y="1486" fill="#ffcf70" font-size="18">登塔</text>
 <path d="M600 1441h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="769.564,1431.792 800.41,1426.41 831.786,1421.12 800.94,1415.738 769.776,1410.54 800.728,1405.204 832.528,1399.96 802.212,1414.312 771.26,1425.904 801.258,1441.176" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="769.564" cy="1431.792" r="6" fill="#ffcf70"/>
-<circle cx="800.41" cy="1426.41" r="2" fill="#f3eee3"/>
-<circle cx="831.786" cy="1421.12" r="2" fill="#f3eee3"/>
-<circle cx="800.94" cy="1415.738" r="2" fill="#f3eee3"/>
-<circle cx="769.776" cy="1410.54" r="2" fill="#f3eee3"/>
-<circle cx="800.728" cy="1405.204" r="2" fill="#f3eee3"/>
-<circle cx="832.528" cy="1399.96" r="2" fill="#f3eee3"/>
-<circle cx="802.212" cy="1414.312" r="2" fill="#f3eee3"/>
-<circle cx="771.26" cy="1425.904" r="2" fill="#f3eee3"/>
-<circle cx="801.258" cy="1441.176" r="4" fill="#73e0bf"/>
-<text x="784" y="1486" fill="#ffcf70" font-size="18">越岭</text>
+<path d="M764 1431l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="775" y="1486" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M1004 1441h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1155.15,1400.696 1125.258,1411 1095.154,1423.88 1124.94,1435.84 1155.892,1450.1 1125.788,1460.68" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1155.15" cy="1400.696" r="6" fill="#ffcf70"/>
@@ -433,20 +354,8 @@
 <circle cx="478.106" cy="1522.04" r="4" fill="#73e0bf"/>
 <text x="460" y="1609" fill="#ffcf70" font-size="18">攀枝</text>
 <path d="M680 1564h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="772.532,1581.38 803.06,1575.952 832.952,1570.616 800.622,1565.28 832.74,1559.944 801.682,1554.608 770.094,1549.18 801.258,1543.936 770.942,1538.508 802.212,1533.08 833.376,1527.79 801.152,1522.408" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="772.532" cy="1581.38" r="6" fill="#ffcf70"/>
-<circle cx="803.06" cy="1575.952" r="2" fill="#f3eee3"/>
-<circle cx="832.952" cy="1570.616" r="2" fill="#f3eee3"/>
-<circle cx="800.622" cy="1565.28" r="2" fill="#f3eee3"/>
-<circle cx="832.74" cy="1559.944" r="2" fill="#f3eee3"/>
-<circle cx="801.682" cy="1554.608" r="2" fill="#f3eee3"/>
-<circle cx="770.094" cy="1549.18" r="2" fill="#f3eee3"/>
-<circle cx="801.258" cy="1543.936" r="2" fill="#f3eee3"/>
-<circle cx="770.942" cy="1538.508" r="2" fill="#f3eee3"/>
-<circle cx="802.212" cy="1533.08" r="2" fill="#f3eee3"/>
-<circle cx="833.376" cy="1527.79" r="2" fill="#f3eee3"/>
-<circle cx="801.152" cy="1522.408" r="4" fill="#73e0bf"/>
-<text x="784" y="1609" fill="#ffcf70" font-size="18">登塔</text>
+<path d="M764 1554l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="775" y="1609" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M924 1564h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1094.624,1567.672 1126,1562.4279999999999 1156.74,1557.276 1126.848,1551.94 1096.108,1547.064 1126.53,1542.004 1156.846,1536.76 1126,1531.746 1095.26,1527.1 1126.106,1522.04" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1094.624" cy="1567.672" r="6" fill="#ffcf70"/>
@@ -486,20 +395,8 @@
 <circle cx="648.276" cy="1678.528" r="4" fill="#73e0bf"/>
 <text x="662.5" y="1732" fill="#ffcf70" font-size="18">回环</text>
 <path d="M842 1687h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="894.032,1704.38 924.56,1698.952 954.452,1693.616 922.122,1688.28 954.24,1682.944 923.182,1677.608 891.594,1672.18 922.758,1666.936 892.442,1661.508 923.712,1656.08 954.876,1650.79 922.652,1645.408" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="894.032" cy="1704.38" r="6" fill="#ffcf70"/>
-<circle cx="924.56" cy="1698.952" r="2" fill="#f3eee3"/>
-<circle cx="954.452" cy="1693.616" r="2" fill="#f3eee3"/>
-<circle cx="922.122" cy="1688.28" r="2" fill="#f3eee3"/>
-<circle cx="954.24" cy="1682.944" r="2" fill="#f3eee3"/>
-<circle cx="923.182" cy="1677.608" r="2" fill="#f3eee3"/>
-<circle cx="891.594" cy="1672.18" r="2" fill="#f3eee3"/>
-<circle cx="922.758" cy="1666.936" r="2" fill="#f3eee3"/>
-<circle cx="892.442" cy="1661.508" r="2" fill="#f3eee3"/>
-<circle cx="923.712" cy="1656.08" r="2" fill="#f3eee3"/>
-<circle cx="954.876" cy="1650.79" r="2" fill="#f3eee3"/>
-<circle cx="922.652" cy="1645.408" r="4" fill="#73e0bf"/>
-<text x="905.5" y="1732" fill="#ffcf70" font-size="18">登塔</text>
+<path d="M885.5 1677l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="896.5" y="1732" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M1005 1687h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1196.286,1645.27 1167.242,1659.438 1136.82,1670.524 1166.076,1682.346 1196.71,1693.064 1165.97,1687.82 1135.23,1682.668 1165.016,1677.424 1196.604,1672.134" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1196.286" cy="1645.27" r="6" fill="#ffcf70"/>
@@ -529,20 +426,8 @@
 <circle cx="445.776" cy="1801.528" r="4" fill="#73e0bf"/>
 <text x="460" y="1855" fill="#ffcf70" font-size="18">回环</text>
 <path d="M680 1810h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="772.532,1827.38 803.06,1821.952 832.952,1816.616 800.622,1811.28 832.74,1805.944 801.682,1800.608 770.094,1795.18 801.258,1789.936 770.942,1784.508 802.212,1779.08 833.376,1773.79 801.152,1768.408" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="772.532" cy="1827.38" r="6" fill="#ffcf70"/>
-<circle cx="803.06" cy="1821.952" r="2" fill="#f3eee3"/>
-<circle cx="832.952" cy="1816.616" r="2" fill="#f3eee3"/>
-<circle cx="800.622" cy="1811.28" r="2" fill="#f3eee3"/>
-<circle cx="832.74" cy="1805.944" r="2" fill="#f3eee3"/>
-<circle cx="801.682" cy="1800.608" r="2" fill="#f3eee3"/>
-<circle cx="770.094" cy="1795.18" r="2" fill="#f3eee3"/>
-<circle cx="801.258" cy="1789.936" r="2" fill="#f3eee3"/>
-<circle cx="770.942" cy="1784.508" r="2" fill="#f3eee3"/>
-<circle cx="802.212" cy="1779.08" r="2" fill="#f3eee3"/>
-<circle cx="833.376" cy="1773.79" r="2" fill="#f3eee3"/>
-<circle cx="801.152" cy="1768.408" r="4" fill="#73e0bf"/>
-<text x="784" y="1855" fill="#ffcf70" font-size="18">登塔</text>
+<path d="M764 1800l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="775" y="1855" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M924 1810h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1093.564,1800.792 1124.41,1795.41 1155.786,1790.12 1124.94,1784.738 1093.776,1779.54 1124.728,1774.204 1156.528,1768.96 1126.212,1783.312 1095.26,1794.904 1125.258,1810.176" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1093.564" cy="1800.792" r="6" fill="#ffcf70"/>
@@ -561,20 +446,8 @@
 <text x="68" y="1922" fill="#73e0bf" font-size="19">M3</text>
 <text x="68" y="1958" fill="#f3eee3" font-size="24">暗河 · 告别</text>
 <path d="M356 1933h-80m13 -11l-13 11l13 11" stroke="#73e0bf" stroke-linecap="round" stroke-width="4" fill="none"/>
-<polyline points="529.532,1950.38 560.06,1944.952 589.952,1939.616 557.622,1934.28 589.74,1928.944 558.682,1923.608 527.094,1918.18 558.258,1912.936 527.942,1907.508 559.212,1902.08 590.376,1896.79 558.152,1891.408" stroke="#83afc7" stroke-width="2.5" fill="none"/>
-<circle cx="529.532" cy="1950.38" r="6" fill="#ffcf70"/>
-<circle cx="560.06" cy="1944.952" r="2" fill="#f3eee3"/>
-<circle cx="589.952" cy="1939.616" r="2" fill="#f3eee3"/>
-<circle cx="557.622" cy="1934.28" r="2" fill="#f3eee3"/>
-<circle cx="589.74" cy="1928.944" r="2" fill="#f3eee3"/>
-<circle cx="558.682" cy="1923.608" r="2" fill="#f3eee3"/>
-<circle cx="527.094" cy="1918.18" r="2" fill="#f3eee3"/>
-<circle cx="558.258" cy="1912.936" r="2" fill="#f3eee3"/>
-<circle cx="527.942" cy="1907.508" r="2" fill="#f3eee3"/>
-<circle cx="559.212" cy="1902.08" r="2" fill="#f3eee3"/>
-<circle cx="590.376" cy="1896.79" r="2" fill="#f3eee3"/>
-<circle cx="558.152" cy="1891.408" r="4" fill="#73e0bf"/>
-<text x="541" y="1978" fill="#ffcf70" font-size="18">登塔</text>
+<path d="M521 1923l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>
+<text x="532" y="1978" fill="#73e0bf" font-size="18">探索区</text>
 <path d="M762 1933h80m-13 -11l13 11l-13 11" stroke="#f3eee3" stroke-linecap="round" stroke-width="4" fill="none"/>
 <polyline points="1012.776,1924.528 1043.834,1919.514 1075.104,1914.224 1044.788,1909.072 1013.412,1904.196 1044.046,1899.228 1075.846,1893.938 1045.636,1910.36 1012.776,1924.528" stroke="#83afc7" stroke-width="2.5" fill="none"/>
 <circle cx="1012.776" cy="1924.528" r="6" fill="#ffcf70"/>
