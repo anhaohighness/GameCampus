@@ -158,10 +158,14 @@ export class Forest {
         }
         if(!s)return
         const c=s.cam
-        const zoom=tilt?1.035:1
+        const push=settings.shake&&!settings.reduced&&c.waveTime?
+            c.waveGain*Math.sin(Math.PI*(1-c.waveTime/480)**.65):0
+        const zoom=(tilt?1.035:1)+push
+        const focusX=push*s.axis*Math.max(-580,Math.min(580,c.waveX-c.scrollX-640))
+        const focusY=push*Math.max(-310,Math.min(310,c.waveY-c.scrollY-360))
         this.root.setScale(s.axis*zoom,zoom,1)
         const amp=settings.shake&&!settings.reduced&&c.rumble?c.power*Math.min(1,c.rumble/80):0
-        this.root.setPosition((tilt?.x||0)+amp*1100*Math.sin(c.rumble),(tilt?.y||0)+amp*620*Math.cos(c.rumble*2))
+        this.root.setPosition((tilt?.x||0)-focusX+amp*1100*Math.sin(c.rumble),(tilt?.y||0)+focusY+amp*620*Math.cos(c.rumble*2))
         for(const [a,n] of this.live)if(a.dead)this.remove(a,n)
         for(const a of s.actors){
             let n=this.live.get(a)

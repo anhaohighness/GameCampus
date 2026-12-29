@@ -19,8 +19,8 @@ export function facing(dx:number,previous=-1){
 }
 const beats=[6,13,3,5,7,9,6,4,3,7]
 export function animate(img,k,face,phase,t,x,y,width,height,angle=0){
- const row=phase==='hurt'?3:phase==='mark'||phase==='chain'?1:
-  phase==='strike'||phase==='follow'?2:Math.floor(t*beats[k])%2===0?-1:0
+ const row=phase==='hurt'?3:phase==='read'||phase==='mark'||phase==='chain'?1:
+  phase==='counter'||phase==='strike'||phase==='follow'?2:Math.floor(t*beats[k])%2===0?-1:0
  const sheet=Math.floor(k/5),slot=row*5+k%5
  img.pose=row<0?16+k:34+sheet*20+slot
  let w=width,h=height
@@ -73,7 +73,8 @@ function animateKnight(m,t,angle){
  const k=m.kind,phase=m.phase,u=1-Math.max(0,m.timer/m.span)
  let pose=Math.floor((t+m.i)*(phase==='return'?6:2.6))%2
  if(phase==='hurt')pose=5
- else if(phase==='mark')pose=2
+ else if(phase==='mark'||phase==='read')pose=2
+ else if(phase==='counter')pose=k===4?3:4
  else if(phase==='strike')pose=k===4?(u<.12?3:4):(u<.32?2:3)
  else if(phase==='chain')pose=k===4?2:4
  else if(phase==='follow')pose=k===4?3:4
@@ -82,7 +83,7 @@ function animateKnight(m,t,angle){
 }
 export function resetEnemy(m){
  m.hp=m.maxHp;m.touchLock=0
- Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],wounded:false})
+ Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],wounded:false,move:'',usedSpecial:false,guardFlash:0})
  m.img.clearTint().setPosition(m.x,m.y).setAngle(0).setFlipX(false)
  if(m.knight)knightPose(m.img,m.kind,0,m.face,m.x,m.y)
  else m.img.pose=16+m.kind
@@ -91,8 +92,11 @@ export function resetEnemy(m){
 function enter(m,name,span){
  m.phase=name;m.timer=m.span=span/m.speed;m.sx=m.px;m.sy=m.py
 }
+export function braced(m){
+ return !!m.knight&&['mark','read','chain'].includes(m.phase)
+}
 export function stagger(m,sourceX){
- m.wounded=true;m.face=facing(sourceX-m.px,m.face)
+ m.move='';m.wounded=true;m.face=facing(sourceX-m.px,m.face)
  m.bolts=[]
  enter(m,'hurt',.38)
 }
@@ -141,17 +145,140 @@ function combo(m,g,a,x,y,bottom,damage){
  if(a>=1)enter(m,warn?'follow':'rest',warn?(k===7?.65:.36):1.04)
 }
 
+// Sample distance, elevation and horizontal movement just once. Commit to the
+// warning until recovery. An alternate move cannot repeat on the next turn.
+const moves=['vault','sidestep','roots','lash','spines','snare','flare','vortex','fault','intercept']
+const recovery=[1.08,.83,1.16,.95,1.24,.96,1.1,1,.99,.86]
+export function selectMove(m,b){
+ const k=m.kind,dx=b.center.x-m.px,dist=Math.abs(dx),above=m.py-b.center.y,v=b.velocity.x
+ if(m.usedSpecial)return ''
+ const react=[
+  above>64&&dist<157,                       // amberhorn intercepts a jump
+  dx*v<0&&Math.abs(v)>205&&dist<205,       // bee sidesteps an approach
+  dist<102&&Math.abs(above)<104,            // bloom protects its roots
+  dist>211&&Math.abs(above)<54,            // frog reaches a distant landing
+  above>58&&dist<204,                      // brambleback fires into the air
+  dist>142&&Math.abs(above)<150,           // spider traps a side approach
+  above>55&&dist<260,                      // newt breathes up the slope
+  dist>230,                                // jelly leaves a stationary vortex
+  dist>246&&Math.abs(above)<90,            // stone guard fractures the path
+  Math.abs(v)>215&&dist>180                // owl leads a moving target
+ ]
+ return react[k]?moves[k]:''
+}
+function telegraph(m,b,move){
+ m.move=move
+ m.usedSpecial=true
+ const x=b.center.x,y=b.center.y,k=m.kind
+ m.tx=x;m.ty=y
+ if(k===0){m.tx=clamp(x,m.l.x+28,m.l.x+m.l.w-28);m.ty=m.py}
+ if(k===1){m.tx=clamp(m.px-m.face*87,48,m.x+100);m.ty=Math.max(80,m.py-54)}
+ if(k===3){m.tx=m.px+324*m.face;m.ty=m.py}
+ if(k===6){m.tx=m.px+203*m.face;m.ty=m.py-154}
+ if(k===9){m.tx=clamp(x+clamp(b.velocity.x*.32,-117,117),m.px-505,m.px+505)}
+ m.aim=Math.atan2(m.ty-m.py,m.tx-m.px)
+ m.rays=k===4?[-.92,-.46,0].map(q=>-Math.PI/2+(.34+q)*m.face):
+  k===5?[-.21,.21].map(q=>m.aim+q):k===9?[m.aim,m.aim+.26*m.face]:[]
+ if(k===1)m.rays=[Math.atan2(y-m.ty,x-m.tx)]
+ m.fired=0;m.connected=false
+ enter(m,'read',.82)
+ m.span=m.timer=Math.max(.55,m.span)
+}
+function special(m,b,g,a,damage){
+ const warn=m.phase==='read',k=m.kind,dir=m.face,wave=Math.sin(a*Math.PI)
+ const {x,y}=b.center,ox=m.x0,oy=m.y0,base=m.l.y
+ const c=warn?0xff9965:fauna[k][7]
+ let angle=dir*(warn?-15*a:17*wave)
+ const hit=()=>{if(!warn&&!m.connected){m.connected=true;damage()}}
+ const line=(x,y,u,v,width=3)=>g.lineStyle(width,c,warn?.8:.95).lineBetween(x,y,u,v)
+ const flash=(u,v,r)=>g.lineStyle(2,c,.9).strokeCircle(u,v,r)
+ // The tells and hit checks share the same locked endpoints.
+ if(k===0){
+  let u=ox,v=oy
+  if(warn)for(let i=1;i<=14;i++){
+   const t=i/14,nx=ox+(m.tx-ox)*t,ny=oy-131*Math.sin(t*Math.PI)
+   line(u,v,nx,ny,2);u=nx;v=ny
+  }
+  else{
+   m.px=ox+(m.tx-ox)*a;m.py=oy-131*wave
+   angle=dir*(a-.5)*74
+   line(m.px-dir*30,m.py+21,m.px+dir*23,m.py-24,6)
+   if(Math.hypot(x-m.px,y-m.py)<49)hit()
+  }
+ }else if(k===2||k===8){
+  const n=k===2?1:3
+  for(let i=0;i<n;i++){
+   const edge=dir>0?m.l.x+m.l.w-ox:ox-m.l.x
+   const step=Math.min(105,edge/3.5)
+   const px=k===2?ox:ox+dir*step*(1+i),r=k===2?107:Math.min(48,step*.5)
+   const t=k===2?a:a*2-i*.5
+   if(t>1&&!warn)continue
+   if(warn||t<0){
+    g.fillStyle(c,.18).fillEllipse(px,base-5,r*2,20)
+    line(px-r,base-7,px+r,base-7)
+    for(let j=-1;j<=1;j++)line(px+j*r*.67,base-20,px+j*r*.67,base-7)
+   }else{
+    const height=(k===2?84:73)*Math.sin(t*Math.PI)
+    for(let j=-2;j<=2;j++){
+     const u=px+j*r*.39
+     g.fillStyle(c,.82).fillTriangle(u-r*.21,base,u+dir*6,base-height,u+r*.21,base)
+     line(u,base-2,u,base-height*.78,2)
+    }
+    if(Math.abs(x-px)<r&&b.bottom>base-height&&y<base)hit()
+   }
+  }
+  angle=dir*(warn?-19*a:25*wave)
+ }else if(k===3||k===6){
+  const u=warn?1:Math.min(1,wave*1.55),vx=(m.tx-ox)*u,vy=(m.ty-oy)*u
+  const r=k===3?23:32
+  line(ox,oy,ox+vx,oy+vy,warn?2:k===3?8:29)
+  flash(ox+vx,oy+vy,warn?15:10)
+  if(!warn){
+   g.lineStyle(3,0xffed9e).lineBetween(ox,oy,ox+vx,oy+vy)
+   const q=clamp(((x-ox)*vx+(y-oy)*vy)/Math.max(1,vx*vx+vy*vy),0,1)
+   if(Math.hypot(x-ox-q*vx,y-oy-q*vy)<r)hit()
+  }
+  angle=dir*(k===3?6:-28)*u
+ }else if(k===7){
+  const radius=warn?90:90*(1-a)
+  flash(m.tx,m.ty,radius)
+  for(let i=0;i<6;i++){
+   const v=i*Math.PI/3+a*4
+   g.fillStyle(c).fillCircle(m.tx+radius*Math.cos(v),m.ty+radius*Math.sin(v),warn?3:7)
+  }
+  if(Math.abs(Math.hypot(x-m.tx,y-m.ty)-radius)<19)hit()
+  m.py=oy-(warn?18*a:18+wave*21)
+ }else{
+  if(k===1){
+   const t=warn?a*a:1
+   m.px=ox+(m.tx-ox)*t;m.py=oy+(m.ty-oy)*t
+   angle=-dir*(warn?31:13)*wave
+  }
+  const px=k===1?m.tx:ox,py=k===1?m.ty:oy
+  for(let j=m.fired;j<m.rays.length;j++){
+   const v=m.rays[j],r=k===9?490:260
+   line(px,py,px+Math.cos(v)*r,py+Math.sin(v)*r,2)
+   if(!warn&&a>=j*.28){fire(m,v,k===1?452:k===9?406:337);m.fired++}
+  }
+ }
+ if(a>=1){
+  if(warn)enter(m,'counter',[.56,.35,.54,.45,.58,.52,.83,.84,1.12,.66][k])
+  else{m.move='';enter(m,'rest',recovery[k])}
+ }
+ return angle
+}
+
 export const fauna=[
- ['金角甲','Amberhorn','枫林 · 冲锋后扬角，越过它再拉开。','Maple wood · Vault the charge, then avoid the rising horn.',32,88,64,0xffbc4d],
- ['紫针蜂','Violet Sting','树冠 · 俯冲后补一针，避开第二条红线。','Canopy · Sidestep the dive and the follow-up sting.',141,77,77,0xb489ff],
- ['焰盏花','Ember Bloom','林缘 · 单发接双花种，避开扇面或挥刃。','Woodland edge · One seed, then a two-shot volley. Slash or evade.',41,86,81,0xff7559],
- ['翡翠蛙','Jade Frog','雨岸 · 落地后吐舌，跳过舌尖。','Wet banks · Dodge the leap, then jump over its tongue.',31,88,62,0x57f4ad],
- ['棘背兽','Brambleback','晶窟 · 滚回原位再撒棘刺，留意间隙。','Grotto · It rolls back and fans out three spines.',38,82,76,0xff9b45],
- ['垂霜蛛','Rime Spider','冰壁 · 落地后射出双丝，离开夹角。','Ice walls · Two silk darts follow its drop.',166,92,77,0x98deff],
- ['炽尾螈','Cinder Newt','热泉 · 喷火后追加慢火球，别急着落地。','Hot springs · A slow cinder follows its flame jet.',38,91,77,0xff7442],
- ['风灯水母','Gale Bell','云海 · 风环先扩后收，留一次冲刺。','Cloud sea · Save a dash for the returning ring.',134,68,81,0x7ed8ff],
- ['岩卫','Stone Guard','山脊 · 震波后脚下突岩，移出标记。','Ridge · Jump the shockwave and leave the marked ground.',42,106,83,0xd7bd8c],
- ['望月枭','Moon Owl','月渡 · 瞄准两发再射扇形羽刃，钻空隙。','Moon crossing · Two shots, then a fan of quills. Slip through.',152,98,82,0xc4acff]
+ ['金角甲','Amberhorn','跳到头顶会被挑起，诱它扑空再快斩。','Baits high jumps with a vault. Strike after landing.',32,88,64,0xffbc4d],
+ ['紫针蜂','Violet Sting','迎面跑近会引它后撤射针，见红线换向。','It retreats and stings a rushing target. Reverse after lock.',141,77,77,0xb489ff],
+ ['焰盏花','Ember Bloom','贴近会冒出根刺，跳过后再近身。','The roots erupt at close range. Jump, then cut.',41,86,81,0xff7559],
+ ['翡翠蛙','Jade Frog','远处先吐长舌，贴近则起跳追击。','Jump its long tongue at range. Dodge the leap up close.',31,88,62,0x57f4ad],
+ ['棘背兽','Brambleback','对空撒刺，贴地绕背。蓝盾挡正面快斩。','Stay low against spines. Flank the blue guard.',38,82,76,0xff9b45],
+ ['垂霜蛛','Rime Spider','侧面接近会引出双丝，留在两线之间。','Approach from the side, then slip between the two silk lines.',166,92,77,0x98deff],
+ ['炽尾螈','Cinder Newt','见你跃起会仰头喷火，回到地面避开。','It angles fire at jumpers. Drop below the jet.',38,91,77,0xff7442],
+ ['风灯水母','Gale Bell','隔远锁定风眼，快离开收缩的风环。','At range the ring closes on your last position. Move out.',134,68,81,0x7ed8ff],
+ ['岩卫','Stone Guard','隔远连震三次，朝震波来路跳。蓝盾可绕背。','Vault the three distant ruptures. Flank its blue guard.',42,106,83,0xd7bd8c],
+ ['望月枭','Moon Owl','会预判奔跑方向，见羽线后急停或折返。','Leads a running target. Brake or reverse after the lines appear.',152,98,82,0xc4acff]
 ] as const
 
 export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
@@ -166,13 +293,29 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
    m.py=m.y+(f[4]>100?14*Math.sin(t*3+m.i):0)
    squash=.03*Math.sin(t*4+m.i)
    if(d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
-    m.tx=clamp(x+b.velocity.x*.15,m.x-360,m.x+360);m.ty=clamp(y,90,l.y-25)
-    if([0,4,6].includes(k)){m.tx=m.x+m.face*Math.min(270,l.w*.36);m.ty=m.y}
-    if(k===3){m.tx=clamp(m.tx,l.x+35,l.x+l.w-35);m.ty=m.y}
-    if(k===5||k===8){m.tx=m.x;m.ty=l.y-32}
-    if([1,2,3,9].includes(k)&&Math.abs(x-m.px)>5&&(m.tx-m.px)*m.face<0)m.tx=x
-    if(m.tx!==m.px)m.face=Math.sign(m.tx-m.px)
-    phase('mark',k===4?.77:.62)
+    const move=selectMove(m,b)
+    if(move){
+     m.x0=m.px;m.y0=m.py
+     telegraph(m,b,move)
+    }else{
+    m.usedSpecial=false
+     m.tx=clamp(x+b.velocity.x*.15,m.x-360,m.x+360);m.ty=clamp(y,90,l.y-25)
+     if([0,4,6].includes(k)){m.tx=m.x+m.face*Math.min(270,l.w*.36);m.ty=m.y}
+     if(k===3){m.tx=clamp(m.tx,l.x+35,l.x+l.w-35);m.ty=m.y}
+     if(k===5||k===8){m.tx=m.x;m.ty=l.y-32}
+     if([1,2,3,9].includes(k)&&Math.abs(x-m.px)>5&&(m.tx-m.px)*m.face<0)m.tx=x
+     if(m.tx!==m.px)m.face=Math.sign(m.tx-m.px)
+     phase('mark',k===4?.77:.62)
+    }
+   }
+  }else if(m.phase==='read'||m.phase==='counter'){
+   const windup=m.phase==='read'
+   angle=special(m,b,g,a,damage)
+   squash=windup?.21*a:-.1*wave
+   if(windup){
+    const cy=m.py-f[6]*(m.size||1)*.54-14
+    g.lineStyle(3,0xffdc91).lineBetween(m.px,cy-9,m.px,cy)
+    g.fillStyle(0xffdc91).fillCircle(m.px,cy+6,2.5)
    }
   }else if(m.phase==='mark'){
    squash=.2*a
@@ -228,7 +371,12 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
    if(a>=1)phase('return',.46)
   }else if(m.phase==='rest'){
    m.face=facing(x-m.px,m.face)
-   squash=.08
+   squash=.08+.05*wave
+   angle=m.face*9*wave
+   if(m.timer>.18){
+    const u=m.px,v=m.py-f[6]*(m.size||1)*.55-10
+    g.lineStyle(2,0xffdf80,.95).lineBetween(u-7,v-4,u,v+3).lineBetween(u,v+3,u+7,v-4)
+   }
    if(a>=1)phase('return',.58)
   }else{
    m.face=facing(Math.abs(m.x-m.sx)<5?x-m.px:m.x-m.sx,m.face)
@@ -239,18 +387,30 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
   for(const p of m.bolts){
    p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt
    if(blocked?.(p)){p.life=0;continue}
-   g.fillStyle(f[7]).fillCircle(p.x,p.y,13).fillStyle(0xffeda7).fillCircle(p.x,p.y,7)
+   const dx=p.vx*.045,dy=p.vy*.045
+   g.lineStyle(5,f[7],.68).lineBetween(p.x,p.y,p.x-dx,p.y-dy)
+   if(k===9||k===1||k===4){
+    g.fillStyle(f[7]).fillTriangle(p.x+dx*.68,p.y+dy*.68,p.x-dx-dy*.46,p.y-dy+dx*.46,p.x-dx+dy*.46,p.y-dy-dx*.46)
+   }else g.fillStyle(f[7]).fillCircle(p.x,p.y,12)
+   g.fillStyle(0xffeda7).fillCircle(p.x,p.y,6)
    if(Math.hypot(p.x-x,p.y-y)<31){damage();p.life=0}
   }
   m.bolts=m.bolts.filter(p=>p.life>0)
   if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
-  if(m.knight)animateKnight(m,t,angle)
+  if(m.knight){
+   animateKnight(m,t,angle)
+   m.guardFlash=Math.max(0,m.guardFlash-dt)
+   if(braced(m)){
+    const u=m.px+m.face*54,v=m.py,r=m.guardFlash>0?8:4
+    g.lineStyle(r,m.guardFlash>0?0xffffff:0x90e9ff,.95).lineBetween(u,v-33,u+10*m.face,v).lineBetween(u+10*m.face,v,u,v+33)
+   }
+  }
   else animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
   if(m.hp<m.maxHp||m.knight){
    const y=m.img.y-m.img.displayHeight/2-13
    for(let i=0;i<6;i++)g.fillStyle(i<m.hp/m.maxHp*6?0xffc560:0x344971).fillCircle(m.px-20+i*8,y,3)
   }
   m.img.setTint(m.phase==='hurt'&&a<.44?0xff9981:0xffffff)
-  m.aura?.setPosition(m.px,m.py).setAlpha(m.phase==='mark'||m.phase==='chain'?.88:.36)
+  m.aura?.setPosition(m.px,m.py).setAlpha(m.phase==='read'||m.phase==='mark'||m.phase==='chain'?.88:.36)
   return contact
 }

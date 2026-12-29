@@ -1,4 +1,4 @@
-import { grade, fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
+import { braced, grade, fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
 // Homeward simulation. Only the presentation adapter imports cc.
 // Positions use campaign pixels. Input, timers and combat advance at 60 Hz.
 import { Explore } from './Explore'
@@ -900,15 +900,6 @@ function perform(s,a,row,pose,face){
   g.lineStyle(3,c,k).lineBetween(x,y,x-dir*(71-8*Math.abs(i))*k,y-i*4)
  }
 }
-function dissolve(s,p,row){
- if(data.reduced)return
- const ghost=s.add.image(p.x,p.y,'guardians').setOrigin(p.ox,p.oy).setDepth(8)
- ghost.pose=row*4+3
- ghost.width=p.displayWidth;ghost.height=p.displayHeight
- ghost.setFlipX(p.flipX).setTint(0xffdeb0).setAngle(p.angle)
- s.tweens.add({targets:ghost,y:p.y-54,scale:1.13,alpha:0,duration:510,ease:true,onComplete:()=>ghost.destroy()})
-}
-// Guide text, resting height, sprite size and light share the campaign species ID.
 function bestiary(selected=data.seen[0]??0,back=toHome){
  const visible=data.seen.includes(selected)
  const turn=dir=>()=>bestiary((selected+dir+fauna.length)%fauna.length,back)
@@ -951,6 +942,18 @@ function defeat(s,m){
 }
 function hitEnemy(s,m,power){
  if(m.gone)return
+ if(power===5&&braced(m)&&(s.b.center.x-m.px)*m.face>=0){
+  m.guardFlash=.18
+  fx(1070,384,.13,.04)
+  labelPop(s,m.px,m.py-56,tr('格挡 · 绕背','Blocked · Flank'),'#adf4ff')
+  burst(s,m.px+m.face*50,m.py,9,0x78dcff)
+  return
+ }
+ if(m.phase==='rest'&&m.timer>.18){
+  const bonus=power===5?4:power===15||power===29?6:0
+  power+=bonus
+  if(bonus)labelPop(s,m.px,m.py-63,tr('破绽','Opening'),'#ffe584')
+ }
  m.hp=Math.max(0,m.hp-power)
  if(!m.hp){defeat(s,m);return}
  stagger(m,s.b.center.x)
@@ -979,7 +982,7 @@ function creatures(s,t,dt){
   }
   if(m.knight&&!m.warned&&d<390){
    if(!data.armorSeen.includes(k)){data.armorSeen.push(k);save()}
-   m.warned=true;s.tip(tr('重甲骑士 · 踩头只会弹开，越过或绕到背后','Armored · Bounce over it or strike from behind'),2300)
+   m.warned=true;s.tip(tr('重甲骑士 · 蓝盾挡快斩，蓄力或绕背','Blue guard · Charge or flank'),2300)
   }
   const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,m.power)}
   const contact=stepEnemy(m,b,g,t,dt,damage)
@@ -1041,7 +1044,6 @@ function setupArena(s){
     data.feather=data.wingEarned=true;save();bell()
     labelPop(s,s.b.center.x,s.b.center.y-40,tr('轻羽觉醒 · 二段跳','Double jump unlocked'),'#ffeda5')
    }
-   dissolve(s,p,row)
    p.visible=(s.bird||s.stag).aura.visible=false
    tune(s.c.theme.music);hud.clue=''
    s.cam.flash(440,252,225,160);bell()
@@ -1198,6 +1200,28 @@ function contactArt(s){
   g.lineStyle(4*k,0xfff7ce,k).lineBetween(x+r*.6*Math.cos(u),y+r*.6*Math.sin(u),x+v*Math.cos(u),y+v*Math.sin(u))
  }
 }
+// A tap can intercept incoming field shots even when no creature is in
+// melee range. The counter goes back to the shooter and cannot hit twice.
+function deflect(s,blade){
+ let any=false
+ for(const m of s.pack){
+  if(m.gone)continue
+  const shot=m.bolts.find(p=>insideBlade(s,p.x,p.y,blade)&&
+   (p.x-blade.x)*p.vx+(p.y-blade.y)*p.vy<0)
+  if(!shot)continue
+  any=true
+  impact(s,shot.x,shot.y,true)
+  const g=s.mark
+  g.lineStyle(6,0x9fffee,.9).lineBetween(shot.x,shot.y,m.px,m.py)
+  for(let i=0;i<6;i++){
+   const u=i/6
+   const trail=mote(s,shot.x+(m.px-shot.x)*u,shot.y+(m.py-shot.y)*u,20,0x83fff8).setDepth(12)
+   s.tweens.add({targets:trail,x:m.px,y:m.py,alpha:0,duration:130,onComplete:()=>trail.destroy()})
+  }
+  hitEnemy(s,m,10)
+ }
+ return any
+}
 function combat(s,t,dt){
  tickBody(s,dt)
  s.mark.clear()
@@ -1255,6 +1279,9 @@ function combat(s,t,dt){
     if(preview){s.recovery=.32;s.rest=s.landed?1.48:.86;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
     else{tag(s,blocked?tr('护盾抵挡','BLOCKED'):tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
+   }else if(deflect(s,quick)){
+    s.blade=quick;s.pulse=.21;s.rest=.36;s.recovery=.18;s.landed=true
+    tag(s,tr('回击','Return'),'#affff8')
    }else if(s.pack.some(m=>!m.gone&&insideBlade(s,m.px,m.py,quick))){
     s.blade=quick
     s.pulse=.21;s.rest=.46;s.recovery=.24;s.landed=true
@@ -1700,10 +1727,10 @@ function scenery(s,dt,t){
 }
 function folio(page,backToMap){
  const [key,z,hint,english]=[
-  ['ashwing',2,'红线锁定后移开。等它收翼，再向它蓄力。','Sidestep the red mark. Strike when the wings fold.'],
-  ['tidebreaker',6,'浪头贴地而来。跃过水面，落在钳侧反击。','Leap the wave and land beside the claw.'],
-  ['frostweaver',9,'将落冰引向旧位置，离开标记后回身。','Lure the ice to one side and turn as it falls.'],
-  ['moonkeeper',13,'迎向金光，轻点回响。看见红刺就跳。','Tap Echo to parry gold. Leap over crimson thorns.']
+  ['ashwing',2,'躲开俯冲。焚羽夹击时留在两道火线之间，收翼后蓄力斩。','Dodge the dive. Stay between flames. Strike as the wings fold.'],
+  ['tidebreaker',6,'潜潮看蓝线，贴地就跳，高处就落。把锚引到浪头前。','Jump a low tide, drop below a high one. Use the anchor as cover.'],
+  ['frostweaver',9,'避开实线后蓄力切断金结。冰柱能挡冰梭。','Dodge solid silk and cut the knot. Shelter behind pillars.'],
+  ['moonkeeper',13,'月蚀时跳过暗纹，落地后轻点弹回金光。','Vault the eclipse and tap to parry gold as you land.']
  ][page]
  const name=z===13?woodTitle(z):wardens[z][en?1:0]
  const next=()=>folio((page+1)%4,backToMap)
@@ -2016,7 +2043,10 @@ move(dt,t){
   this.cool-=dt;this.coyote-=dt;const lastBuffer=this.buffer;this.buffer-=dt
   if(preview&&this.attached&&held.hook&&(pressed.jump||pressed.dash))logPreview(this,'input_rejected',{action:pressed.jump?'jump':'dash',reason:'attached'})
   if(preview&&lastBuffer>0&&this.buffer<=0&&!ground&&this.coyote<=0&&(!data.feather||!this.extra||this.jumpCD>0))logPreview(this,'input_rejected',{action:'jump',reason:!data.feather?'locked':!this.extra?'spent':'cooldown'})
-  if(this.stun>0){this.buffer=0;this.b.velocity.x*=.8;this.b.sustain(false);return}
+  if(this.stun>0){
+   if(pressed.jump&&this.stun<=.10)this.buffer=.12
+   this.b.velocity.x*=.8;this.b.sustain(false);return
+  }
   b.sustain(held.jump)
   if(swing(this,dt,dir)){devices(this,dt,t);this.interact(t);return}
   if(ground&&b.velocity.y>=0&&this.dashing<=0){

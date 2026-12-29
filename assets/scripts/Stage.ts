@@ -67,6 +67,10 @@ export class Stage {
         ellipse:(x:number,y:number,w:number,h:number,col:number,alpha=1)=>this.put(new Actor('ellipse',x,y)).setDisplaySize(w,h).setTint(col).setAlpha(alpha)
     }
     cam={
+        waveTime:0,waveGain:0,waveX:0,waveY:0,
+        wave(x:number,y:number,gain:number){
+            this.waveTime=480;this.waveGain=gain;this.waveX=x;this.waveY=y
+        },
         scrollX:0,scrollY:0,width:1280,height:720,rumble:0,power:0,fade:0,rate:0,flare:0,
         shake:(ms:number,p:number)=>{this.cam.rumble=ms;this.cam.power=p},
         fadeIn:(ms:number,..._color:number[])=>{this.cam.fade=1;this.cam.rate=-1/ms},
@@ -79,6 +83,7 @@ export class Stage {
     }}
     advance(ms:number){
         const c=this.cam
+        c.waveTime=Math.max(0,c.waveTime-ms)
         c.rumble=Math.max(0,c.rumble-ms);c.flare=Math.max(0,c.flare-ms);c.fade=Math.max(0,Math.min(1,c.fade+c.rate*ms))
         for(let i=this.animations.length-1;i>=0;i--){
             const a=this.animations[i],t=a.t

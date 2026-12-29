@@ -110,6 +110,39 @@ async function checkFauna(){
   scatter(stage,img,b.center.x,kind)
   assert.equal(stage.actors[count].pose,base+5)
  }
+ // Alternate attacks on both sides. The target must not track a player
+ // who changes direction after the cue, and stagger cancels active damage.
+ const choices=new Set()
+ for(const [kind,[dx,dy,v]] of [[97,-92,0],[142,95,-270],[74,0,0],[263,0,0],[107,-96,0],
+   [152,119,0],[138,-83,0],[242,20,0],[298,0,0],[242,77,335]].entries())for(const side of [-1,1]){
+  const stage=new Stage(),g=stage.add.graphics(),img=stage.add.image(500,410,'fauna')
+  const m={kind,img,i:0,x:500,y:500-fauna[kind][4],l:{x:65,w:870,y:500},...grade(1,1)}
+  const b={center:{x:m.x+side*dx,y:m.y+dy},bottom:m.y+dy+24,velocity:{x:v*side,y:0}}
+  let tick=0,hits=0
+  const step=()=>stepEnemy(m,b,g.clear(),tick++/60,1/60,()=>hits++)
+  resetEnemy(m);step()
+  assert.equal(m.phase,'read','conditional attack '+kind)
+  choices.add(m.move)
+  const target=[m.tx,m.ty,m.face]
+  b.center.x=500-side*330
+  while(m.phase==='read'&&tick<90){
+   step()
+   assert.deepEqual([m.tx,m.ty,m.face],target)
+   assert(!hits&&g.commands.length)
+  }
+  assert.equal(m.phase,'counter')
+  const shots=new Set()
+  while(m.phase==='counter'&&tick<210){step();for(const p of m.bolts)shots.add(p)}
+  assert.equal(m.phase,'rest')
+  assert.equal(shots.size,[0,1,0,0,3,2,0,0,0,2][kind])
+  b.center.x=m.x+side*dx
+  while(m.phase!=='mark'&&tick<420)step()
+  assert.equal(m.phase,'mark')
+  resetEnemy(m);step();assert.equal(m.phase,'read')
+  stagger(m,500);step();assert.equal(m.phase,'hurt');assert.equal(m.move,'')
+ }
+ assert.equal(choices.size,10)
+ console.log('OK ten alternate attacks, mirrored locks, cancellations and no repeats')
  const frames=new Set()
  for(const [index,boxes] of sheets.entries()){
   const png=fs.readFileSync(__dirname+'/../assets/resources/art/critters'+(index?'B':'A')+'.png')
@@ -187,6 +220,26 @@ async function run(){
   assert(s.recovery>0&&s.rest>s.recovery)
   for(let i=0;i<30;i++)demo.step()
   tap();assert(m.gone);assert(!m.img.visible)
+ }
+ for(const side of [-1,1])for(const incoming of [true,false]){
+  const game=createJourney({read:()=>null,write:()=>{}},story,routes)
+  game.start();for(let n=0;n<65;n++)game.step()
+  const s=game.level,m=s.pack[0],b=s.b
+  m.x=m.px=b.center.x+side*236;m.py=m.y=b.center.y-10;s.face=side
+  m.bolts=[{x:b.center.x+side*86,y:b.center.y-10,vx:side*(incoming?-310:310),vy:0,life:1}]
+  game.key('pulse',true);game.step();game.key('pulse',false);game.step()
+  assert.equal(!!m.gone,incoming)
+  assert.equal(s.counter>0,incoming)
+ }
+ for(const front of [true,false]){
+  const game=createJourney({read:()=>null,write:()=>{}},story,routes)
+  game.start();for(let n=0;n<65;n++)game.step()
+  const s=game.level,m=s.pack[0]
+  Object.assign(m,{knight:true,kind:4,face:front?-1:1,phase:'mark',span:1,timer:1,hp:84,maxHp:84,
+   x:s.b.center.x+80,px:s.b.center.x+80,py:s.b.center.y,tx:s.b.center.x,ty:s.b.center.y})
+  game.key('pulse',true);game.step();game.key('pulse',false);game.step()
+  assert.equal(m.hp,front?84:79)
+  assert.equal(m.phase,front?'mark':'hurt')
  }
  const mem=new Map(),wardens={2:true,6:true,9:true},guardian=13
  const host={read:k=>mem.get(k),write:(k,v)=>mem.set(k,v)}
@@ -509,13 +562,26 @@ async function run(){
   const game=createJourney(host,story,routes),{data}=game
   game.start()
   let frames=0
+  const shock=new Set(),departed=new Set()
+  const responses=new Set(),moves=new Set()
   const refilled=new Set(),enraged=new Set(),persisted=new Set(),volleys=new Set()
   const act=(k,on)=>game.key(k,!!on)
   function step(n=1){while(n-->0){
    frames++;game.step()
    const lv=game.level,boss=lv?.bird||lv?.stag
+   if(boss?.departure)departed.add(boss.row)
    if(boss?.life){
+    if(boss.phase==='intro'||boss.phase==='shift'){
+     const life=boss.life
+     lv.arena.strike(()=>assert.fail('protected boss was hit'),()=>true)
+     assert.equal(boss.life,life)
+     if(lv.cam.waveTime>0)shock.add(boss.row)
+    }
     const {row,tier,phase,mode}=boss
+    if(boss.special){
+     assert.equal(tier,1);moves.add(mode)
+     if(boss.reward)responses.add(row)
+    }
     if(phase==='fight'&&tier===1&&boss.life===boss.max)refilled.add(row)
     if(phase==='shift'&&tier===2){
      assert(boss.life<=boss.max*.48&&boss.life>0)
@@ -748,6 +814,13 @@ async function run(){
        go=toward(target)
        if(!go&&Math.sign(a.tx-dx())!==s.face)go=Math.sign(a.tx-dx())
        f=s.rest<=0&&(s.casting?!s.chargeReady||Math.abs(dx()-a.img.x)>175||Math.abs(dx()-a.img.x)<64||b.bottom<465||t<.32:!game.keys.pulse)
+      }else if(m==='wildfire')go=toward(a.special.x)
+      else if(m==='undertow')jump=!a.special.upper&&t>1.18&&t<1.48
+      else if(m==='prism'){
+       const target=a.special.x+(a.special.x<895?110:-110)
+       go=toward(target)
+       if(!go&&Math.sign(a.special.x-dx())!==s.face)go=Math.sign(a.special.x-dx())
+       f=!a.special.answered&&s.rest<=0&&t<1.24&&(s.casting?!s.chargeReady||Math.abs(target-dx())>32:!game.keys.pulse)
       }else if(m==='dive')go=toward(a.target+(a.target<895?138:-138))
       else if(m==='fall')go=toward(a.first+(a.first<895?-123:123))
       else if(m==='jet'||m==='anchor')go=toward(a.target+(a.target<895?155:-155))
@@ -774,7 +847,7 @@ async function run(){
       const shot=s.stag.shots.find(p=>!p.back&&(p.x-dx())*p.vx<=0)
       const owl=s.pack.find(m=>m.summoned&&!m.gone)
       const target=owl?owl.px-35:315
-      const evade=shot&&!shot.gold&&Math.abs(shot.x-dx())<151
+      const evade=s.stag.mode==='eclipse'&&s.stag.clock>.91&&s.stag.clock<1.24||shot&&!shot.gold&&Math.abs(shot.x-dx())<151
       const parry=shot?.gold&&!shot.upper&&Math.abs(shot.x-dx())<257
       const fight=owl&&Math.abs(owl.px-dx())<65
       stage=s.stag.mode+' life '+s.stag.life+' allies '+s.pack.filter(m=>!m.gone).length
@@ -805,7 +878,9 @@ async function run(){
     times[chapter]+=frames;old[chapter]+=baseline[+gather][z]
    }
   }
-  for(const set of [refilled,enraged,volleys])assert.deepEqual([...set].sort(),[0,1,2,3])
+  console.log('Guardian signatures', [...moves], 'answers', [...responses])
+  assert.deepEqual([...moves].sort(),['eclipse','prism','undertow','wildfire'])
+  for(const set of [departed,shock,responses,refilled,enraged,volleys])assert.deepEqual([...set].sort(),[0,1,2,3])
   assert.deepEqual([...persisted].sort(),[0,1,2,3],'active summons after casting')
   console.log('Four refills, early enrages, five pulses. Persistent summons in', [...persisted])
   console.log('Chapter frames',times,old)

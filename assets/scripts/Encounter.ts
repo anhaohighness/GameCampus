@@ -12,6 +12,15 @@ const red=0xff6653,gold=0xffd477,cyan=0x7af6fc,white=0xfff9dc
 const mix=(a,b,t)=>a+(b-a)*clamp(t,0,1)
 const hue=[0xff833e,0x64effe,0xb0cfff,0xffda82]
 
+// The second health bar opens with a signature. During later rounds the
+// guardian can answer positioning, with a full round between repeats.
+function signature(a,b,n){
+ const row=a.row,dx=b.velocity.x
+ const react=[Math.abs(dx)>190, b.bottom>455, Math.abs(dx)<45, b.bottom<472][row]
+ if(a.tier!==1||n>0&&(!react||n-a.lastSignature<2))return ''
+ return ['wildfire','undertow','prism','eclipse'][row]
+}
+
 export function createEncounter(s,h){
  const a=s.bird||s.stag,p=a.img||a.mask,c=encounters[s.c.stageID]
  const {row,max,minion,left,right}=c,moon=row===3,b=s.b
@@ -68,6 +77,7 @@ export function createEncounter(s,h){
  }
  const damage=n=>{
   if(a.phase!=='fight'||s.dying||s.immune>0||s.dashing>0)return
+  if(a.special){a.special.failed=true;a.reward=false}
   h.hurt(s,Math.ceil(n*(1.19+.08*a.tier)))
   if(s.dying)return
   s.affliction=row;s.control=[.35,.58,1.04,1.12][row]
@@ -81,10 +91,11 @@ export function createEncounter(s,h){
   if(row===2){move(2,389,false);move(3,389,false)}
  }
  function reset(){
+  a.departure?.img.destroy();a.departure=null;s.cam.waveTime=0
   clear()
   Object.assign(a,{...c,life:s.trialWon?0:max,age:0,clock:0,round:0,tier:0,hit:0,spent:false,
    phase:s.trialWon?'done':moon?'intro':'sleep',mode:'',queue:[],cue:'',skip:false,poseAge:0,
-   assisted:!!s.assisted,low:0,duck:0,pose:0,serial:0,high:false,helped:false})
+   lastSignature:-2,special:null,reward:false,assisted:!!s.assisted,low:0,duck:0,pose:0,serial:0,high:false,helped:false})
   p.setPosition(moon?872:1140,moon?284:265).setAngle(0).clearTint().setVisible(moon&&!!a.life)
   a.aura.visible=p.visible
   for(const [i,l] of platforms.entries())move(i,l.base,i>=wings|| (moon?i>=2:row===0||i<2))
@@ -102,6 +113,11 @@ export function createEncounter(s,h){
   a.origin=bx>875?944:813
   a.travel=bx>875?1:-1
   a.spent=false;a.pose=0
+  a.special=null
+  if(['wildfire','undertow','prism','eclipse'].includes(mode)){
+   const x=clamp(bx+(row===0?clamp(b.velocity.x*.25,-84,84):0),left+83,right-83)
+   a.special={x,dir:x<(left+right)/2?-1:1,tell:[1.06,1.04,1.32,1.13][row],upper:b.bottom<floor-68,answered:false,failed:false}
+  }
   if(mode==='rest'){
    a.span=.32+Math.max(span,s.rest+.85)+(s.assisted?.4:0)
    a.tx=clamp(p.x,Math.max(171,bx-316),Math.min(1764,bx+316));a.ty=419
@@ -137,6 +153,10 @@ export function createEncounter(s,h){
    const n=a.round++,two=a.tier===1,rage=a.tier===2
    const q=a.queue
    const add=(name,span)=>q.push([name,span])
+   const skill=signature(a,b,n)
+   if(skill){
+    a.lastSignature=n;add(skill,[1.91,2.12,2.1,1.93][row])
+   }
    if(rage&&n%2===0)add('barrage',4.68)
    if(two&&n%2===1&&!a.skip&&s.pack.filter(m=>m.summoned&&!m.gone).length<2)add('summon',moon?3.45:3.08)
    a.skip=false
@@ -157,7 +177,7 @@ export function createEncounter(s,h){
     add('shuttle',rage?4.5:2.42)
     add('rest',rage?2.2:1.8)
    }else{
-    if(n||a.tier)add('thorn',3.26)
+    if((n||a.tier)&&!skill)add('thorn',3.26)
     if(rage||(!two&&n%3===2))add('thorn',3.64)
     add(rage?'last':two&&!(n%2)?'mirror':'gold',4.65)
    }
@@ -168,11 +188,11 @@ export function createEncounter(s,h){
  // Precision, earned openings and reflected moonlight bypass part of the shell.
  function wound(){
   const precision=Math.abs(p.y-b.center.y)<52&&Math.abs(p.x-b.center.x)<155
-  const bonus=a.trapped||a.shattered||a.skip
+  const bonus=a.trapped||a.shattered||a.skip||a.reward
   const raw=moon?(a.mode==='mirror'?51:43):30+Math.min(9,Math.floor(Math.max(0,s.charge-.32)*28))+(precision?5:0)
   const amount=raw+(bonus?6:0)-(a.tier===1?3:0)
   if(!a.life||a.spent||a.phase!=='fight')return
-  a.spent=true;a.hit=.28
+  a.spent=true;a.hit=.28;a.reward=false
   a.life=Math.max(a.tier===0?1:0,a.life-amount)
   h.labelPop(s,p.x,p.y-65,'−'+amount,bonus?'#75fff2':'#ffe395')
   s.helpTimer=0;a.duck=.45
@@ -181,6 +201,12 @@ export function createEncounter(s,h){
    clear();a.phase='done';s.trialWon=true
    for(const w of s.winds)w.active=false
    for(const [i,l] of platforms.entries())move(i,l.base,moon&&i>=2&&i<wings)
+   const img=s.add.image(p.x,p.y,'guardians').setDepth(8).setOrigin(p.ox,p.oy)
+    .setDisplaySize(p.displayWidth,p.displayHeight).setFlipX(p.flipX)
+   img.pose=row*4+3
+   a.departure={img,elapsed:0,x:p.x,y:p.y,dir:a.facing||1}
+   if(!h.data.reduced)s.cam.wave(p.x,p.y,.041)
+   h.fx([260,108,480,330][row],65,.65,.046)
    h.finish(p,row);return
   }
   if(a.tier===0&&a.life<=max*.25||a.tier===1&&a.life<=max*.48){
@@ -192,6 +218,10 @@ export function createEncounter(s,h){
  }
  function strike(hit,inside){
   if(a.phase!=='fight'||moon)return
+  if(a.mode==='prism'&&a.special&&!a.special.answered&&!a.special.failed&&a.clock<a.special.tell&&inside(a.special.x,floor-54)){
+   a.special.answered=true
+   hit(a.special.x,floor-54);h.burst(s,a.special.x,floor-54,14,gold)
+  }
   for(const bolt of a.shots)if(bolt.type==='feather'&&inside(bolt.x,bolt.y)){
    bolt.life=0;hit(bolt.x,bolt.y)
   }
@@ -423,6 +453,83 @@ export function createEncounter(s,h){
    if(a.tier===2&&t>3.13&&!a.second){a.second=true;shot('shard',a.far,441,-a.sign*685)}
   }
  }
+ // A successful answer lights a gold sigil and grants +6 on the next wound.
+ // Every lane has a fixed world-space origin after its tell begins.
+ function signatureStep(t,u){
+  const q=a.special, x=q.x, sign=q.dir
+  const hot=t>=q.tell&&t<q.tell+.41
+  a.pose=t<q.tell?1:hot?2:3
+  const charge=clamp(t/q.tell,0,1)
+  const kick=Math.sin(clamp((t-q.tell)/.41,0,1)*Math.PI)
+  const pulse=(px,py,r,col)=>ring(px,py,r*(1.5-.5*charge),col)
+  if(row===0){
+   // Ashwing cuts off the predicted landing. Stay between the outer lanes.
+   cue('焚羽夹击 · 停在两道火线之间','Crossfire · Hold the gap between the flames')
+   p.setPosition(mix(a.sx,x,charge),mix(a.sy,197,charge)+58*kick)
+   p.angle=sign*(-16*charge+36*kick)
+   for(const d of [-1,1]){
+    const px=x+d*123
+    if(t<q.tell){mark(px,floor,43);line(p.x,p.y,px,floor-12,red,2)}
+    if(hot){
+     const v=115+249*kick
+     for(let j=-2;j<=2;j++)line(px+j*15,floor,px+j*10,floor-v+18*j*j,j%2?red:gold,10)
+     if(Math.abs(b.center.x-px)<43&&b.bottom>floor-v)damage(13)
+    }
+   }
+   if(hot&&Math.abs(b.center.x-x)<74)q.answered=true
+  }else if(row===1){
+   // A low wash catches the shore, a raised jet catches a player camping high.
+   const h=q.upper?floor-133:floor-27
+   cue(q.upper?'潮弧 · 落回地面':'潜潮 · 跳过浪脊',q.upper?'High tide · Drop to the floor':'Undertow · Jump the crest')
+   p.setPosition(mix(a.sx,x-sign*214,charge),408-21*charge+32*kick)
+   p.angle=sign*(24*charge-51*kick)
+   const end=x+sign*222,from=x-sign*222
+   if(t<q.tell){line(from,h,end,h,cyan);pulse(from,h,25,cyan)}
+   else{
+    const pos=mix(from,end,(t-q.tell)/.91)
+    for(let j=0;j<6;j++)line(pos-sign*j*10,h+21,pos-sign*j*10,h-22+j*4,j%2?cyan:white,8)
+    if(Math.abs(b.center.x-pos)<41){
+     if(Math.abs(b.center.y-h)<44)damage(14)
+     else q.answered=true
+    }
+   }
+  }else if(row===2){
+   cue('缚镜 · 避开实线，蓄力斩断金结','Silk · Dodge the solid thread. Charge to cut the knot')
+   p.setPosition(mix(a.sx,x-sign*186,charge),mix(a.sy,204,charge)+35*kick)
+   if(!q.answered){
+    line(p.x,p.y,x,floor-54,cyan,3)
+    for(let j=0;j<8;j++)line(x+sign*150,182+j*35,x+sign*150,195+j*35,cyan,2)
+    pulse(x,floor-54,16,gold)
+    if(t<q.tell)mark(x,floor,54)
+    if(hot){
+     for(let i=-2;i<=2;i++)line(x+i*23,floor,x-i*13,floor-166,cyan,5)
+     if(Math.abs(b.center.x-x)<54&&b.bottom>floor-166)damage(12)
+    }
+   }
+  }else{
+   cue('月蚀 · 跃过暗纹，落地接金光','Eclipse · Vault the shadow. Land for gold')
+   p.setPosition(mix(a.sx,850,charge),mix(a.sy,253,charge)-26*kick)
+   p.angle=sign*9*Math.sin(u*Math.PI*2)
+   const y=floor-24
+   if(t<q.tell){line(x-116,y,x+116,y,red,3);pulse(x,y,18,red)}
+   if(hot){
+    for(let i=-5;i<=5;i++)ink.fillStyle(i%2?red:0x934fbc).fillTriangle(x+i*21-13,floor,x+i*21,floor-65,x+i*21+13,floor)
+    if(Math.abs(b.center.x-x)<116){
+     if(b.bottom>floor-65)damage(11)
+     else q.answered=true
+    }
+   }
+  }
+  if(t>=q.tell&&!q.hitBeat){
+   q.hitBeat=true
+   h.fx(540,131,.16,.045)
+   h.burst(s,p.x,p.y,9,hue[row])
+  }
+  if(q.answered&&!q.failed&&!a.reward){
+   a.reward=true;h.fx(880,1245,.18,.04);h.burst(s,b.center.x,b.center.y,10,gold)
+  }
+ }
+
  // Each pulse commits its position on the first warning frame.
  // Two vertical patterns and two traveling patterns have distinct safe lanes.
  function barrage(t){
@@ -530,9 +637,76 @@ export function createEncounter(s,h){
   }
   a.shots=a.shots.filter(q=>q.life>0)
  }
+ // The protected span belongs to the encounter clock. These poses never
+ // schedule damage or change the player's coordinates.
+ function roar(u){
+  const quiet=h.data.reduced,shift=a.phase==='shift',rage=a.tier===2
+  const col=rage?red:hue[row],beat=shift?.48:.55
+  const load=Math.sin(Math.PI*clamp(u/beat,0,1)),release=clamp((u-beat)/(1-beat),0,1)
+  const kick=Math.sin(Math.PI*Math.min(1,release*2)),side=a.dir
+  a.pose=u<beat*.38?(shift?3:0):u<beat?1:release<.68?2:0
+  if(!quiet){
+   if(row===0){p.y+=46*load-60*kick;p.x-=side*88*load;p.angle=side*(17*load-22*kick)}
+   if(row===1){p.y=mix(p.y,405,Math.sin(Math.PI*u))+20*load-56*kick;p.angle=side*(33*load-47*kick)}
+   if(row===2){p.y-=116*load-46*kick;line(p.x,0,p.x,p.y,cyan,3)}
+   if(moon){p.y+=39*load-28*kick;p.angle=-side*12*load}
+  }
+  const x=p.x,y=p.y
+  if(u>=beat&&!a.fired){
+   a.fired=true
+   h.fx([164,92,245,123][row],58,.51,.055,0,'triangle')
+   h.fx([416,185,690,370][row],106,.39,.036,.09)
+   if(!quiet){
+    s.cam.wave(x,y,shift?.055:.04)
+    s.cam.shake(176,.005)
+    h.burst(s,x,y,22,col)
+   }
+  }
+  // A continuous double rim is the invulnerability tell, even with reduced motion.
+  const r=moon?166:122
+  back.fillStyle(col,.11).fillCircle(x,y,r)
+  ring(x,y,r,col);ring(x,y,r+7,white)
+  if(quiet)return
+  for(let j=0;j<2;j++){
+   const v=release*1.5-j*.27
+   if(v>0&&v<1){
+    const radius=r+v*373
+    ink.lineStyle(8*(1-v)+1,col,1-v).strokeEllipse(x,y,radius*2,radius*(row===1?.73:1.74))
+   }
+  }
+  for(let i=0;i<12;i++){
+   const t=i*Math.PI/6+u*(row===2?-1:1),rr=r+17+load*26+kick*51
+   const dx=Math.cos(t),dy=Math.sin(t),px=x+rr*dx,py=y+rr*dy
+   if(row===0)ink.fillStyle(i%2?gold:col,.85).fillTriangle(px-6*dy,py+6*dx,px+6*dy,py-6*dx,px+dx*32-dy*12,py+dy*32+dx*12)
+   if(row===1)ring(px,py,5+i%3*3,cyan)
+   if(row===2)line(x+r*dx,y+r*dy,px,py,col,2)
+   if(moon)ink.fillStyle(i%3?gold:white,.93).fillCircle(px,py,i%3?4:8)
+  }
+ }
+ function depart(dt){
+  const v=a.departure
+  if(!v)return
+  const u=clamp((v.elapsed+=dt)/1.24,0,1)
+  const fall=clamp((u-.28)/.72,0,1),stagger=Math.sin(u*Math.PI)
+  const ghost=v.img
+  if(!h.data.reduced){
+   const dx=[-92,-42,48,0][row]*v.dir,dy=[119,146,-240,-122][row]
+   ghost.setPosition(v.x+dx*stagger,v.y+dy*fall*fall-35*stagger)
+   ghost.angle=v.dir*[39,84,-24,9][row]*stagger
+   if(row===2)line(ghost.x,0,ghost.x,ghost.y,cyan,3)
+   for(let j=0;j<14;j++){
+    const t=j*Math.PI/7,dist=48+u*195
+    const x=ghost.x+Math.cos(t)*dist,y=ghost.y+Math.sin(t)*dist*.62-85*u
+    ink.fillStyle(j%3?hue[row]:gold,1-u).fillCircle(x,y,3+j%4)
+   }
+  }
+  ghost.alpha=1-fall*fall
+  if(u>=1){ghost.destroy();a.departure=null}
+ }
+
  function step(dt){
   ink.clear();back.clear()
-  if(a.phase==='done')return
+  if(a.phase==='done'){depart(dt);return}
   if(s.control>0){
    const x=b.center.x,y=b.center.y
    ring(x,y,37+Math.sin(a.age*13)*4,hue[row])
@@ -577,15 +751,21 @@ export function createEncounter(s,h){
     p.angle=8*Math.sin(u*6.28)
     for(let k=0;k<3;k++)ring(p.x,p.y,50+((u+k/3)%1)*185,hue[row])
    }
-  }else if(a.mode==='rest'){
+   roar(u)
+  }else if(a.special)signatureStep(t,u)
+  else if(a.mode==='rest'){
    a.pose=3;echo.visible=false
    const v=clamp(t/.31,0,1)
    p.setPosition(mix(a.sx,a.tx,v),mix(a.sy,a.ty,v))
    ink.lineStyle(4,gold).strokeEllipse(p.x,469,153,19)
    cue(a.trapped?'缠藤困住 · 蓄力斩':'破绽 · 蓄力松手',a.trapped?'Snared · Charge your blade':'Opening · Charge and release')
   }else if(a.mode==='recoil'){
-   a.pose=3;p.angle=-12*Math.sin(u*Math.PI)
-   p.setPosition(a.sx,a.sy-21*Math.sin(u*Math.PI))
+   a.pose=u<.69?3:0
+   const recoil=h.data.reduced?0:Math.sin(Math.PI*Math.sqrt(u))*(1-u*.62)
+   const d=a.facing||1
+   p.angle=-d*[29,42,23,12][row]*recoil
+   p.setPosition(a.sx-d*[50,26,36,18][row]*recoil,a.sy-[37,15,58,26][row]*recoil)
+   if(u<.45)ring(p.x,p.y,52+u*136,gold)
    cue('命中','Hit')
   }else if(a.mode==='summon'){a.pose=1;summon(t)}
   else if(a.mode==='roam'){
@@ -596,6 +776,10 @@ export function createEncounter(s,h){
   else if(row===0)ash(t,u)
   else if(row===1)tide(t,u)
   else frost(t,u)
+  if(a.reward){
+   const x=p.x,y=p.y-83
+   ink.fillStyle(gold).fillTriangle(x-7,y,x,y-12,x+7,y).fillTriangle(x-7,y,x,y+12,x+7,y)
+  }
   projectiles(dt)
   if(!a.life)return
   if(a.pose===2||a.hit>0){
@@ -614,7 +798,10 @@ export function createEncounter(s,h){
   }
   p.setTint(a.hit>0?white:a.mode==='rest'?0xffdf98:a.tier===2?0xffab92:0xffffff)
   a.aura.setPosition(p.x,p.y).setTint(a.tier===2?red:hue[row]).setAlpha(a.mode==='rest'?.3:.68)
-  h.perform(s,a,row,a.pose,b.center.x>p.x?1:-1)
+  // Finish facing along the committed path, even if the hero crosses behind.
+  const face=a.mode==='sweep'||a.mode==='slam'||a.mode==='shuttle'?a.sign:
+   a.mode==='roam'||a.mode==='rest'?facing(b.center.x-p.x,a.dir):a.special?.dir??a.dir
+  h.perform(s,a,row,a.pose,face)
   const edge=p.x-s.cam.scrollX
   if(edge<51||edge>1229){
    const dir=edge<51?-1:1,x=s.cam.scrollX+640+dir*584,y=261
