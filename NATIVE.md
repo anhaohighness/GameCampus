@@ -4,13 +4,15 @@
 
 ## 运行与操作
 
-- Windows 单文件版双击运行，确认后将游戏解压至 `%LOCALAPPDATA%\DancingStar\2.5.0.7` 并启动。备用方案为解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
+- Windows 单文件版双击运行，确认后将游戏解压至 `%LOCALAPPDATA%\DancingStar\2.6.0.8` 并启动。备用方案为解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
 - 安卓测试包使用 `studio.lumentide.rain.cocos`，最低 Android 8.0，仅 ARM64，采用独立调试签名。正式分发前需要发布签名和设备兼容性验证。
 - iOS 交付物为 Creator 工程，含 iOS 原生模板。需要在 Mac 上构建，真机安装时在 Xcode 设置团队和签名。
 - 菜单可用鼠标、方向键和回车。A / D 移动，空格跳跃或滑翔，Shift 冲刺，E 牵丝。F 轻点点灯、攻击或弹反，长按蓄力并用 WASD 瞄准，松开出手。R 回灯，Esc 暂停，M 静音。移动设备使用左摇杆与右侧动作键。
 - 设置可调音量、震屏、减弱动态效果和粒子密度。原生存档键为 `dancingstar-native-v3`，上一份有效记录写入同名的 `-backup` 键。不会改写旧版、试玩版或接力版存档。只有在同一存储中才能尝试读取旧战役键，旧 WebView 存档不会自动跨容器迁移。
 
-## 2.5.0 的路线与图鉴
+## 2.6.0 的路线与图鉴
+
+十种小怪的原画都朝左。主线、探索区和守关战召唤物共用动作帧。预警锁定后移动到另一侧可以躲避，追击前会重新定向。主线近身轻按 F 触发快斩，范围 126，命中后冷却 0.34 秒。首次打断并击退，再次命中击倒。金色蓄力斩范围 204。折枝谷探索区保留轻按一击的节奏。靠近机关时优先交互。
 
 每关有一个[探索区](docs/exploration.svg)。探索区内多块平台同时可踩，失败后在最近落点重试。灯旁的金色箭头标出离开方向。扇刃兼作开门、乘梯和选择音符任务的交互键。镜湖或钟楼寻音中途想回去时，暂停选「返回岔路」。在其余探索区，暂停选「区域地图」查看已到达的落点、邻接点和捷径。
 
@@ -47,7 +49,7 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 - 扇刃蓄力由俯身转为金色蓄势，松手后向前挥出并收招。弹反有起手、架势、反击和收势，金光反射成功时触发独立的光圈、音效和震动。减弱动态效果保留动作帧，关闭震屏可单独消除镜头震动。
 
 
-启动场景读取引擎 VERSION、sys.isNative 和 sys.os，约 1.25 秒后进入菜单。原生窗口显示 NATIVE 与平台名。这个启动页由游戏内的 Cocos 节点绘制。Windows 标题显示 DancingStar 2.5.0 - Cocos 3.8.7。
+启动场景读取引擎 VERSION、sys.isNative 和 sys.os，约 1.25 秒后进入菜单。原生窗口显示 NATIVE 与平台名。这个启动页由游戏内的 Cocos 节点绘制。Windows 标题显示 DancingStar 2.6.0 - Cocos 3.8.7。
 
 - 左上角菱形表示生命，每颗 20 点。扇形光点表示蓄力和冷却。下方按当前关卡显示扇刃或弹反、二段跳、牵丝、冲刺和滑翔。灰色表示暂不可用，金色表示正在发动或已满足条件。
 - 右上角显示萤火、记忆和拾取效果。露心显示实际恢复值。风铃和流璃显示剩余秒数。星翎可以用 Q、手柄北键或触屏星翎键消耗，飞行期间按住跳跃上升。消耗品随本次尝试重置。
@@ -75,7 +77,7 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 
 附加 `--export-only` 可只导出。执行 `npm run build -- --check` 可在没有 SDK 时检查三端配置与版本标识。也可直接调用 `python tools/build-native.py windows`，按需替换平台名。iOS 建议先在 Mac 上打开工程等待导入，签名团队通过 DEVELOPMENT_TEAM 传入。移动端标识在 tools/native.json 的 mobileId 中调整。请勿提交证书、密钥或本机 build 目录。
 
-单文件版由 `tools/WindowsPlayer.cs` 和便携 ZIP 生成。用 `DancingStar-2.5.0-Windows-x64.exe --extract-only 新目录` 可直接检查包内文件，目标目录必须尚未创建。更新包内容时请递增构建号，以便新版本使用独立目录。
+单文件版由 `tools/WindowsPlayer.cs` 和便携 ZIP 生成。用 `DancingStar-2.6.0-Windows-x64.exe --extract-only 新目录` 可直接检查包内文件，目标目录必须尚未创建。更新包内容时请递增构建号，以便新版本使用独立目录。
 
 发布时同步 package.json 的 version、tools/native.json 的 buildNumber、Windows 资源和窗口标题、Android Gradle 与 iOS Info.plist。运行 npm run check，完整仓库另执行 npm run check:art。核对压缩包、签名和客户端显示的版本后，更新 README 下载表、校验值和 HANDOFF.md。将交付文件上传到 GitHub Releases，保留既有下载地址。发布后实际下载并核对 SHA-256，再把 README 链接指向新版本。
 
