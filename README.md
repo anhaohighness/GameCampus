@@ -1,4 +1,4 @@
-![舞星 · The Dancing Star · 星归 2.7.0](docs/aurora.svg)
+![舞星 · The Dancing Star · 星归 2.7.1](docs/aurora.svg)
 
 <div align="center">
 
@@ -6,28 +6,34 @@
 
 循着最后一盏灯飞进林中。在暴雨里换绳，在镜湖上刹住脚步，把月光还给森林。
 
-[![下载 Windows x64 单文件 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Windows-x64.exe)
-[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Android-arm64.apk)
-[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-iOS-Creator.zip)
+[![下载 Windows x64 单文件 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Windows-x64.exe)
+[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Android-arm64.apk)
+[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-iOS-Creator.zip)
 
-[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Windows-x64.zip)　·　[全部制品与更新说明](https://github.com/anhaohighness/GameCampus/releases/tag/v2.7.0)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/SHA256SUMS.txt)
+[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Windows-x64.zip)　·　[全部制品与更新说明](https://github.com/anhaohighness/GameCampus/releases/tag/v2.7.1)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/SHA256SUMS.txt)
 
 </div>
 
 <details>
 <summary><b>第一次下载？</b>　安装、运行与版本辨认</summary>
 
-- **Windows x64**　[单文件 EXE](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Windows-x64.exe) 约 91.1 MiB。按 Ctrl + J 查看下载记录，下载完成后双击，首次确认解压后启动。启动器需要 .NET Framework 4.8，当前版本未签名。使用便携 ZIP 时请完整解压，保留 DLL 和 Resources。
-- **Android 8.0 及以上**　[ARM64 测试版 APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Android-arm64.apk) 约 86.1 MiB，调试签名，构建号 9。
-- **iPhone / iPad**　[Creator 工程 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-iOS-Creator.zip) 约 70.9 MiB。在 Mac 上打开 DancingStar 目录，用 Creator 导出工程，再用 Xcode 配置团队和签名。暂未提供 IPA。
+- **Windows x64**　[单文件 EXE](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Windows-x64.exe) 约 93.8 MiB。按 Ctrl + J 查看下载记录，下载完成后双击，首次确认解压后启动。启动器需要 .NET Framework 4.8，当前版本未签名。使用便携 ZIP 时请完整解压，保留 DLL 和 Resources。
+- **Android 8.0 及以上**　[ARM64 测试版 APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Android-arm64.apk) 约 88.8 MiB，调试签名，构建号 10。
+- **iPhone / iPad**　[Creator 工程 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-iOS-Creator.zip) 约 73.1 MiB。在 Mac 上打开 DancingStar 目录，用 Creator 导出工程，再用 Xcode 配置团队和签名。暂未提供 IPA。
 
-启动画面显示 Cocos Creator 3.8.7 与运行平台，Windows 窗口标题为 `DancingStar 2.7.0 - Cocos 3.8.7`。GitHub 的 Code → Download ZIP 下载的是源码。
+启动画面显示 Cocos Creator 3.8.7 与运行平台，Windows 窗口标题为 `DancingStar 2.7.1 - Cocos 3.8.7`。GitHub 的 Code → Download ZIP 下载的是源码。
 
 </details>
 
-## 2.7.0　迎着月光，再振一次翅
+## 2.7.1　折枝谷的花门
 
-**轻点空格跳上短枝，按住就能跃上高台。** 击败 1-03 的烬羽后，在空中再按一次跳跃，舞星会振翅升高。牵丝时看淡青色标记，抓环后最多悬挂 2.6 秒，光环变橙时准备松手。
+**在 1-03 走下根桥，先别急着往右跳。** 升降梯就在平台中央，右侧开着一扇花门。站到门前，按 **F**、手柄西键或轻触 **进门**。正常闯关会接回折枝谷主路，回访则回到原来冒险的地方。换层和关底也等你按键再出发。
+
+[折枝谷出口](docs/native/fork-door.png)　·　[棘背骑士](docs/native/bristle-knight.png)　·　[岩卫骑士](docs/native/stone-knight.png)　·　[图鉴对照](docs/native/knights.png)
+
+第二章的棘背骑士会低头卷甲，第三章的岩卫骑士会举拳砸地。两种重甲各有六帧[独立动作](assets/resources/art/knights.png)。更新后再遇到它们，林野图鉴就会把两种形态并排列出。
+
+**轻点空格小跳，按住约 0.28 秒跳到最高。** 半空中提前松开，舞星就会提早落下。 击败 1-03 的烬羽后，在空中再按一次跳跃，舞星会振翅升高。牵丝时看淡青色标记，抓环后最多悬挂 2.6 秒，光环变橙时准备松手。
 
 主菜单右下方的「配乐 · 雨眠之地」可以打开初版题记。过关时会出现下一关的书法题名，选中金色菱形之间的关名继续旅程。
 
@@ -97,6 +103,7 @@
 
 | 动作 | 键盘 | 触屏 |
 | --- | --- | --- |
+| 进门 | 在门前落地后按 F | 轻触「进门」 |
 | 移动与跳跃 | A / D 移动，空格短按低跳、长按高跳 | 左摇杆与跳跃键 |
 | 点灯、敲钟、弹反金光 | 轻按 F | 轻点扇刃或弹反键 |
 | 主线近身快斩 | 面向小怪轻按 F | 面向小怪轻点扇刃 |
@@ -148,4 +155,4 @@ npm run build -- ios
 
 Flank four guardians across scrolling arenas. At a sealed exit, tap F to revisit missing notes. Follow the lanterns through twelve stages and three optional memories. Explore a fork in each stage. Pause for the area map. Revisit cleared stages with new abilities to search for six secret rooms. Climb, descend, and double back to collect both seals before dropping to the lantern. Meet ten creatures to fill your Field Guide. Hold jump to leap higher. Defeat Ashwing to unlock the second jump. Watch for a second tell after dodging. Tap F up close to interrupt, then strike again. Find all nine fireflies to see the second ending. Hold **F** to aim, release on gold, and hold **E** to swing between rings.
 
-[Windows EXE](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Windows-x64.exe) · [Android test APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-Android-arm64.apk) · [iOS Creator project](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.0/DancingStar-2.7.0-iOS-Creator.zip) · [Release notes](https://github.com/anhaohighness/GameCampus/releases/tag/v2.7.0)
+[Windows EXE](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Windows-x64.exe) · [Android test APK](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-Android-arm64.apk) · [iOS Creator project](https://github.com/anhaohighness/GameCampus/releases/download/v2.7.1/DancingStar-2.7.1-iOS-Creator.zip) · [Release notes](https://github.com/anhaohighness/GameCampus/releases/tag/v2.7.1)
