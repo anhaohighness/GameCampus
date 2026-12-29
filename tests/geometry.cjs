@@ -27,6 +27,10 @@ async function run(){
   const ledges=path.concat(safety),width=path.at(-1).x+path.at(-1).w
   assert(width>=3*c.originalWidth,id+' expansion')
   assert(c.enemies.length>=4&&c.enemies.every(([i,k])=>path[i]&&k>=0&&k<10))
+  const stable=i=>!['break','flip'].includes(c.steps[i][3])
+  assert(c.enemies.every(([i])=>stable(i)),id+' enemy on timed platform')
+  assert(safety.every(l=>stable(l.to)),id+' unstable recovery')
+  assert((c.anchors||[]).every(([i,,,required])=>!required||stable(i)),id+' unstable swing launch')
   const zone=c.explore
   assert.equal(c.steps[zone.start][3],'lamp',id+' entry')
   assert.equal(c.steps[zone.end][3],'lamp',id+' return')
@@ -96,6 +100,7 @@ async function run(){
    else recoveries++
   }
  }
+ assert.equal(recoveries,9)
  console.log('Geometry:',Object.keys(routes).length,'routes,',recoveries,'returns passed')
  if(issues.length)console.log(issues.join('\n'))
  if(!process.argv.includes('--audit'))assert.equal(issues.length,0)

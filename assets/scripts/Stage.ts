@@ -1,7 +1,7 @@
 // Gameplay records visual state independently from the native renderer. A stage owns
 // its drawables and timers so switching stages also cancels pending effects.
 export class Actor {
-    pose=-1; hinge=0; swingY=0
+    pose=-1; hinge=0; swingY=0; slice=-1
     visible=true; dead=false; alpha=1; depth=0; scroll=1; tint=0xffffff
     ox=.5; oy=.5; flipX=false; flipY=false; angle=0; scaleX=1; scaleY=1
     width=1; height=1; additive=false; text=''; font=18; color='#ffffff'
@@ -54,6 +54,21 @@ export class Stage {
     axis=1
     actors:Actor[]=[]
     private animations:any[]=[]
+    private debris:{img:Actor,x:number,y:number,vx:number,spin:number,t:number}[]=[]
+    fracture(land:Actor,reduced:boolean){
+        land.visible=false
+        if(reduced)return
+        for(let i=0;i<6;i++){
+            const dx=(i-2.5)*land.displayWidth/6,x=land.x+dx,y=land.y+land.displayHeight*(.5-land.oy)
+            const img=this.add.image(x,y,land.texture).setDepth(4).setDisplaySize(land.displayWidth/6+1,land.displayHeight)
+            img.slice=i
+            this.debris.push({img,x,y,vx:dx*.53,spin:(i%2?-1:1)*(91+i*23),t:-Math.abs(i-2.5)*.027})
+        }
+    }
+    clearDebris(){
+        for(const {img} of this.debris)img.destroy()
+        this.debris.length=0
+    }
     private put<T extends Actor>(a:T){this.actors.push(a);return a}
     add={
         image:(x:number,y:number,key:string)=>this.put(new Actor('image',x,y,key)),
@@ -83,6 +98,12 @@ export class Stage {
     }}
     advance(ms:number){
         const c=this.cam
+        for(let i=this.debris.length-1;i>=0;i--){
+            const d=this.debris[i],t=Math.max(0,d.t+=ms/1000)
+            if(t>=.59){d.img.destroy();this.debris.splice(i,1);continue}
+            d.img.setPosition(d.x+t*d.vx,d.y+942*t*t-44*t).setAngle(t*d.spin)
+               .setAlpha(Math.min(1,(.59-t)*3)).setTint(0xffccaf)
+        }
         c.waveTime=Math.max(0,c.waveTime-ms)
         c.rumble=Math.max(0,c.rumble-ms);c.flare=Math.max(0,c.flare-ms);c.fade=Math.max(0,Math.min(1,c.fade+c.rate*ms))
         for(let i=this.animations.length-1;i>=0;i--){
@@ -121,6 +142,28 @@ export function travelGifts(s:any,tr:any,touch:boolean){
     if(s.hasWing)list.push(touch?tr('星翎 ×1','Wing ×1'):tr('星翎 [Q]','Wing [Q]'))
     if(s.flying>0)list.push(tr('飞行 ','Flight ')+Math.ceil(s.flying)+'s')
     return list
+}
+
+// The bolts pull apart as the locking strap releases. The cracks meet
+// the six physical texture slices that fall when support is removed.
+export function drawFracture(g:Ink,l:any,u:number){
+    const x=l.x+l.w/2,y=l.y,c=u>.63?0xff6253:0xffcb72
+    const width=l.land.displayWidth
+    for(let i=-2;i<=2;i++){
+        const a=x+i*width/6,r=7+u*l.land.displayHeight*.47
+        for(const [size,col] of [[6,0x321f29],[2,c]]){
+            g.lineStyle(size,col,.96).lineBetween(a-5,y-4,a+4,y+r*.28)
+              .lineBetween(a+4,y+r*.28,a-3,y+r*.61).lineBetween(a-3,y+r*.61,a+5,y+r)
+        }
+    }
+    const drop=y+9+5*u
+    for(const side of [-1,1]){
+        const pin=x+side*(17+u*20)
+        g.lineStyle(9,0x321c25).lineBetween(x+side*5,drop,pin,drop)
+        g.lineStyle(4,0xac6947).lineBetween(x+side*5,drop-1,pin,drop-1)
+        g.fillStyle(0x251c2b).fillCircle(pin,drop,6).fillStyle(c).fillCircle(pin,drop,3)
+    }
+    g.fillStyle(c).fillTriangle(x-6,drop-3,x+6,drop-3,x,drop+5)
 }
 
 // Frame and leaf share the platform baseline. Only the leaf turns about its left edge.
@@ -179,6 +222,7 @@ export class Passage extends Stage {
         return Math.min(this.extent-720,Math.max(0,y-(this.rising?492:247)))
     }
     reset(b:any){
+        this.clearDebris()
         const a=this.tiles[this.index]
         b.reset(a.x+a.w/2,a.y-24)
         b.setAllowGravity(true)
@@ -205,13 +249,8 @@ export class Passage extends Stage {
         gait(this,this.hero,b,t,1/60,this.face)
         const g=this.lights.clear(),a=this.tiles[this.index]
         const tx=to.x+to.w/2,ty=to.y-50,ax=a.x+a.w/2,ay=a.y-48
-        if(this.fragile()){
-            g.lineStyle(3,0xffca71,.95)
-            for(let j=-2;j<=2;j++){
-                const cx=ax+j*26
-                g.lineBetween(cx-6,a.y,cx+5,a.y+6+this.crack*34).lineBetween(cx+5,a.y+6+this.crack*34,cx,a.y+20)
-            }
-        }
+        if(this.fragile()&&a.enabled)drawFracture(g,a,Math.min(1,this.crack*2))
+        if(!this.atExit&&this.index+1<this.tiles.length-1&&(this.index+1+this.pattern)%4===0)drawFracture(g,to,0)
         if(this.cache()){
             g.fillStyle(0x6effbe,.6).fillCircle(ax,ay,16)
             g.lineStyle(4,0xfffadb).lineBetween(ax-8,ay,ax+8,ay).lineBetween(ax,ay-8,ax,ay+8)
@@ -242,13 +281,13 @@ export class Passage extends Stage {
     private cache(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===2&&!this.reward.has(this.index)}
     step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any,enter=false){
         const dt=1/60
-        this.age+=dt;tickBody(this,dt)
+        this.age+=dt;this.advance(1000/60);tickBody(this,dt)
         const here=this.tiles[this.index]
         if(this.fragile()&&b.support===here&&!this.crack)this.crack=.001
-        if(this.crack>0){
+        if(this.crack>0&&here.enabled){
             this.crack+=dt
-            here.land.setAngle(Math.sin(this.crack*50)*this.crack*7).setTint(0xffb38b)
-            if(this.crack>=.5)here.enabled=here.land.visible=false
+            here.land.setAngle(reduced?0:Math.sin(this.crack*50)*this.crack*7).setTint(0xffb38b)
+            if(this.crack>=.5){here.enabled=false;this.fracture(here.land,reduced)}
         }
         b.step(1280,this.tiles)
         if(this.cache()&&Math.hypot(here.x+here.w/2-b.center.x,here.y-48-b.center.y)<50){

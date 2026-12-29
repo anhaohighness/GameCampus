@@ -241,6 +241,34 @@ async function run(){
   assert.equal(m.hp,front?84:79)
   assert.equal(m.phase,front?'mark':'hurt')
  }
+ for(const reduced of [false,true]){
+  const game=createJourney({read:()=>null,write:()=>{}},story,routes)
+  game.start()
+  for(let i=0;i<60;i++)game.step()
+  game.toHome()
+  Object.assign(game.data,{cleared:['C1-01','C1-02'],active:0,stage:'C1-03',zone:2,checkpoint:2,lantern:routes['C1-03'].checkpoints[0],reduced})
+  game.start()
+  const s=game.level
+  const tick=()=>{if(game.menu?.kind==='story')game.menu.cancel();game.step()}
+  for(let i=0;i<25;i++)tick()
+  s.immune=30
+  const f=s.fragile[0],m=s.shifts.find(m=>m.l.kind==='flip')
+  const stand=l=>s.b.reset(l.x+l.w/2,l.y-24)
+  stand(f.l);tick()
+  assert.equal(f.phase,'cracking')
+  for(let i=0;i<150&&f.l.enabled;i++)tick()
+  assert(!f.l.enabled&&!f.l.land.visible)
+  assert.equal(s.actors.filter(a=>a.slice>=0).length,reduced?0:6)
+  stand(s.c.path[2])
+  for(let i=0;i<170;i++)tick()
+  assert(f.l.enabled&&f.l.land.visible&&!s.actors.some(a=>a.slice>=0))
+  stand(m.l);tick()
+  for(let i=0;i<165&&m.l.enabled;i++)tick()
+  assert(!m.l.enabled&&m.l.land.hinge>=89)
+  stand(s.c.path[2])
+  for(let i=0;i<85;i++)tick()
+  assert(m.l.enabled&&m.l.land.hinge===0)
+ }
  const mem=new Map(),wardens={2:true,6:true,9:true},guardian=13
  const host={read:k=>mem.get(k),write:(k,v)=>mem.set(k,v)}
  // The native and old preview keys must never share writes.

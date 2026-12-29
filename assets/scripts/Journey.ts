@@ -4,7 +4,7 @@ import { braced, grade, fauna, facing, scatter, resetEnemy, stagger, stepEnemy }
 import { Explore } from './Explore'
 import { Motion } from './Motion'
 import { createEncounter, encounters } from './Encounter'
-import { Stage, woodDoor, Passage, gait, tickBody, flurry } from './Stage'
+import { Stage, woodDoor, drawFracture, Passage, gait, tickBody, flurry } from './Stage'
 
 export function createJourney(host, story, routes) {
 const campaign=true,preview=true,revision='homeward-2'
@@ -630,32 +630,26 @@ function devices(s,dt,t){
  }
  for(const f of s.fragile){
   const l=f.l,m=l.x+l.w/2
-  if(f.phase==='solid'&&ground&&Math.abs(x-m)<l.w/2+15&&Math.abs(b.bottom-l.y)<6){
+  if(f.phase==='solid'&&b.support===l){
    f.phase='cracking';f.clock=f.limit;fx(230,98,.35,.055,0,'triangle')
    s.tip(tr('裂台将坠　·　立即起跳','The ledge is breaking. Jump!'),1100)
   }
   if(f.phase==='cracking'){
-   f.clock-=dt;l.land.x=m+Math.sin(t*70)*(1-f.clock/f.limit)*4
+   f.clock-=dt;l.land.x=m+(data.reduced?0:Math.sin(t*70)*(1-f.clock/f.limit)*4)
    if(f.clock<.46)l.land.setTint(0xff8480)
    if(f.clock<=0){
-    l.enabled=false;l.land.visible=false;burst(s,m,l.y,20,0xff987d)
+    l.enabled=false;s.fracture(l.land,data.reduced);burst(s,m,l.y,12,0xff987d);fx(151,54,.19,.045)
     f.phase='gone';f.clock=2.6
    }
   }else if(f.phase==='gone'&&(f.clock-=dt)<=0){
    f.phase='solid';l.enabled=true;l.land.setVisible(true).setX(m).setTint(l.tint)
   }
   if(Math.abs(m-x)>1100)continue
-  ink.lineStyle(2.4,0xffdc85,f.phase==='gone'?.27:.97)
-  for(let j=-2;j<=2;j++){
-   const u=m+j*l.w*.15,spread=f.phase==='cracking'?clamp(1-f.clock/f.limit,0,1):0
-   const h=10+spread*58
-   ink.beginPath().moveTo(u-8,l.y-5).lineTo(u+4,l.y+h*.34).lineTo(u-3,l.y+h*.61).lineTo(u+7,l.y+h).strokePath()
-   if(spread>.2&&!data.reduced){
-    const fall=90*((spread*2+j*.35+1)%1)
-    ink.fillStyle(0xffb872,.8).fillTriangle(u,l.y+h+fall,u+10,l.y+h+fall+4,u+5,l.y+h+fall+10)
-   }
+  if(f.phase!=='gone')drawFracture(ink,l,f.phase==='cracking'?clamp(1-f.clock/f.limit,0,1):0)
+  else{
+   const half=l.w*.5*clamp(1-f.clock/.45,0,1)
+   ink.lineStyle(2,0x99f2ed,.7).lineBetween(m-half,l.y,m+half,l.y)
   }
-
  }
 }
 function hunt(s,o,t){
@@ -1644,10 +1638,26 @@ function shiftTile(s,m,dt){
   if(Math.abs(d)>.2)g.fillStyle(0x673727,.92).fillPoints(points,true)
   g.lineStyle(2,col,off?.54:.96).lineBetween(left,y-d,right,y-d)
   for(const a of [left,right]){
+   const rotation=theta*(a===left?1:-1)
+   for(let j=0;j<8;j++){
+    const v=rotation+j*Math.PI/4,dx=Math.cos(v),dy=Math.sin(v)
+    g.lineStyle(6,0x40202a).lineBetween(a+dx*9,y+dy*9,a+dx*17,y+dy*17)
+    g.lineStyle(3,col).lineBetween(a+dx*10,y+dy*10,a+dx*16,y+dy*16)
+   }
    g.fillStyle(0x432630).fillCircle(a,y,12).lineStyle(2,col).strokeCircle(a,y,11)
    const spin=theta+Math.PI*(off?1:1-remaining)
    g.lineBetween(a-7*Math.cos(spin),y-7*Math.sin(spin),a+7*Math.cos(spin),y+7*Math.sin(spin))
    g.fillStyle(0xffefae).fillCircle(a,y,2.5)
+  }
+  // The axle stays on the contact line. Reversing the teeth on the far
+  // side makes the underside readable even while the sprite is edge-on.
+  const rail=y+Math.cos(theta)*18
+  g.lineStyle(5,0x4d2c29,.95).lineBetween(left+12,rail,right-12,rail)
+  g.lineStyle(2,col,.86).lineBetween(left+12,rail-1,right-12,rail-1)
+  for(const side of [-1,1]){
+   const pivot=x+side*(l.w*.5-22),end=x+side*(28+32*(1-remaining))
+   g.lineStyle(4,0x88533a).lineBetween(pivot,y,end,rail)
+   g.fillStyle(col).fillCircle(end,rail,4)
   }
   for(let i=-1;i<=1;i++){
    const px=x+26*i,py=y-13-Math.abs(d)
@@ -2006,6 +2016,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.cam.fadeIn(260);bell()
  }
  resetAtLamp(){
+  this.clearDebris()
   const p=this.c.path[this.cp],x=this.cp?p.x+p.w/2:135
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
   this.routeCue=null;this.doorReady=false

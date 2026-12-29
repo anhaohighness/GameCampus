@@ -104,8 +104,6 @@
 <text x="308.42323355004646" y="237.26" fill="#73e0bf" font-size="16">↖</text>
 <rect x="351.88397513752943" y="245.98000000000002" width="15.799457026505678" height="5" rx="3" fill="#73e0bf"/>
 <text x="353.7837036507823" y="239.98000000000002" fill="#73e0bf" font-size="16">↖</text>
-<rect x="440.7272987068658" y="239.18" width="16.39479888547546" height="5" rx="3" fill="#73e0bf"/>
-<text x="442.9246981496035" y="233.18" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="282" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="329" fill="#ffcf70" font-size="18">C1-02</text>
 <text x="65" y="368" fill="#f3eee3" font-size="24">沉钟滩</text>
@@ -207,8 +205,6 @@
 <circle cx="1479.7547331134726" cy="360.9" r="4" fill="#ff8e78"/>
 <text x="919.916483449371" y="322.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="945.1274276291682" y="320.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="384.5662635886161" y="383.84000000000003" width="11.23531208012703" height="5" rx="3" fill="#73e0bf"/>
-<text x="384.18391962867963" y="377.84000000000003" fill="#73e0bf" font-size="16">↗</text>
 <rect x="417.05862953462804" y="385.88" width="14.288811530475144" height="5" rx="3" fill="#73e0bf"/>
 <text x="418.20303529986563" y="379.88" fill="#73e0bf" font-size="16">↖</text>
 <rect x="436.82808110418955" y="380.95" width="19.573714425308417" height="5" rx="3" fill="#73e0bf"/>
@@ -319,8 +315,6 @@
 <circle cx="1459.110341866581" cy="494.51" r="4" fill="#ff8e78"/>
 <text x="1114.928057747008" y="467.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="1137.082514892932" y="465.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="364.391187677776" y="525.61" width="14.44855900821124" height="5" rx="3" fill="#73e0bf"/>
-<text x="365.6154671818816" y="519.61" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="572" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="619" fill="#ffcf70" font-size="18">C1-04</text>
 <text x="65" y="658" fill="#f3eee3" font-size="24">雨刻廊</text>
@@ -440,7 +434,7 @@
 <rect x="993.2183980368716" y="799.29" width="31.830428490530423" height="6" rx="3" fill="#f3eee3"/>
 <circle cx="1009.6336122821367" cy="788.29" r="5" fill="#ffcf70"/>
 <rect x="1035.0832441955577" y="783.82" width="25.135279682879254" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1072.5115459636318" y="766.82" width="19.166110866419178" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1072.5115459636318" y="766.82" width="19.166110866419178" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1104.6159944629712" y="820.37" width="27.23255521298685" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1144.1415717611526" y="823.6" width="42.07481281067136" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1196.2508022399797" y="806.6" width="20.456741961870005" height="6" rx="3" fill="#f3eee3"/>
@@ -463,8 +457,6 @@
 <circle cx="1321.44201849871" cy="784.51" r="4" fill="#ff8e78"/>
 <text x="805.6024035739005" y="757.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="857.5503051657962" y="755.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="327.8174038885044" y="822.24" width="56.06178820864531" height="5" rx="3" fill="#73e0bf"/>
-<text x="349.84829799282704" y="816.24" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="862" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="909" fill="#ffcf70" font-size="18">C2-01</text>
 <text x="65" y="948" fill="#f3eee3" font-size="24">萤火渡</text>
@@ -561,10 +553,6 @@
 <text x="1201.729347661571" y="900.66" fill="#73e0bf" font-size="13">◆</text>
 <rect x="307.88448615105193" y="968.94" width="19.63650673528076" height="5" rx="3" fill="#73e0bf"/>
 <text x="311.7027395186923" y="962.94" fill="#73e0bf" font-size="16">↖</text>
-<rect x="405.79536854850915" y="962.65" width="14.242288481913121" height="5" rx="3" fill="#73e0bf"/>
-<text x="406.91651278946574" y="956.65" fill="#73e0bf" font-size="16">↖</text>
-<rect x="426.16921446950204" y="957.21" width="11.17650976237324" height="5" rx="3" fill="#73e0bf"/>
-<text x="425.75746935068867" y="951.21" fill="#73e0bf" font-size="16">↗</text>
 <rect x="38" y="1007" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="1054" fill="#ffcf70" font-size="18">C2-02</text>
 <text x="65" y="1093" fill="#f3eee3" font-size="24">灰羽庭</text>
@@ -669,8 +657,6 @@
 <circle cx="1488.7190998656517" cy="1104.6" r="4" fill="#ff8e78"/>
 <text x="839.9788121361398" y="1047.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="863.0869626063592" y="1045.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="355.1997313031796" y="1109.35" width="13.63524406627855" height="5" rx="3" fill="#73e0bf"/>
-<text x="356.0173533363189" y="1103.35" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="1152" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="1199" fill="#ffcf70" font-size="18">C2-03</text>
 <text x="65" y="1238" fill="#f3eee3" font-size="24">镜湖</text>
@@ -779,8 +765,6 @@
 <text x="985.9767085930544" y="1190.66" fill="#73e0bf" font-size="13">◆</text>
 <rect x="441.1084149599287" y="1249.93" width="20.83392698130009" height="5" rx="3" fill="#73e0bf"/>
 <text x="445.52537845057884" y="1243.93" fill="#73e0bf" font-size="16">↗</text>
-<rect x="333.72807212822795" y="1263.87" width="23.68788958147818" height="5" rx="3" fill="#73e0bf"/>
-<text x="339.57201691896705" y="1257.87" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="1297" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="1344" fill="#ffcf70" font-size="18">C2-04</text>
 <text x="65" y="1383" fill="#f3eee3" font-size="24">眠根深处</text>
@@ -884,10 +868,6 @@
 <circle cx="1489.009343727539" cy="1394.6" r="4" fill="#ff8e78"/>
 <text x="738.7908718969425" y="1337.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="761.6141151103002" y="1335.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="375.9155194338475" y="1401.56" width="13.750649637861446" height="5" rx="3" fill="#73e0bf"/>
-<text x="376.79084425277824" y="1395.56" fill="#73e0bf" font-size="16">↖</text>
-<rect x="438.28960026538397" y="1396.46" width="14.105047824404267" height="5" rx="3" fill="#73e0bf"/>
-<text x="439.34212417758613" y="1390.46" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="1442" width="1544" height="136" rx="10" fill="#112f36"/>
 <text x="65" y="1489" fill="#73e0bf" font-size="18">M2</text>
 <text x="65" y="1528" fill="#f3eee3" font-size="24">井底 · 家书</text>
@@ -937,7 +917,7 @@
 <circle cx="1306.4426520645256" cy="1519.41" r="5" fill="#ffcf70"/>
 <rect x="1327.5342114350549" y="1543.33" width="16.07562527749001" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1351.9460312762073" y="1545.54" width="31.25395885748113" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1391.2832124710178" y="1529.22" width="17.08751418282275" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1391.2832124710178" y="1529.22" width="17.08751418282275" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1417.2761087267525" y="1503.04" width="19.49075033298801" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1444.8500813970697" y="1486.72" width="14.241576636574417" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1467.1748803709734" y="1521.91" width="24.803167085984903" height="6" rx="3" fill="#f3eee3"/>
@@ -1019,11 +999,11 @@
 <rect x="1234.369917257683" y="1654.67" width="10.25159574468085" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1249.8645390070922" y="1669.29" width="14.41885342789598" height="6" rx="3" fill="#f3eee3"/>
 <circle cx="1257.5739657210402" cy="1658.29" r="5" fill="#ffcf70"/>
-<rect x="1269.5264184397163" y="1653.82" width="11.274468085106383" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1269.5264184397163" y="1653.82" width="11.274468085106383" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1287.1046690307328" y="1636.82" width="8.471040189125295" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1302.1825650118203" y="1690.37" width="12.259456264775414" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1320.7458037825058" y="1693.6" width="19.23014184397163" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1345.2189716312057" y="1676.6" width="9.077186761229314" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1345.2189716312057" y="1676.6" width="9.077186761229314" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1359.5391843971631" y="1661.3" width="8.395271867612292" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1373.1774822695036" y="1675.41" width="15.782683215130024" height="6" rx="3" fill="#f3eee3"/>
 <circle cx="1381.5688238770686" cy="1664.41" r="5" fill="#ffcf70"/>
@@ -1050,8 +1030,6 @@
 <text x="1047.984485815603" y="1625.66" fill="#73e0bf" font-size="13">◆</text>
 <rect x="312.0800236406619" y="1691.9" width="18.56323877068558" height="5" rx="3" fill="#73e0bf"/>
 <text x="315.36164302600474" y="1685.9" fill="#73e0bf" font-size="16">↗</text>
-<rect x="421.79255319148933" y="1691.22" width="13.335224586288415" height="5" rx="3" fill="#73e0bf"/>
-<text x="422.46016548463354" y="1685.22" fill="#73e0bf" font-size="16">↗</text>
 <rect x="38" y="1732" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="1779" fill="#ffcf70" font-size="18">C3-02</text>
 <text x="65" y="1818" fill="#f3eee3" font-size="24">白枝塔</text>
@@ -1162,10 +1140,6 @@
 <circle cx="1455.934062971749" cy="1799.51" r="4" fill="#ff8e78"/>
 <text x="845.5493045072245" y="1772.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="867.805288979944" y="1770.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="345.45029113651066" y="1837.75" width="13.754474875997412" height="5" rx="3" fill="#73e0bf"/>
-<text x="346.32752857450936" y="1831.75" fill="#73e0bf" font-size="16">↖</text>
-<rect x="361.14006901013585" y="1828.57" width="11.750053914168642" height="5" rx="3" fill="#73e0bf"/>
-<text x="361.0150959672202" y="1822.57" fill="#73e0bf" font-size="16">↗</text>
 <rect x="38" y="1877" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="1924" fill="#ffcf70" font-size="18">C3-03</text>
 <text x="65" y="1963" fill="#f3eee3" font-size="24">月蚀前庭</text>
@@ -1283,8 +1257,6 @@
 <circle cx="1470.93981745579" cy="1938.39" r="4" fill="#ff8e78"/>
 <text x="944.6834236546872" y="1917.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="964.3071163719338" y="1915.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="444.56583951321545" y="1974.59" width="14.352110667427267" height="5" rx="3" fill="#73e0bf"/>
-<text x="445.7418948469291" y="1968.59" fill="#73e0bf" font-size="16">↗</text>
 <rect x="38" y="2022" width="1544" height="136" rx="10" fill="#10273a"/>
 <text x="65" y="2069" fill="#ffcf70" font-size="18">C3-04</text>
 <text x="65" y="2108" fill="#f3eee3" font-size="24">守月之鹿</text>
@@ -1354,8 +1326,8 @@
 <rect x="1404.4113093005014" y="2109.22" width="13.42856655639303" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1423.9117356161114" y="2092.39" width="21.298693768971045" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1451.1073974284643" y="2076.24" width="10.805190818867024" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1467.9844480065483" y="2061.11" width="9.712117594897855" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1483.5935336448279" y="2094.77" width="11.417311824289758" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1467.9844480065483" y="2061.11" width="9.712117594897855" height="6" rx="3" fill="#ff8e78"/>
+<rect x="1483.5935336448279" y="2094.77" width="11.417311824289758" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1500.9078135124996" y="2113.3" width="12.991337266805361" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1519.7961188226868" y="2106.33" width="17.31990723372327" height="6" rx="3" fill="#f3eee3"/>
 <circle cx="1528.9560724395485" cy="2095.33" r="5" fill="#ffcf70"/>
@@ -1372,8 +1344,6 @@
 <circle cx="1435.061082500597" cy="2083.39" r="4" fill="#ff8e78"/>
 <text x="395.9101326694178" y="2062.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="424.0676989188636" y="2060.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="309.76405988881686" y="2126.9" width="17.489171583506703" height="5" rx="3" fill="#73e0bf"/>
-<text x="312.5086456805702" y="2120.9" fill="#73e0bf" font-size="16">↖</text>
 <rect x="38" y="2167" width="1544" height="136" rx="10" fill="#112f36"/>
 <text x="65" y="2214" fill="#73e0bf" font-size="18">M3</text>
 <text x="65" y="2253" fill="#f3eee3" font-size="24">暗河 · 告别</text>
@@ -1390,7 +1360,7 @@
 <rect x="567.2576645319525" y="2204.58" width="16.526547667711313" height="6" rx="3" fill="#f3eee3"/>
 <rect x="624.5537539174275" y="2259.83" width="27.06576736158423" height="6" rx="3" fill="#f3eee3"/>
 <rect x="659.3739383203888" y="2244.7" width="28.69614388881319" height="6" rx="3" fill="#f3eee3"/>
-<rect x="695.5915883181178" y="2231.1" width="15.478448471635556" height="6" rx="3" fill="#f3eee3"/>
+<rect x="695.5915883181178" y="2231.1" width="15.478448471635556" height="6" rx="3" fill="#ff8e78"/>
 <rect x="718.5915428986692" y="2251.33" width="23.39742017531907" height="6" rx="3" fill="#f3eee3"/>
 <circle cx="730.7902529863288" cy="2240.33" r="5" fill="#ffcf70"/>
 <rect x="749.5104691829041" y="2235.35" width="23.39742017531907" height="6" rx="3" fill="#f3eee3"/>
@@ -1421,9 +1391,9 @@
 <rect x="1341.1624653676704" y="2254.22" width="18.215151928055594" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1368.5294999318708" y="2237.39" width="30.09360948358087" height="6" rx="3" fill="#f3eee3"/>
 <rect x="1406.1446155243675" y="2221.24" width="19.437934323477315" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1434.7344324839896" y="2206.11" width="13.265794613253394" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1434.7344324839896" y="2206.11" width="13.265794613253394" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1455.5217332061588" y="2239.77" width="15.536676204750876" height="6" rx="3" fill="#f3eee3"/>
-<rect x="1478.5799155198256" y="2258.3" width="17.632874596902393" height="6" rx="3" fill="#f3eee3"/>
+<rect x="1478.5799155198256" y="2258.3" width="17.632874596902393" height="6" rx="3" fill="#ff8e78"/>
 <rect x="1503.734296225644" y="2255.41" width="24.79488577008675" height="6" rx="3" fill="#f3eee3"/>
 <circle cx="1516.6317391106872" cy="2244.41" r="5" fill="#ffcf70"/>
 <rect x="1536.0506881046465" y="2245.38" width="26.94931189535359" height="6" rx="3" fill="#f3eee3"/>
@@ -1436,6 +1406,4 @@
 <circle cx="1384.0763046736613" cy="2228.39" r="4" fill="#ff8e78"/>
 <text x="968.0657219421356" y="2207.7" fill="#73e0bf" font-size="13">◆</text>
 <text x="1005.5643820684016" y="2205.66" fill="#73e0bf" font-size="13">◆</text>
-<rect x="332.89103874278965" y="2270.03" width="24.92146977335695" height="5" rx="3" fill="#73e0bf"/>
-<text x="339.35177362946814" y="2264.03" fill="#73e0bf" font-size="16">↗</text>
 </svg>

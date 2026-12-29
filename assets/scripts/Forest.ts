@@ -69,6 +69,19 @@ export function makePoses(atlas:SpriteFrame,boxes=frames){
 }
 export class Forest {
     private poses:SpriteFrame[]
+    private slices=new Map<string,SpriteFrame[]>()
+    private fragment(key:string,index:number){
+        let frames=this.slices.get(key)
+        if(!frames){
+            const source=this.art.get(key)!,r=source.rect
+            frames=makePoses(source,Array.from({length:6},(_,i)=>{
+                const x=Math.floor(i*r.width/6)
+                return [r.x+x,r.y,Math.floor((i+1)*r.width/6)-x,r.height]
+            }))
+            this.slices.set(key,frames)
+        }
+        return frames[index]
+    }
 
     private layers:Node[]=[]
     private live=new Map<Actor,Node>()
@@ -182,11 +195,11 @@ export class Forest {
             const ui=n.getComponent(UITransform)!
             if(a.kind==='image'){
                 const sp=n.getComponent(Sprite)!
-                const frame=a.pose>=0?this.poses[a.pose]:this.art.get(a.texture)
+                const frame=a.slice>=0?this.fragment(a.texture,a.slice):a.pose>=0?this.poses[a.pose]:this.art.get(a.texture)
                 if(!frame){n.active=false;continue}
                 if(sp.spriteFrame!==frame){
                     sp.spriteFrame=frame
-                    sp.type=a.texture.startsWith('ledge')?Sprite.Type.SLICED:Sprite.Type.SIMPLE
+                    sp.type=a.slice<0&&a.texture.startsWith('ledge')?Sprite.Type.SLICED:Sprite.Type.SIMPLE
                 }
                 if(ui.width!==a.width||ui.height!==a.height)ui.setContentSize(a.width,a.height)
                 ui.setAnchorPoint(a.ox,1-a.oy)
