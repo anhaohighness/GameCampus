@@ -44,7 +44,45 @@ function dialog(title,body,buttons,sub='',cancel){
  ui('modal')
  menu={title,body,buttons,sub,cancel:cancel||buttons[buttons.length-1][1]}
 }
-function toHome(){ui('home');level=null;tune(0)}
+function finishVisit(){
+ if(!data.returnSave)return
+ Object.assign(data,data.returnSave)
+ delete data.returnSave
+ save()
+}
+function toHome(){finishVisit();ui('home');level=null;tune(0)}
+function chooseTrail(id,back){
+ if(!data.cleared.includes(id))return enterStory(id)
+ const c=routes[id],lamp=c.explore.start
+ const cancel=()=>campaignMap(back)
+ dialog(stageTitle(id),tr('回访只进入探索区。离开时恢复原来的主线进度。','Visit the fork, then resume your saved journey.'),[
+  [tr('回访岔路','Visit fork'),()=>{
+   if(!data.returnSave){
+    data.returnSave={}
+    for(const key of ['active','zone','stage','checkpoint','lantern','duel','feather','pendingPass','passStep','visit']){
+     data.returnSave[key]=data[key]??null
+    }
+   }
+   data.lantern=c.checkpoints[c.steps.slice(0,lamp).filter(a=>a[3]==='lamp').length]
+   data.visit={id,at:0,keys:[],dew:false}
+   data.pendingPass=null;data.feather=true
+   enterStory(id,lamp)
+  }],
+  [tr('从头重玩','Replay'),()=>enterStory(id)],
+  [tr('返回','Back'),cancel]
+ ],c.explore.name[en?1:0],cancel)
+}
+function regionMap(s){
+ const back=()=>{resume();pause()}
+ const plan=s.c.plan.explore
+ const record=data.explored[s.c.stageID]||{seen:[]}
+ const zone=s.area?.plan.cellRoom?s.area.plan:plan
+ const chart=s.area?.plan.cellRoom?s.area.ctx.record:record
+ dialog(zone.name[en?1:0],tr('金色为当前位置，青色为已探索，空心为相邻未知落点','Gold · here     Mint · visited     Outline · unexplored'),[
+  [tr('继续旅程','Resume'),resume],[tr('返回','Back'),back]
+ ],stageTitle(s.c.stageID),back)
+ menu.chart={plan:zone,record:chart,at:s.area?.run.at}
+}
 function launch(i,cp,keepZone,practice=false){
  const z=data.zone,trial=!!(practice&&wardens[z])
  data.duel=trial||!!(practice&&z===guardian)
@@ -62,6 +100,7 @@ function pause(){
  [tr('继续旅程','Resume'),resume],
  [tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],
  s.hunt&&data.visit?[tr('返回岔路','Return to fork'),()=>{resume();s.hunt=null;s.cp=data.checkpoint;s.resetAtLamp()}]:
+ s.c.plan.explore?[tr('区域地图','Area map'),()=>regionMap(s)]:
  [tr('重看提示','Show Hint'),()=>{resume();s.tip(hintFor(s))}],
  [tr('战役地图','Campaign'),()=>campaignMap(resume)],
  [tr('设置','Options'),()=>options(()=>{resume();pause()})],
@@ -81,7 +120,7 @@ function options(cancel){
 }
 function campaignMap(cancel){
  dialog(tr('战役地图','Campaign'),'',[[tr('返回','Back'),cancel],[tr('林野图鉴','Field Guide'),()=>bestiary(undefined,()=>campaignMap(cancel))],[tr('守卫图鉴','Guardians'),()=>folio(0,()=>campaignMap(cancel))],[tr('来路','Journal'),()=>storyLog(()=>campaignMap(cancel))]],bookTitle(),cancel)
- menu.cards=[0,1,2].flatMap(i=>[...mainKeys.slice(4*i,4*i+4),'M'+(i+1)].map(id=>({id,title:stageTitle(id),done:data.cleared.includes(id),lit:data.fireflies.includes(id),current:id===data.stage,action:available(id)?()=>enterStory(id):null})))
+ menu.cards=[0,1,2].flatMap(i=>[...mainKeys.slice(4*i,4*i+4),'M'+(i+1)].map(id=>({id,title:stageTitle(id),done:data.cleared.includes(id),lit:data.fireflies.includes(id),current:id===data.stage,action:available(id)?()=>chooseTrail(id,cancel):null})))
 }
 function complete(s){
  if(exitScene(s))return
@@ -135,6 +174,11 @@ function campaignRestore(){
  d.seen=fauna.map((_,i)=>i).filter(i=>Array.isArray(d.seen)&&d.seen.includes(i))
  if(!d.melodies||typeof d.melodies!=='object'||Array.isArray(d.melodies))d.melodies={}
  if(!d.explored||typeof d.explored!=='object'||Array.isArray(d.explored))d.explored={}
+ const p=campaignPlan(z).explore
+ if(!d.duel&&p&&d.stage==='C1-03'&&d.checkpoint>=p.end&&!d.explored[d.stage]){
+  d.explored[d.stage]={seen:[0,p.lift[0]],open:true}
+ }
+ if(d.visit&&(!p||d.visit.id!==d.stage||d.checkpoint!==p.start||!Array.isArray(d.visit.keys)))d.visit=null
  d.revision=revision
 }
 function available(id){
@@ -143,6 +187,7 @@ function available(id){
 }
 function enterStory(id,cp=0,duel=false){
  if(!available(id))return
+ if(!cp)finishVisit()
  data.stage=id;data.zone=storyBook[id][0]
  if(!cp){data.lantern=null;data.pendingPass=null;data.visit=null}
  launch(0,cp,true,duel)
@@ -1815,8 +1860,11 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const record=data.explored[id]??={seen:[],open:false}
   const run=resume?data.visit:{id,at:0,keys:[],dew:false}
   data.visit=run
-  this.area=new Explore(p,this,{record,run,tr,data,save,bell,observe,fx,note:noteName,button:pulseKey()})
-  this.area.land(this.area.tiles[run.at])
+  const inside=run.inside&&p.cell
+  const stats=inside?(record.inner??={seen:[]}):record
+  const trip=inside?run.inside:run
+  this.area=new Explore(inside?p.cell:p,this,{record:stats,run:trip,tr,data,save,bell,observe,fx,note:noteName,button:pulseKey()})
+  this.area.land(this.area.tiles[trip.at])
   this.casting=false;this.attached=null;this.cam.fadeIn(190)
   clearKeys();save()
  }
@@ -1827,18 +1875,33 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   pressed={}
   if(!action)return
   this.area=null;clearKeys()
+  if(action.cell){
+   data.visit.inside={at:0,keys:[]}
+   this.enterArea(true);return
+  }
+  if(a.plan.cellRoom){
+   if(action.reward){
+    a.ctx.record.found=true
+    this.hp=Math.min(this.maxHP,this.hp+35)
+   }
+   delete data.visit.inside
+   this.enterArea(true)
+   if(action.reward)this.area.say(tr('秘境已记录 · 露心恢复','Secret logged · Dew restored'))
+   return
+  }
   if(action.hunt){
    const n=action.hunt
    this.hunt=n
    this.cp=this.c.path.filter(l=>l.i<n.i&&l.tag==='lamp').pop()?.i||0
    this.resetAtLamp();this.tip(noteName(n.kind),3900)
   }else{
-   const hp=this.hp
+   if(data.returnSave){toHome();return}
+   const hp=this.hp,wing=this.hasWing
    data.visit=null
    this.cp=data.checkpoint=a.plan.end
    markLantern(this);save()
    this.resetAtLamp();this.hp=hp
-   this.hasWing=!!this.melody?.open
+   this.hasWing=wing||!!this.melody?.open
    this.tip(tr('回到主路 · 向右继续','Back on trail · Head right'))
   }
   this.renderHero(this.elapsed*.001);this.cam.fadeIn(210);bell()
@@ -2100,10 +2163,13 @@ move(dt,t){
   if(!this.dying)creatures(this,t,dt)
   if(!this.dying)this.move(dt,t);pressed={}
   if(this.passage||this.area)return
+  if(this.hunt&&data.visit&&!this.returnToSeal&&this.b.center.x>this.melody.x-400){
+   this.cp=data.checkpoint;this.hunt=null;this.resetAtLamp();return
+  }
   if(this.returnToSeal){
    this.returnToSeal=false;this.hunt=null
    if(data.visit?.id===this.c.stageID){
-    this.cp=data.checkpoint;this.resetAtLamp();return
+    this.cp=data.checkpoint;this.resetAtLamp();this.area.say(tr('音符已亮','Note lit'));return
    }
    this.cp=data.checkpoint=this.melody.gate.i;markLantern(this);save()
    this.resetAtLamp();this.hasWing=this.melody.open

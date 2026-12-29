@@ -55,6 +55,43 @@ export class Interface {
         this.text(this.layer,title,x,y,w-22,h-6,22,hot?0x1a2435:action?cream:0x8594a6)
         if(action)this.hits.push({x,y,w,h,action,title})
     }
+    private chart(g:Graphics,m:any,tr:any){
+        const {plan,record,at}=m.chart
+        const seen=new Set<number>(record.seen),adjacent=new Set<number>()
+        const coords=plan.tiles
+        const maxX=Math.max(...coords.map(p=>p[0])),maxY=Math.max(...coords.map(p=>p[1]))
+        const minX=Math.min(...coords.map(p=>p[0])),minY=Math.min(...coords.map(p=>p[1]))
+        const pos=(i:number)=>[180+(coords[i][0]-minX)*715/Math.max(1,maxX-minX),213+(coords[i][1]-minY)*307/Math.max(1,maxY-minY)]
+        const link=(a:number,b:number,col:number,w:number)=>{
+            const [x,y]=pos(a),[u,v]=pos(b)
+            g.lineWidth=w;g.strokeColor=tint(col,.85)
+            g.moveTo(x-640,360-y);g.lineTo(u-640,360-v);g.stroke()
+        }
+        for(const pair of plan.links){
+            const [a,b]=pair.split('-').map(Number)
+            if(!seen.has(a)&&!seen.has(b))continue
+            adjacent.add(a);adjacent.add(b)
+            link(a,b,seen.has(a)&&seen.has(b)?0x61bda9:0x456374,3)
+        }
+        if(record.open)link(plan.lift[0],plan.lift[1],gold,3)
+        if(record.floor)for(let i=1;i<=record.floor;i++)link(plan.floors[i-1],plan.floors[i],gold,3)
+        for(let i=0;i<coords.length;i++){
+            const [x,y]=pos(i)
+            if(!seen.has(i)&&!adjacent.has(i)&&i!==0)continue
+            const col=i===at?gold:seen.has(i)?mint:0x74939e
+            this.box(g,x,y,36,16,seen.has(i)?col:navy,1,6,col)
+            if(at===i)this.diamond(g,x,y-22,7,gold)
+            if(seen.has(i)&&i===plan.cache&&record.inner?.found)this.diamond(g,x,y+22,6,mint)
+        }
+        this.box(g,1050,360,223,332,0x102f41,.97,19,0x416072)
+        const shortcut=plan.floors?tr('已达楼层 ','Floors ')+(1+(record.floor||0))+'/4':plan.seals?tr('归灯回环','Lantern loop'):record.open?tr('捷径已开','Lift open'):tr('捷径未开','Lift locked')
+        const info=[tr('已探索 ','Seen ')+seen.size+' / '+coords.length,plan.cellRoom?'':shortcut,
+            record.inner?.found?tr('秘境已记录','Secret found'):plan.cell&&seen.has(plan.cache)?tr('发现裂痕','Crack spotted'):'',
+            record.broken?tr('侧门已开','Side gate open'):'']
+        info.forEach((v,i)=>this.text(this.layer,v,1050,258+i*58,216,49,19,i?cream:gold))
+        if(!seen.size)this.text(this.layer,tr('抵达岔路后点亮地图','Reach the fork to reveal it'),540,324,560,60,24,mint)
+        this.text(this.layer,m.body,640,566,965,41,19,cream)
+    }
     private pages(j:any){
         for(const n of [...this.layer.children]){n.removeFromParent();n.destroy()}
         this.focus.clear()
@@ -76,11 +113,13 @@ export class Interface {
             this.text(this.layer,tr('游戏已结束','Journey ended'),640,360,680,110,36)
         }else if(m){
             this.box(g,640,360,1380,820,0x020e21,.60)
-            const wide=m.cards||m.portrait||m.fieldGuide
+            const wide=m.cards||m.portrait||m.fieldGuide||m.chart
             this.box(g,640,360,wide?1110:800,wide?642:606,0x06182c,.965,24,0xbb9d66)
             this.text(this.layer,m.title,640,wide?94:130,744,60,34,gold)
             this.text(this.layer,m.sub,640,wide?140:183,820,34,18,mint)
-            if(m.cards){
+            if(m.chart){
+                this.chart(g,m,j.tr)
+            }else if(m.cards){
                 for(let i=0;i<3;i++){
                     const x=300+340*i
                     this.text(this.layer,['I   ·   '+tr('月照林','Moonlit Wood'),'II   ·   '+tr('回声晶窟','Echoing Grotto'),'III   ·   '+tr('朝云渡','Crossing of Dawn')][i],x,198,310,42,24)
@@ -139,7 +178,7 @@ export class Interface {
         if(l.string!==text)l.string=text
     }
     padVisible(key:string,s:any){
-        if(s.area)return key==='hook'&&!!s.area.plan.hook||key==='jump'||key==='pulse'||key==='dash'&&canDash(s)
+        if(s.area)return key==='hook'&&!!s.area.plan.hook||key==='jump'||key==='pulse'||key==='dash'&&s.area.tier>0
         if(s.passage)return key==='jump'
         return key==='dash'?canDash(s):key==='wing'?!!s.hasWing&&!s.flying:key==='hook'?!!s.rings?.length:true
     }
@@ -188,7 +227,7 @@ export class Interface {
         }
         this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):s.rest>0?s.rest.toFixed(1)+' s':s.casting?(s.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
         this.readout('lamp',s.cp>0?tr('灯已亮','Saved'):tr('起点','Start'),275,105,88,16,gold)
-        const slots=s.area?travelBadges(s,d,tr).filter(a=>a.kind!=='hook').map(a=>({...a,ready:a.kind==='feather'?s.area.extra:a.kind==='dash'?s.area.ready:true})):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra})):travelBadges(s,d,tr)
+        const slots=s.area?travelBadges({c:{tier:s.area.tier},rings:s.rings,extra:s.area.extra,jumpCD:0,canDash:s.area.ready,cool:0,dashing:s.area.dash},d,tr).filter(a=>a.kind!=='hook'||s.area.plan.hook).map(a=>({...a,ready:a.kind==='feather'?s.area.extra:a.kind==='dash'?s.area.ready:true})):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra})):travelBadges(s,d,tr)
         if(slots.length)this.box(g,21+32*slots.length,170,64*slots.length,68,navy,.84,18,0x48696d)
         for(let i=0;i<5;i++){
             const item=slots[i],x=53+i*64

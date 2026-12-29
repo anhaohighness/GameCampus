@@ -10,6 +10,7 @@ export class Explore extends Stage {
         Object.assign(this,{plan,s,ctx,run,age:0,grace:0,buffer:0,extra:true,face:1,lock:0,slash:0,
             riding:null,hint:'',flash:'',time:0,enemies:[],dash:0,ready:true,action:null})
         this.name=tr(...plan.name)
+        this.tier=data.returnSave?Math.max(s.c.tier,data.cleared.includes('C3-01')?2:data.cleared.includes('C2-01')?1:0):s.c.tier
         this.add.image(640,360,s.c.bg).setDisplaySize(2160,720).setScrollFactor(0)
         this.add.rectangle(640,360,1280,720,0x081426,.26).setScrollFactor(0)
         const mat=[4,6,2,3][s.c.region],origin=[.385,.34,.45,.39][s.c.region]
@@ -52,7 +53,7 @@ export class Explore extends Stage {
         const {save,bell,record}=this.ctx
         if(this.run.at===l.i&&record.seen.includes(l.i))return
         this.run.at=l.i
-        if(this.plan.cross&&l.cx<1080)this.run.crossed=true
+        if(this.plan.cross&&(l.cx<1080||record.open&&l.role==='exit'))this.run.crossed=true
         const floor=this.plan.floors?.indexOf(l.i)
         if(floor>=0)record.floor=Math.max(record.floor||0,floor)
         if(!record.seen.includes(l.i))record.seen.push(l.i)
@@ -146,8 +147,17 @@ export class Explore extends Stage {
         const [bottom,top]=p.lift
         const use=(zh,en)=>{this.hint=this.ctx.button+'  '+tr(zh,en);return press}
         const right=p.out>0
+        if(p.cellRoom&&l.i===0&&use(tr(...p.hint)+' · 返回',tr(...p.hint)+' · Back')){this.action={leave:true};return}
+        if(p.cell&&l.i===p.cache){
+            if(this.tier<p.cell.needs){
+                this.hint=p.cell.needs===1?tr('石壁有裂痕 · 学会冲刺后回访','Return with Dash'):tr('高处有风 · 学会滑翔后回访','Return with Glide')
+            }else if(use('敲开暗门','Open secret passage')){
+                this.action={cell:true}
+            }
+            return
+        }
         if(l.role==='exit'&&this.unlocked&&(right?x>l.cx+110:x<l.cx-110)){
-            this.action={leave:true};return
+            this.action={leave:true,reward:p.cellRoom&&!record.found};return
         }
         if(p.seals&&l.i===0){
             this.hint=this.unlocked?(right?tr('向右出发 →','Go right →'):tr('← 向左出发','← Go left')):tr(...p.hint)+'  '+this.run.keys.length+'/'+p.seals
@@ -167,10 +177,11 @@ export class Explore extends Stage {
             else if(use('前往 · '+name,'Seek · '+name))this.action={hunt:n}
             return
         }
+        if(p.cellRoom)return
         const floor=p.floors?.indexOf(l.i)
         if(floor>=0&&record.floor){
             const up=floor===0||floor<record.floor&&x>=l.cx
-            if(use(up?'乘梯上行 · 靠左下行':'乘梯下行 · 靠右上行',up?'Up · stand left for down':'Down · stand right for up'))this.ride(p.floors[floor+(up?1:-1)])
+            if(use(up?floor?'乘梯上行 · 靠左下行':'乘梯上行':floor===record.floor?'乘梯下行':'乘梯下行 · 靠右上行',up?floor?'Up · stand left for down':'Lift up':floor===record.floor?'Lift down':'Down · stand right for up'))this.ride(p.floors[floor+(up?1:-1)])
             return
         }
         if(l.i===bottom||l.i===top){
@@ -256,10 +267,10 @@ export class Explore extends Stage {
                 this.ctx.fx(360,730,.14,.025)
             }
             if(pressed.pulse&&!this.riding){this.slash=.25;this.ctx.fx(750,260,.12)}
-            if(this.s.c.tier&&pressed.dash&&this.ready){this.ready=false;this.dash=.17}
+            if(this.tier&&pressed.dash&&this.ready&&this.dash<=0){this.ready=false;this.dash=.17}
             if(this.dash>0){b.velocity.x=this.face*730;b.velocity.y=0}
             else b.velocity.x+=Math.max(-48,Math.min(48,dir*365-b.velocity.x))
-            if(this.s.c.tier===2&&held.jump&&b.velocity.y>105)b.velocity.y=105
+            if(this.tier===2&&held.jump&&b.velocity.y>105)b.velocity.y=105
         }
         this.focus();this.paint()
         if(!this.riding){this.devices(held,pressed);this.fight(dt)}
@@ -280,17 +291,35 @@ export class Explore extends Stage {
             }
         }
         if(p.hook)g.lineStyle(4,0xffda74).strokeCircle(p.hook[0],p.hook[1],23)
-        if(a.cx===d.cx&&!p.seals)for(const offset of [-44,44])g.lineStyle(2,0xffdf95,.45).lineBetween(a.cx+offset,a.y,d.cx+offset,d.y)
+        if(!p.seals&&!p.cellRoom&&a.cx!==d.cx){
+            for(const l of [a,d]){
+                g.lineStyle(2,0xffd071,.6).lineBetween(l.cx-32,l.y-98,l.cx,l.y-124).lineBetween(l.cx,l.y-124,l.cx+32,l.y-98)
+            }
+        }
+        if(a.cx===d.cx&&!p.seals&&!p.cellRoom)for(const offset of [-44,44])g.lineStyle(2,0xffdf95,.45).lineBetween(a.cx+offset,a.y,d.cx+offset,d.y)
+        if(!p.seals&&!p.cellRoom){
+            const px=this.riding?x:a.cx,py=this.riding?y:a.y
+            g.lineStyle(3,0xffd184,.74).lineBetween(px-44,py,px-44,py-98).lineBetween(px-44,py-98,px+44,py-98).lineBetween(px+44,py-98,px+44,py)
+            g.lineStyle(6,0xb57648).lineBetween(px-50,py,px+50,py)
+        }
         if(this.riding)g.lineStyle(9,0xfad47d).lineBetween(x-60,y,x+60,y)
         for(const l of this.tiles){
             const u=l.cx,h=l.y-55,k=l.role
+            if(p.cell&&l.i===p.cache){
+                const col=record.inner?.found?0x71ffdb:0xffca77
+                g.lineStyle(3,col,.82).lineBetween(u-15,h-12,u-2,h).lineBetween(u-2,h,u-8,h+9).lineBetween(u-8,h+9,u+8,h+19)
+                g.fillStyle(col,.64).fillCircle(u+14,h-12,3)
+            }
             if(k==='root')g.fillStyle(0x72412d).fillRoundedRect(u-16,h-25,32,88,13).lineStyle(4,0xffc37d).lineBetween(u-12,h-14,u-12,h+36)
             if(k==='exit'&&this.unlocked){
+                const pulse=data.reduced?0:Math.sin(this.age*3)*5
+                g.fillStyle(0xffdf85,.16).fillCircle(u+p.out*90,h,26+pulse)
+                for(let i=0;i<3;i++)g.fillStyle(0xffedb5,.62-i*.16).fillCircle(u+p.out*(54-i*13)+pulse,h,3)
                 const e=u+p.out*90
                 g.lineStyle(5,0xffe49e).lineBetween(e-12*p.out,h-14,e,h).lineBetween(e,h,e-12*p.out,h+14)
             }
             if(k==='dew'&&!this.run.dew)g.fillStyle(0xff8d89).fillCircle(u,h,13).fillStyle(0xffffff).fillRect(u-2,h-8,4,16).fillRect(u-8,h-2,16,4)
-            if(l===a||l===d||p.floors?.includes(l.i)||k==='seal'||k.startsWith('note')){
+            if(!p.cellRoom&&(l===a||l===d)||p.floors?.includes(l.i)||k==='seal'||k.startsWith('note')){
                 const note=k.startsWith('note')&&this.s.melody.notes[Number(k.slice(4))]
                 const lit=note?note.lit:p.floors?.includes(l.i)?p.floors.indexOf(l.i)<=record.floor:k==='seal'?this.run.keys.includes(l.i):record.open
                 const col=lit?0x70ffce:note?note.color:0xffd38f

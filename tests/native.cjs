@@ -145,8 +145,76 @@ async function run(){
   assert(s.cp<s.hunt.i)
   game.pause();game.menu.buttons[2][1]()
   assert(s.area&&!s.hunt&&s.area.run.at===path.at(-1))
+  tick();tick(0,false,true)
+  const note=s.hunt,b=s.b,x=()=>b.center.x
+  const go=(d=0,j=false,f=false)=>tick(d*s.axis,j,f)
+  const walk=pt=>{
+   const sign=Math.sign(pt-x())
+   for(let n=0;n<130&&!s.area&&sign*(pt-x())>0;n++)go(sign)
+  }
+  go()
+  for(let i=s.cp;i<note.i&&!s.area;i++){
+   const a=s.c.path[i],d=s.c.path[i+1],sign=Math.sign(d.x-a.x)
+   walk(a.x+(sign>0?a.w-23:23))
+   const pt=d.x+(sign>0?72:d.w-72),double=a.y-d.y>131||Math.abs(pt-x())>262-(a.y-d.y)*.46
+   for(let n=0;n<210&&!s.area;n++){
+    go(sign*(pt-x())>30?sign:0,note.kind==='wind'&&i+1===note.i||n===0||double&&n===22)
+    if(n>5&&b.blocked.down)break
+   }
+  }
+  if(note.kind==='perch'){go(0,false,true)}
+  if(note.kind==='swing'){
+   walk(s.rings.find(a=>a.i===note.i).x-290)
+   game.key('hook',true)
+   for(let n=0;n<90&&!s.area;n++)go(1)
+   game.key('hook',false)
+  }
+  if(note.kind==='guard'){
+   const foe=s.pack.find(a=>a.i===note.i)
+   for(let n=0;n<320&&!s.area;n++){
+    const d=foe.px-x(),dir=Math.abs(d)>149||Math.sign(d)!==s.face?Math.sign(d):0
+    go(dir,false,!s.rest&&(!s.casting||!s.chargeReady||Math.abs(d)>178))
+   }
+  }
+  assert(s.area&&note.lit&&!s.hunt&&s.area.run.at===path.at(-1),'failed return '+note.kind+' '+x()+','+b.bottom)
+  assert(createJourney(host,story,routes).data.melodies[id].includes(note.key))
  }
  console.log('OK four island departures and safe returns')
+ for(const [id,c] of Object.entries(routes)){
+  const plan=c.explore
+  if(!plan.cell)continue
+  const orig={C:'C1-03',lamp:routes['C1-03'].checkpoints[1]}
+  mem.set(saveKey,JSON.stringify({stage:orig.C,lantern:orig.lamp,cleared:Object.keys(routes),active:0,feather:true}))
+  let game=createJourney(host,story,routes)
+  game.map()
+  game.menu.cards.find(a=>a.id===id).action()
+  game.menu.buttons[0][1]()
+  const tick=(x=0,j=false,f=false)=>{
+   game.key('right',x>0);game.key('left',x<0);game.key('jump',j);game.key('pulse',f);game.step()
+  }
+  for(let i=0;i<22;i++)tick()
+  const path=paths[id].find(a=>a.includes(plan.cache))
+  path.slice(0,path.indexOf(plan.cache)+1).forEach(roomControls(game,tick).go)
+  game.pause();game.menu.buttons[2][1]()
+  assert.equal(game.menu.chart.at,plan.cache)
+  game.menu.buttons[0][1]()
+  tick();tick(0,false,true)
+  assert(game.level.area.plan.cellRoom,id)
+  game=createJourney(host,story,routes);game.start()
+  assert(game.level.area.plan.cellRoom)
+  for(let i=0;i<24;i++)tick()
+  const controls=roomControls(game,tick)
+  for(const i of [1,2,3])controls.go(i)
+  for(let n=0;n<50&&game.level.area.plan.cellRoom;n++)tick(1)
+  assert.equal(game.level.area.run.at,plan.cache)
+  assert(game.data.explored[id].inner.found)
+  game.toHome()
+  const after=createJourney(host,story,routes)
+  assert.equal(after.data.stage,orig.C)
+  assert.equal(after.data.lantern,orig.lamp)
+  assert(!after.data.returnSave)
+  console.log('OK map, revisit and secret',id)
+ }
  if(process.argv.includes('--areas'))return
  const {travelBadges,travelGifts}=await import(moduleURL(stripTypeScriptTypes(read('Stage.ts'))))
  const zh=key=>key
