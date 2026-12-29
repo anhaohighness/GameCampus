@@ -8,7 +8,7 @@ const draw=(s)=>svg.push(s)
 function label(x,y,str,size,color){draw(`<text x="${x}" y="${y}" fill="${color}" font-size="${size}">${str}</text>`)}
 function rect(x,y,w,h,col,r=3){draw(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${col}"/>`)}
 const gold='#ffcf70',green='#73e0bf',paper='#f3eee3',rose='#ff8e78',dim='#93adbf'
-label(52,68,'舞星   /   星归     ·     关卡剖面',38,paper)
+label(52,68,'舞星   /   星归     ·     平台展开图',38,paper)
 label(52,107,'12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印，紫色音符对应音墙。',20,dim)
 ;[[paper,'常规平台'],[rose,'碎裂、翻转或消隐'],[green,'下层返回点'],[gold,'存档灯']].forEach(([col,t],i)=>{
  const x=[696,895,1193,1420][i];rect(x,48,33,7,col);label(x+45,58,t,19,col)
@@ -52,3 +52,35 @@ for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).con
 }
 draw('</svg>')
 fs.writeFileSync(__dirname+'/../docs/routes.svg',svg.join('\n')+'\n')
+
+// A route strip reads in play order. The arrows are world headings, and
+// each miniature plots actual landing positions in its own camera space.
+svg.length=0
+draw('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2052" width="1440" height="2052" font-family="Microsoft YaHei, PingFang SC, sans-serif">')
+rect(0,0,1440,2052,'#081928')
+label(55,71,'舞星   /   星归     ·     行进路线',39,paper)
+label(56,113,'按游玩先后排列。箭头标出横向路段的方向，金点为换层入口，青点为出口。',21,dim)
+const names={rise:'攀枝',spire:'登塔',fall:'跳落',well:'探井',crest:'越岭',loop:'回环'}
+let row=0
+for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).concat('M'+c))){
+ const {name,course:{start,turns}}=levels[id],y=211+row++*123
+ rect(38,y-57,1364,114,id.startsWith('M')?'#113039':'#10273a',12)
+ label(68,y-11,id,19,id.startsWith('M')?green:gold)
+ label(68,y+25,name[0],24,paper)
+ const dx=972/turns.length
+ for(let i=0;i<=turns.length;i++){
+  const x=316+dx*i,dir=start*(-1)**i
+  draw(`<path d="M${x-40*dir} ${y}h${80*dir}m${-13*dir} -11l${13*dir} 11l${-13*dir} 11" stroke="${dir===1?paper:green}" stroke-linecap="round" stroke-width="4" fill="none"/>`)
+  if(i===turns.length)break
+  const {kind,path}=turns[i],cx=x+dx/2
+  const dots=path.map(([u,v])=>[cx+(u-640)*.106,y-53+v*.046])
+  draw(`<polyline points="${dots.join(' ')}" stroke="#83afc7" stroke-width="2.5" fill="none"/>`)
+  for(const [k,[u,v]] of dots.entries()){
+   const last=k===dots.length-1
+   draw(`<circle cx="${u}" cy="${v}" r="${!k?6:last?4:2}" fill="${!k?gold:last?green:paper}"/>`)
+  }
+  label(cx-18,y+45,names[kind],18,gold)
+ }
+}
+draw('</svg>')
+fs.writeFileSync(__dirname+'/../docs/courses.svg',svg.join('\n')+'\n')

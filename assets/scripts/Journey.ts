@@ -2,7 +2,7 @@
 // Positions use campaign pixels. Input, timers and combat advance at 60 Hz.
 import { Motion } from './Motion'
 import { createEncounter, encounters } from './Encounter'
-import { Stage } from './Stage'
+import { Stage, Passage } from './Stage'
 
 export function createJourney(host, story, routes) {
 const campaign=true,preview=true,revision='homeward-2'
@@ -57,7 +57,7 @@ function resume(){ui('play')}
 function pause(){
  if(state!=='play')return
  const s=level
- dialog(tr('暂歇','Paused'),hintFor(s),[
+ dialog(tr('暂歇','Paused'),s.passage?tr('跟随金光换层，失足回到上一落点','Follow the lights. Miss a jump to retry the last landing.'):s.oriented(hintFor(s)),[
  [tr('继续旅程','Resume'),resume],
  [tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],
  [tr('重看提示','Show Hint'),()=>{resume();s.tip(hintFor(s))}],
@@ -141,7 +141,7 @@ function available(id){
 function enterStory(id,cp=0,duel=false){
  if(!available(id))return
  data.stage=id;data.zone=storyBook[id][0]
- if(!cp)data.lantern=null
+ if(!cp){data.lantern=null;data.pendingPass=null}
  launch(0,cp,true,duel)
 }
 function markLantern(s){
@@ -278,7 +278,7 @@ function campaignDevices(s,dt,t){
 }
 
 function aimBlade(s){
- const x=Number(!!held.right)-Number(!!held.left)||stickAxis
+ const x=s.axis*(Number(!!held.right)-Number(!!held.left)||stickAxis)
  const y=Number(!!held.south)-Number(!!held.north)||stickY
  if(Math.hypot(x,y)>.15)s.aim=Math.round(Math.atan2(y,x)/(Math.PI/4))*Math.PI/4
 }
@@ -1660,7 +1660,7 @@ function scenery(s,dt,t){
  const duel=boss?.life&&boss.phase!=='sleep'
  const aim=duel?clamp((boss.img||boss.mask).x-x,-700,700):0
  const target=clamp((duel?x+aim*.36+(reduced?0:clamp(s.b.velocity.x*.16,-66,66)):focus)-w/2,0,range)
- cam.scrollX+=(target-cam.scrollX)*(1-Math.exp(-6.5*dt))
+ cam.scrollX=clamp(cam.scrollX+(target-cam.scrollX)*(1-Math.exp(-6.5*dt)),s.sectionLeft,s.sectionRight-w)
  const tex=s.bg,scale=Math.max(w/tex.width,(h+16)/tex.height)
  tex.setScale(scale)
  const slack=Math.max(0,tex.displayWidth-w),pan=reduced?0:Math.min(slack,range*.45)
@@ -1802,18 +1802,68 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
    this.tweens.add({targets:a,y:280,alpha:0,duration:1800,repeat:-1,delay:rand(0,600)})
   }
  }
- tip(msg,life=3300){this.hint=msg;this.hintTime=life}
+ oriented(msg){
+  if(!msg||this.axis===1)return msg
+  return msg.replace(/左|右|\bleft\b|\bright\b/gi,k=>({左:'右',右:'左',left:'right',right:'left'})[k.toLowerCase()])
+ }
+ tip(msg,life=3300){this.hint=this.oriented(msg);this.hintTime=life}
+ setSection(){
+  const course=this.c.plan.course,turns=course?.turns||[]
+  const section=turns.filter(t=>t.lamp<=this.cp).length
+  this.section=section
+  this.axis=(course?.start||1)*(section%2?-1:1)
+  this.nextTurn=turns[section]
+  const prev=turns[section-1]
+  const end=this.nextTurn&&this.c.path[this.nextTurn.lamp]
+  this.sectionLeft=prev?this.c.path[prev.lamp].x:0
+  this.sectionRight=end?end.x+end.w:this.c.width
+  this.cam.scrollX=clamp(this.b.center.x-415,this.sectionLeft,this.sectionRight-1280)
+  if(prev&&prev.lamp===this.cp&&data.pendingPass&&data.pendingPass===data.lantern&&!this.hunt)this.enterPass(prev)
+ }
+ enterPass(turn){
+  const id=[4,6,2,3][this.c.region]
+  this.passage=new Passage(turn,this.c.bg,id,surfaces[id][3])
+  const step=data.passStep
+  if(Number.isInteger(step)&&step>0&&step<turn.path.length-1)this.passage.index=step
+  this.passage.reset(this.b)
+  this.cam.fadeIn(230)
+  this.casting=false
+  clearKeys()
+ }
+ travel(){
+  const p=this.passage
+  const dir=Number(!!held.right)-Number(!!held.left)||stickAxis
+  const index=p.index
+  const done=p.step(this.b,dir,pressed.jump,data.feather,data.reduced,()=>fx(620+p.index*48,920+p.index*48,.19))
+  this.cam.fade=Math.max(0,this.cam.fade-1/14)
+  pressed={}
+  if(!done){
+   if(p.index!==index){data.passStep=p.index;save()}
+   return
+  }
+  this.passage=null
+  data.pendingPass=null;data.passStep=0;save()
+  const l=this.c.path[this.cp]
+  this.b.reset(l.x+l.w/2,l.y-24)
+  this.face=1;this.coyote=.1;this.extra=true;this.canDash=true;this.dashing=0
+  this.buffer=0;this.jumpCD=0
+  clearKeys();this.setSection()
+  this.tip(tr('已换层 · 向右继续','New level · Head right'),2300)
+  this.renderHero(this.elapsed*.001)
+  this.cam.fadeIn(260);bell()
+ }
  resetAtLamp(){
   const p=this.c.path[this.cp],x=this.cp?p.x+p.w/2:135
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
   this.routeCue=null
-  this.cam.scrollX=clamp(x-415,0,this.c.width-1280)
+  this.setSection()
   Object.assign(this,{coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
   this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this);resetRooms(this)
   if(preview)rewindTrail(this)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
+  if(this.passage){this.passage.reset(this.b);return}
   if(this.dying||this.leaving)return
   if(preview)logPreview(this,manual?'manual_retry':'death',{hazard:this.hp?'fall':'hit',checkpoint:this.cp})
   if(!manual)this.falls++
@@ -1829,7 +1879,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.cam.fadeOut(390,3,19,44)
  }
 move(dt,t){
-  const b=this.b,ground=b.blocked.down||b.touching.down,dir=(Number(!!held.right)-Number(!!held.left))||stickAxis
+  const b=this.b,ground=b.blocked.down||b.touching.down,dir=this.axis*(Number(!!held.right)-Number(!!held.left)||stickAxis)
   this.ink.clear();this.thread.clear()
   this.cool-=dt;this.coyote-=dt;const lastBuffer=this.buffer;this.buffer-=dt
   if(preview&&this.attached&&held.hook&&(pressed.jump||pressed.dash))logPreview(this,'input_rejected',{action:pressed.jump?'jump':'dash',reason:'attached'})
@@ -1887,6 +1937,15 @@ move(dt,t){
    if(o.gone||dx>1100)continue
    if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
+    if(this.nextTurn?.lamp===o.l.i){
+     if(!this.hunt&&onLedge(this,o.l)&&x>=o.l.x+o.l.w/2-48){
+      this.cp=data.checkpoint=o.l.i;o.lit=true;markLantern(this)
+      data.pendingPass=data.lantern;data.passStep=0;save();bell()
+      this.enterPass(this.nextTurn)
+      return
+     }
+     continue
+    }
     if(!this.hunt&&!o.lit&&dx<86&&dy>-136&&dy<9&&(!preview||onLedge(this,o.l)&&o.l.i>this.cp&&(this.z||o.l.i<7||data.feather))){
      this.cp=data.checkpoint=o.l.i;o.lit=true;if(campaign)markLantern(this);save();bell()
      burst(this,o.x,o.y-69,23);this.tip(persistent?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
@@ -1987,6 +2046,7 @@ move(dt,t){
   if(this.z&&!this.trial&&!this.dying)echoes(this,t,dt)
   if(!this.dying)creatures(this,t,dt)
   if(!this.dying)this.move(dt,t);pressed={}
+  if(this.passage)return
   if(this.returnToSeal){
    this.returnToSeal=false;this.hunt=null
    this.cp=data.checkpoint=this.melody.gate.i;markLantern(this);save()
@@ -2024,7 +2084,13 @@ return {
  step(){
   if(state!=='play')return
   const s=level
-  if(!s.dying&&!s.leaving)s.b.step(s.c.width,s.c.ledges)
+  if(s.passage){s.travel();return}
+  if(!s.dying&&!s.leaving){
+   s.b.step(s.c.width,s.c.ledges)
+   const x=s.b.center.x
+   s.b.center.x=clamp(x,s.sectionLeft+17,s.sectionRight-17)
+   if(s.b.center.x!==x)s.b.velocity.x=0
+  }
   s.advance(1000/60)
   s.update(s.elapsed,1000/60)
  },

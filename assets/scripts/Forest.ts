@@ -146,6 +146,7 @@ export class Forest {
         }
         if(!s)return
         const c=s.cam
+        this.root.setScale(s.axis,1,1)
         const amp=settings.shake&&!settings.reduced&&c.rumble?c.power*Math.min(1,c.rumble/80):0
         this.root.setPosition(amp*1100*Math.sin(c.rumble),amp*620*Math.cos(c.rumble*2))
         for(const [a,n] of this.live)if(a.dead)this.remove(a,n)
@@ -158,7 +159,7 @@ export class Forest {
             const parent=this.layers[a.depth]||this.layers[0]
             if(n.parent!==parent)n.parent=parent
             n.active=true
-            n.setPosition(x-640,360-a.y)
+            n.setPosition(x-640,360-a.y+c.scrollY*a.scroll)
             if(a.hinge||n.eulerAngles.x||n.eulerAngles.y||n.angle!==-a.angle)
                 n.setRotationFromEuler(a.hinge,0,-a.angle)
             const ui=n.getComponent(UITransform)!
@@ -182,6 +183,7 @@ export class Forest {
                 n.getComponent(UIOpacity)!.opacity=Math.round(255*a.alpha)
                 n.setScale(a.scaleX,a.scaleY,1)
             }else if(a.kind==='text'){
+                n.setScale(s.axis,1,1)
                 const l=n.getComponent(Label)!
                 ui.setAnchorPoint(a.ox,1-a.oy)
                 l.string=a.text;l.color=tint(parseInt(a.color.slice(1),16),a.alpha)

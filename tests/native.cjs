@@ -61,6 +61,40 @@ async function run(){
   })
  }
  console.log('OK named lanterns',restoredLights)
+ let count=0,landings=0
+ for(const [id,c] of Object.entries(routes)){
+  const {start,turns}=c.course
+  assert.ok(turns.length>=2&&Math.abs(start)===1)
+  for(const [i,t] of turns.entries()){
+   count++;landings+=t.path.length-1
+   const lantern=c.checkpoints[c.steps.slice(0,t.lamp).filter(a=>a[3]==='lamp').length]
+   assert.equal(c.steps[t.lamp][3],'lamp')
+   const snapshot={stage:id,lantern,cleared:Object.keys(routes),active:0}
+   mem.set(saveKey,JSON.stringify({...snapshot,pendingPass:lantern,passStep:2}))
+   const mid=createJourney(host,story,routes)
+   mid.start()
+   const s=mid.level
+   assert.equal(s.passage.index,2)
+   assert.equal(s.b.bottom,t.path[2][1])
+   if(id==='C1-01'&&t.kind==='rise'){
+    while(mid.menu?.kind==='story')mid.menu.cancel()
+    mid.key('right',true)
+    for(let n=0;n<60;n++)mid.step()
+    assert.equal(s.passage.index,2)
+    assert.equal(s.b.bottom,t.path[2][1])
+    mid.pause()
+    mid.menu.buttons[1][1]()
+    assert.equal(s.b.center.x,t.path[2][0])
+   }
+   mem.set(saveKey,JSON.stringify(snapshot))
+   const after=createJourney(host,story,routes)
+   after.start()
+   assert(!after.level.passage)
+   assert.equal(after.level.axis,start*(-1)**(i+1))
+   assert(after.level.sectionRight-after.level.sectionLeft>=1280)
+  }
+ }
+ console.log('OK switchback saves',count,'landings',landings)
  // Independent input checks starting from named saves, outside the timed routes.
  for(const [id,lantern] of [['C1-02','trail-C1-02-12'],['C1-03','nest']]){
   mem.set(saveKey,JSON.stringify({stage:id,lantern,cleared:Object.keys(routes),active:0}))
@@ -69,7 +103,7 @@ async function run(){
   const s=game.level,b=s.b
   function tick(right=false,jump=false,pulse=false){
    if(game.menu?.kind==='story')game.menu.cancel()
-   game.key('right',right);game.key('jump',jump);game.key('pulse',pulse);game.step()
+   game.key('right',right&&s.axis===1);game.key('left',right&&s.axis===-1);game.key('jump',jump);game.key('pulse',pulse);game.step()
   }
   for(let i=0;i<55;i++)tick()
   const walk=x=>{for(let n=0;n<120&&b.center.x<x;n++)tick(true)}
@@ -168,6 +202,7 @@ async function run(){
    const dx=()=>b.center.x
    const check=(ok,msg)=>{if(!ok)throw Error(msg)}
    const tick=(dir=0,j=false,f=false)=>{
+    if(!s.passage)dir*=s.axis
     act('right',dir>0);act('left',dir<0);act('jump',j);act('pulse',f)
     step();check(!s.dying,'death')
    }
@@ -231,6 +266,28 @@ async function run(){
     for(let j=1;j<route.length&&!s.trial&&!s.stag;j++){
      let a=route[j-1],d=route[j]
      at=j;stage='cross'
+     if(s.nextTurn?.lamp===a.i){
+      stage='switchback'
+      const heading=s.axis
+      for(let n=0;n<90&&!s.passage;n++)tick(1)
+      const p=s.passage
+      check(p,'no passage')
+      const startY=p.cam.scrollY
+      let travel=0
+      for(let k=1;k<p.tiles.length;k++){
+       const from=p.tiles[k-1],to=p.tiles[k],sign=Math.sign(to.x-from.x)
+       const takeoff=from.x+(sign>0?from.w-25:25)
+       for(let n=0;n<80&&sign*(takeoff-dx())>0;n++)tick(sign)
+       const goal=to.x+to.w/2
+       for(let n=0;n<110&&s.passage&&p.index<k;n++){
+        tick(sign*(goal-dx())>25?sign:0,n===0&&to.y<from.y)
+        travel=Math.max(travel,Math.abs(startY-p.cam.scrollY))
+       }
+       check(p.index===k,'missed '+p.turn.kind+' '+k+' of '+p.tiles.length)
+      }
+      check(travel>360&&!s.passage&&s.axis===-heading&&data.pendingPass===null,'switchback exit')
+      tick()
+     }
      const circuit=s.loops.find(q=>q.stamps[1]===a)
      if(circuit){
       stage='drop'

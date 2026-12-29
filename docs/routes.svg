@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 2340" width="1620" height="2340" font-family="Microsoft YaHei, PingFang SC, sans-serif">
 <rect width="1620" height="2340" fill="#081928"/>
-<text x="52" y="68" fill="#f3eee3" font-size="38">舞星   /   星归     ·     关卡剖面</text>
+<text x="52" y="68" fill="#f3eee3" font-size="38">舞星   /   星归     ·     平台展开图</text>
 <text x="52" y="107" fill="#93adbf" font-size="20">12 个主关    +    3 段记忆      ·      纵向等比例，横向按关卡长度缩放。虚线表示过关顺序。珊瑚点为小怪，青色菱形为回环星印，紫色音符对应音墙。</text>
 <rect x="696" y="48" width="33" height="7" rx="3" fill="#f3eee3"/>
 <text x="741" y="58" fill="#f3eee3" font-size="19">常规平台</text>

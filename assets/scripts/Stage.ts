@@ -51,6 +51,7 @@ for(const op of ['fillStyle','lineStyle','beginPath','moveTo','lineTo','strokePa
     Ink.prototype[op]=function(...args:any[]){this.commands.push([op,...args]);this.revision++;return this}
 }
 export class Stage {
+    axis=1
     actors:Actor[]=[]
     private animations:any[]=[]
     private put<T extends Actor>(a:T){this.actors.push(a);return a}
@@ -66,7 +67,7 @@ export class Stage {
         ellipse:(x:number,y:number,w:number,h:number,col:number,alpha=1)=>this.put(new Actor('ellipse',x,y)).setDisplaySize(w,h).setTint(col).setAlpha(alpha)
     }
     cam={
-        scrollX:0,width:1280,height:720,rumble:0,power:0,fade:0,rate:0,flare:0,
+        scrollX:0,scrollY:0,width:1280,height:720,rumble:0,power:0,fade:0,rate:0,flare:0,
         shake:(ms:number,p:number)=>{this.cam.rumble=ms;this.cam.power=p},
         fadeIn:(ms:number,..._color:number[])=>{this.cam.fade=1;this.cam.rate=-1/ms},
         fadeOut:(ms:number,..._color:number[])=>{this.cam.fade=0;this.cam.rate=1/ms},
@@ -115,4 +116,106 @@ export function travelGifts(s:any,tr:any,touch:boolean){
     if(s.hasWing)list.push(touch?tr('星翎 ×1','Wing ×1'):tr('星翎 [Q]','Wing [Q]'))
     if(s.flying>0)list.push(tr('飞行 ','Flight ')+Math.ceil(s.flying)+'s')
     return list
+}
+
+// Switchbacks run in screen coordinates. Only the current landing and the next
+// one are solid, so a return path may cross or end on its own starting ledge.
+type Landing={x:number,y:number,w:number,enabled:boolean,land:Actor}
+export class Passage extends Stage {
+    tiles:Landing[]=[]
+    index=0
+    private hero:Actor
+    private lights:Ink
+    private face=1
+    private buffer=0
+    private grace=0
+    private age=0
+    private extent:number
+    extra=true
+    turn:{lamp:number,kind:string,path:number[][]}
+    constructor(turn:Passage['turn'],bg:string,id:number,origin:number){
+        super()
+        this.turn=turn
+        this.extent=Math.max(...turn.path.map(p=>p[1]))+190
+        this.add.image(640,360,bg).setDisplaySize(2160,720).setScrollFactor(0)
+        this.add.rectangle(640,360,1280,720,0x061426,.24).setScrollFactor(0)
+        this.tiles=turn.path.map(([x,y],i)=>{
+            const w=i===0||i===turn.path.length-1?250:208
+            const land=this.add.image(x,y,'ledge'+id).setOrigin(.5,origin).setDepth(4)
+            land.width=w;land.height=88
+            return {x:x-w/2,y,w,land,enabled:false}
+        })
+        this.lights=this.add.graphics().setDepth(6)
+        this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
+    }
+    get target(){return this.tiles[this.index+1]}
+    get rising(){return this.target.y<this.tiles[this.index].y}
+    private focus(y:number){
+        return Math.min(this.extent-720,Math.max(0,y-(this.rising?492:247)))
+    }
+    reset(b:any){
+        const a=this.tiles[this.index]
+        b.reset(a.x+a.w/2,a.y-24)
+        b.setAllowGravity(true)
+        this.face=Math.sign(this.target.x-a.x)
+        this.cam.scrollY=this.focus(a.y)
+        this.buffer=0;this.grace=.1;this.extra=true
+        this.refresh()
+        this.paint(b,true)
+    }
+    private refresh(){
+        this.tiles.forEach((l,i)=>{
+            const ahead=i-this.index
+            l.enabled=ahead===0||ahead===1
+            l.land.visible=l.enabled||ahead===2
+            l.land.alpha=l.enabled?1:.25
+        })
+    }
+    private paint(b:any,reduced:boolean){
+        const {x,y}=b.center,v=b.velocity,t=this.age,to=this.target
+        const frame=b.blocked.down?Math.abs(v.x)>26?1+Math.floor(t*12)%2:0:v.y>0?4:3
+        this.hero.setTexture('m'+frame).setDisplaySize(92,92).setFlipX(this.face<0)
+            .setPosition(x-this.face*8,y+24).setAngle(reduced?0:this.face*v.y/104)
+        const g=this.lights.clear(),a=this.tiles[this.index]
+        const tx=to.x+to.w/2,ty=to.y-50,ax=a.x+a.w/2,ay=a.y-48
+        const r=14+(reduced?0:2*Math.sin(t*5))
+        g.fillStyle(0xffca62,.18).fillCircle(tx,ty,r*2)
+        g.lineStyle(2,0xffecac).strokeCircle(tx,ty,r)
+        g.fillStyle(0xffdc76).fillTriangle(tx-7,ty,tx,ty-11,tx+7,ty).fillTriangle(tx-7,ty,tx,ty+11,tx+7,ty)
+        for(let k=0;k<9;k++){
+            const u=(k+(reduced?0:t*2%1))/10
+            const arc=this.rising?90:0
+            g.fillStyle(0xffedaf,.35+.6*u).fillCircle(ax+(tx-ax)*u,ay+(ty-ay)*u-4*arc*u*(1-u),2+2*u)
+        }
+    }
+    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void){
+        const dt=1/60
+        this.age+=dt
+        b.step(1280,this.tiles)
+        if(b.support===this.target){
+            chime()
+            if(++this.index===this.tiles.length-1)return true
+            this.refresh()
+        }
+        if(b.bottom>Math.max(this.tiles[this.index].y,this.target.y)+128){
+            this.reset(b)
+            return false
+        }
+        this.grace-=dt
+        if(b.blocked.down){this.grace=.1;this.extra=true}
+        this.buffer=jump?.14:this.buffer-dt
+        if(this.buffer>0&&(this.grace>0||feather&&this.extra)){
+            const second=this.grace<=0
+            b.setVelocityY(second?-580:-715)
+            if(second)this.extra=false
+            this.grace=this.buffer=0
+        }
+        const v=b.velocity
+        if(dir)this.face=Math.sign(dir)
+        v.x+=Math.max(-48,Math.min(48,dir*365-v.x))
+        const y=this.focus(b.bottom)
+        this.cam.scrollY+=(y-this.cam.scrollY)*.15
+        this.paint(b,reduced)
+        return false
+    }
 }

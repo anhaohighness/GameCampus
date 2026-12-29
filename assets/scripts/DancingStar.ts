@@ -289,7 +289,7 @@ export class DancingStar extends Component {
         }
         this.clock+=Math.min(dt,.1)
         while(this.clock>=1/60){j.step();this.clock-=1/60}
-        this.forest.draw(j.level,j.data)
+        this.forest.draw(j.level?.passage||j.level,j.data)
         this.panel.draw(j,dt)
         this.mixScore(dt)
     }
