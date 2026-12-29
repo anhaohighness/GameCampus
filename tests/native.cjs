@@ -61,7 +61,13 @@ function roomControls(game,tick){
 }
 async function checkFauna(){
  const {Stage}=await import(moduleURL(compile('Stage')))
- const {fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const {grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const ranks=[0,1,2].map(tier=>grade(tier,1))
+ for(const i of [1,2]){
+  const elite=grade(i,1,true)
+  assert.equal(elite.maxHp,ranks[i].maxHp*6)
+  for(const key of ['maxHp','speed','power'])assert(ranks[i][key]>ranks[i-1][key])
+ }
  const frames=new Set()
  for(const [index,boxes] of sheets.entries()){
   const png=fs.readFileSync(__dirname+'/../assets/resources/art/critters'+(index?'B':'A')+'.png')
@@ -461,7 +467,10 @@ async function run(){
    }
    function walk(to){
     const sign=Math.sign(to-dx())
-    for(let i=0;i<300&&sign*(to-dx())>0&&!s.leaving;i++)tick(sign)
+    for(let i=0;i<300&&sign*(to-dx())>0&&!s.leaving;i++){
+     const knight=s.pack.find(m=>!m.gone&&m.knight&&Math.abs(m.py-b.center.y)<60&&sign*(m.px-dx())>0&&sign*(m.px-dx())<143)
+     tick(sign,!!knight&&b.blocked.down)
+    }
     check(s.leaving||sign*(to-dx())<=7,'blocked at '+Math.round(dx())+' to '+to)
    }
    function leap(src,d,pt,dbl=false){

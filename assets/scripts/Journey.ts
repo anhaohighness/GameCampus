@@ -1,4 +1,4 @@
-import { fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
+import { grade, fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
 // Homeward simulation. Only the presentation adapter imports cc.
 // Positions use campaign pixels. Input, timers and combat advance at 60 Hz.
 import { Explore } from './Explore'
@@ -907,13 +907,23 @@ function bestiary(selected=data.seen[0]??0,back=toHome){
 function populate(s){
  s.pack=[];s.creatures=s.add.graphics().setDepth(9)
  if(s.trial||s.stag)return
- for(const [i,kind,speed] of s.c.plan.enemies||[]){
-  const l=s.c.path[i],f=fauna[kind],x=l.x+l.w*.63,y=l.y-f[4]
+ const list=s.c.plan.enemies||[]
+ const sentry=s.c.tier?[...list].reverse().find(([i,k])=>[0,4,8].includes(k)&&!s.c.plan.notes?.keys.some(([type,j])=>type==='guard'&&j===i))?.[0]:-1
+ for(const [i,kind,speed] of list){
+  const stats=grade(s.c.tier,speed,i===sentry)
+  const l=s.c.path[i],f=fauna[kind],x=l.x+l.w*.63,y=l.y-f[4]*stats.size
   const img=s.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
   img.pose=16+kind
-  s.pack.push({i,l,kind,x,y,px:x,py:y,speed,img,aura:glow(s,x,y,132,f[7],.42).setDepth(6)})
+  s.pack.push({i,l,kind,x,y,px:x,py:y,...stats,img,aura:glow(s,x,y,132,f[7],.42).setDepth(6)})
  }
  resetPack(s)
+}
+function recruit(s,kind,px,floor){
+ const f=fauna[kind],x=clamp(px,120,1630),y=floor-f[4]
+ const img=s.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
+ const m={i:s.pack.length,kind,x,y,px:x,py:y,img,l:{x:x-174,w:348,y:floor},
+  ...grade(s.c.tier,.82),summoned:true,aura:glow(s,x,y,132,f[7],.42).setDepth(6)}
+ resetEnemy(m);s.pack.push(m)
 }
 function resetPack(s){
  for(const m of s.pack)resetEnemy(m)
@@ -921,7 +931,19 @@ function resetPack(s){
 function defeat(s,m){
  scatter(s,m.img,s.b.center.x,m.kind,data.reduced)
  m.gone=true;m.img.visible=m.aura.visible=false;m.bolts=[]
- drop(s,m.px,m.py,m.kind===1||m.kind===9?3:0)
+ if(m.knight){
+  drop(s,m.px,m.py,Math.random()<.55?0:3,true)
+  labelPop(s,m.px,m.py-50,tr('破甲','Armor broken'),'#fff68c')
+ }else drop(s,m.px,m.py,m.summoned?0:m.kind===1||m.kind===9?3:0)
+}
+function hitEnemy(s,m,power){
+ if(m.gone)return
+ m.hp=Math.max(0,m.hp-power)
+ if(!m.hp){defeat(s,m);return}
+ stagger(m,s.b.center.x)
+ labelPop(s,m.px,m.py-40,'−'+power,'#fffabb')
+ burst(s,m.px,m.py,11,m.knight?0xbbefff:0xffc17a)
+ fx(523,212)
 }
 function observe(s,k){
  if(data.seen.includes(k))return
@@ -942,13 +964,27 @@ function creatures(s,t,dt){
    observe(s,k)
    if(!k&&!s.z)s.tip(pulseKey()+tr(' 轻按两斩，或蓄至金色一击击倒',' · Tap twice up close or hold until gold.'),2700)
   }
-  const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,s.z===0?6:10)}
+  if(m.knight&&!m.warned&&d<390){
+   m.warned=true;s.tip(tr('重甲骑士 · 踩头只会弹开，越过或绕到背后','Armored · Bounce over it or strike from behind'),2300)
+  }
+  const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,m.power)}
   const contact=stepEnemy(m,b,g,t,dt,damage)
   const distance=Math.hypot(m.px-x,m.py-y)
-  if(distance<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
-   if(s.dashing<=0&&held.jump)b.setVelocityY(-538)
-   defeat(s,m);burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
+  if(!m.touchLock&&distance<46*m.size&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
+   m.touchLock=.38
+   if(m.knight){
+    if(s.dashing<=0)b.setVelocityY(-545)
+    burst(s,m.px,m.py-26,11,0xc9faff);fx(523,212)
+   }else{
+    if(s.dashing<=0&&held.jump)b.setVelocityY(-538)
+    hitEnemy(s,m,12);burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
+   }
    continue
+  }
+  if(m.knight&&Math.abs(y-m.py)<49&&Math.abs(x-m.px)<55&&s.dashing<=0&&m.phase!=='hurt'){
+   const side=Math.sign(x-m.px)||m.face
+   b.center.x=m.px+55*side
+   if(contact)damage()
   }
   if(contact&&distance<44)damage()
  }
@@ -984,7 +1020,7 @@ function setupArena(s){
  const row=encounters[s.c.stageID].row
  if(row===1||row===3)for(const x of row===1?[568,1215]:[119,563,1240,1510])
   s.winds.push({left:x-61,right:x+61,high:242,active:false})
- s.arena=createEncounter(s,{data,hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
+ s.arena=createEncounter(s,{data,recruit,labelPop,hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
   name:s.stag?tr('守月之鹿','Moon Keeper'):wardens[s.z][en?1:0],
   finish:(p,row)=>{
    if(!row&&!data.feather){
@@ -1000,6 +1036,8 @@ function setupArena(s){
  })
 }
 function resetFight(s){
+ for(const m of s.pack)if(m.summoned){m.img.destroy();m.aura.destroy()}
+ s.pack=s.pack.filter(m=>!m.summoned)
  for(const item of s.gifts){item.icon.destroy();item.aura.destroy()}
  s.gifts=[];s.dropIndex=0;s.pickup=null;s.label.visible=true;s.hero.clearTint().setAlpha(1)
  Object.assign(s,{hp:s.maxHP,found:0,counter:0,impact:0,parry:0,immune:0,charge:0,casting:false,flashTime:0,jumpCD:0,rest:0,hasWing:false,
@@ -1030,7 +1068,7 @@ const boons:[string,string,string,number][]=[
  ['露心','Dew','✚',0xff766a],['风铃','Gale','»',0x7bffb5],
  ['流璃','Slip','≈',0x79cdff],['星翎','Wings','✦',0xfed378]
 ]
-function drop(s,x,y,forced=-1){
+function drop(s,x,y,forced=-1,full=false){
  // Respect specified battle gifts. Cycle enemy drops so the player can anticipate each effect.
  const type=forced>=0?forced:[0,3,0,1,0,2][s.dropIndex++%6]
  if(type<0)return
@@ -1039,7 +1077,7 @@ function drop(s,x,y,forced=-1){
  x=clamp(x,l.x+24,l.x+l.w-24)
  const end=l.y-35,def=boons[type],aura=glow(s,x,end,95,def[3],.86).setDepth(8)
  const icon=s.add.text(x,end,def[2],{font:'bold 30px Georgia',color:'#'+def[3].toString(16),stroke:'#06182c',strokeThickness:5}).setOrigin(.5).setDepth(9)
- s.gifts.push({x,end,icon,aura,type,age:0,ttl:forced<0?8:6})
+ s.gifts.push({x,end,icon,aura,type,full,age:0,ttl:forced<0?8:6})
 }
 function gifts(s,dt){
  if(s.pickup&&(s.pickup.life-=dt)<=0)s.pickup=null
@@ -1057,7 +1095,8 @@ function gifts(s,dt){
   const take=it.age>.28&&left>0&&Math.hypot(x-s.b.center.x,y-s.b.center.y)<58
   if(take){
    const before=s.hp
-   if(type===0)s.hp=Math.min(s.maxHP,s.hp+35)
+   if(type===0)s.hp=it.full?s.maxHP:Math.min(s.maxHP,s.hp+35)
+   if(it.full&&type===0){s.weak=s.stun=s.control=s.cool=s.jumpCD=s.rest=0;s.extra=s.canDash=true}
    s.pickup={type,life:2,healed:s.hp-before}
    if(type===1)s.boosted=6
    if(type===2)s.slick=4
@@ -1161,6 +1200,9 @@ function combat(s,t,dt){
  const nearEmber=s.z&&s.c.orbs.some(i=>{const l=s.c.path[i];return !l.open&&Math.hypot(x-l.core.x,y-l.core.y)<201})
  s.useDevice=!!pressed.pulse&&(nearBell||nearEmber||(preview&&litTarget(s)))
  if(pressed.pulse&&(s.stag?.life||campaign&&trainingField(s))&&!s.attached){
+  if(s.stag&&!s.rest)for(const m of s.pack)if(m.summoned&&!m.gone&&Math.hypot(m.px-x,m.py-y)<177){
+   hitEnemy(s,m,15);s.rest=.46;impact(s,m.px,m.py)
+  }
   s.parry=.29;s.useDevice=true;fx(503,712,.12,.034)
  }
  if(s.parry>0)s.mark.lineStyle(3,0xffd98f,s.parry*3).strokeCircle(x,y,40+(.29-s.parry)*135)
@@ -1191,7 +1233,7 @@ function combat(s,t,dt){
     for(const m of s.pack){
      if(m.gone)continue
      m.bolts=m.bolts.filter(p=>{if(!insideBlade(s,p.x,p.y))return true;hit(p.x,p.y);return false})
-     if(insideBlade(s,m.px,m.py)){hit(m.px,m.py);defeat(s,m)}
+     if(insideBlade(s,m.px,m.py)){hit(m.px,m.py);hitEnemy(s,m,m.knight&&(x-m.px)*m.face<0?29:15)}
     }
     const a=s.bird
     const blocked=a?.life&&a.phase==='fight'&&a.mode!=='rest'&&insideBlade(s,a.img.x,a.img.y)
@@ -1204,8 +1246,7 @@ function combat(s,t,dt){
     s.pulse=.21;s.rest=.46;s.recovery=.24;s.landed=true
     for(const m of s.pack)if(!m.gone&&insideBlade(s,m.px,m.py)){
      impact(s,m.px,m.py);burst(s,m.px,m.py,12,fauna[m.kind][7])
-     if(m.wounded)defeat(s,m)
-     else stagger(m,x)
+     hitEnemy(s,m,5)
     }
     s.cam.shake(58,.002);tag(s,tr('快斩','Quick cut'),'#ffdf92')
    }else{tag(s,tr('蓄力不足','Too early'),'#ffa47d');if(preview)logPreview(s,'attack_resolved',{result:'short',recovery:0})}

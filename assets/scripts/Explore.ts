@@ -1,4 +1,4 @@
-import { fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
+import { grade, fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
 import { Stage, gait, tickBody, flurry } from './Stage'
 
 // Rooms use the same Motion body and one-way surfaces as the main trail.
@@ -27,7 +27,7 @@ export class Explore extends Stage {
         for(const [i,kind] of plan.foes||[]){
             const l=this.tiles[i],f=fauna[kind],x=l.cx,y=l.y-f[4]
             const img=this.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
-            this.enemies.push({i,img,kind,l,x,y,speed:.91})
+            this.enemies.push({i,img,kind,l,x,y,...grade(s.c.tier,.91)})
         }
         if(!this.tiles[run.at])run.at=0
         this.reset()
@@ -211,15 +211,15 @@ export class Explore extends Stage {
                 scatter(this,img,x,kind,this.ctx.data.reduced)
                 m.dead=true;img.visible=false;m.bolts=[];this.ctx.fx(680,300);this.cam.shake(90,.003);continue
             }
-            const contact=stepEnemy(m,b,g,this.age,dt,()=>this.hit(),shot=>
+            const contact=stepEnemy(m,b,g,this.age,dt,()=>this.hit(m.power),shot=>
                 this.tiles.some(t=>t.role==='root'&&Math.abs(shot.x-t.cx)<22&&Math.abs(shot.y-t.y)<80)
                 ||this.slash>0&&Math.hypot(shot.x-x,shot.y-y)<120)
-            if(contact&&Math.hypot(m.px-x,m.py-y)<47)this.hit()
+            if(contact&&Math.hypot(m.px-x,m.py-y)<47)this.hit(m.power)
         }
     }
-    hit(){
+    hit(amount=15){
         if(this.lock>0||this.dash>0)return
-        this.stun=.14;this.weak=2.6;this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-15)
+        this.stun=.14;this.weak=2.6;this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-amount)
         this.cam.shake(120,.004);this.ctx.fx(231,72)
         if(!this.s.hp){
             this.fading=.82;this.hero.visible=false

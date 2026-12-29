@@ -46,7 +46,27 @@ export function scatter(stage,img,sourceX,k=-1,reduced=false){
  }
 }
 
+export function grade(tier:number,speed:number,knight=false){
+ const maxHp=(10+tier*4)*(knight?6:1)
+ return {knight,maxHp,hp:maxHp,power:7+tier*3+(knight?5:0),speed:speed*(1+tier*.08),size:knight?1.5:1}
+}
+
+// The helmet follows the head and the pauldron follows the turned shoulder.
+function armor(m,g){
+ const x=m.img.x,y=m.img.y,f=m.face,w=m.img.width,h=m.img.height
+ const cx=x+f*w*.23,cy=y-h*.15
+ g.fillStyle(0x293953).fillEllipse(cx,cy,60,40)
+ g.fillStyle(0x8db4ca).fillEllipse(cx,cy-4,56,32)
+ g.fillStyle(0xbf3753).fillTriangle(cx-7,cy-18,cx-f*31,cy-32,cx+8,cy-17)
+ g.lineStyle(5,0xffd575).lineBetween(cx-29,cy-4,cx+29,cy-4)
+ for(let j=-1;j<=1;j++)g.lineStyle(4,0x152b43).lineBetween(cx+j*9,cy,cx+j*9,cy+10)
+ const sx=x-f*w*.12
+ g.fillStyle(0x344971).fillTriangle(sx-22,y-8,sx+22,y-8,sx,y+30)
+ g.lineStyle(3,0xffd575).lineBetween(sx-22,y-8,sx,y+30).lineBetween(sx,y+30,sx+22,y-8)
+ g.fillStyle(0x89fff9).fillCircle(sx,y+5,6)
+}
 export function resetEnemy(m){
+ m.hp=m.maxHp;m.touchLock=0
  Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],wounded:false})
  m.img.clearTint().setPosition(m.x,m.y).setAngle(0).setFlipX(false)
  m.img.pose=16+m.kind
@@ -121,6 +141,7 @@ export const fauna=[
 export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
   const {kind:k,speed,l}=m,f=fauna[k],{x,y}=b.center,d=Math.hypot(m.px-x,m.py-y)
   const phase=(name,span)=>enter(m,name,span)
+  m.touchLock=Math.max(0,(m.touchLock||0)-dt)
   m.timer-=dt
   const a=1-clamp(m.timer/m.span,0,1),wave=Math.sin(Math.PI*a)
   let angle=0,squash=0,contact=false
@@ -208,6 +229,14 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
   m.bolts=m.bolts.filter(p=>p.life>0)
   if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
   animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
+  if(m.knight){
+   m.img.setDisplaySize(m.img.width*m.size,m.img.height*m.size)
+   armor(m,g)
+  }
+  if(m.hp<m.maxHp||m.knight){
+   const y=m.img.y-m.img.height/2-13
+   for(let i=0;i<6;i++)g.fillStyle(i<m.hp/m.maxHp*6?0xffc560:0x344971).fillCircle(m.px-20+i*8,y,3)
+  }
   m.img.setTint(m.phase==='hurt'&&a<.44?0xff9981:0xffffff)
   m.aura?.setPosition(m.px,m.py).setAlpha(m.phase==='mark'||m.phase==='chain'?.88:.36)
   return contact
