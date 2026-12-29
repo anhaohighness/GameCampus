@@ -42,7 +42,7 @@ function roomControls(game,tick){
   const glide=p.plan.glide&&a.i===0&&i===1
   for(let n=0;n<230;n++){
    game.key('dash',!!dash&&n===16)
-   tick(sign*(d.cx-dx())>26?sign:0,!!glide||n===0&&d.y<a.y+100||n===21&&a.y-d.y>135)
+   tick(sign*(d.cx-dx())>26?sign:0,!!glide||n===0&&d.y<a.y+100||a.y-d.y>135&&(game.data.feather?n===21:n<14))
    if(n>6&&b.blocked.down)break
   }
   if(p.run.at!==i)throw Error(s.c.stageID+' room '+a.i+' to '+i+' landed '+p.run.at+' at '+Math.round(dx())+','+Math.round(b.bottom))
@@ -113,6 +113,16 @@ async function checkFauna(){
 }
 async function run(){
  await checkFauna()
+ const {Motion}=await import(moduleURL(compile('Motion')))
+ const height=frames=>{
+  const b=new Motion();b.reset(100,500);b.leap(false)
+  let top=500
+  for(let n=0;n<60;n++){b.step(500,[]);b.sustain(n<frames);top=Math.min(b.center.y,top)}
+  return Math.round(500-top)
+ }
+ const heights=[0,6,12,60].map(height)
+ assert(heights[0]<heights[1]&&heights[1]<heights[2]&&heights[2]===heights[3])
+ console.log('Jump heights',heights)
  const {createJourney}=await import(moduleURL(source))
  for(const side of [-1,1]){
   const demo=createJourney({read:()=>null,write:()=>{}},story,routes)
@@ -124,7 +134,7 @@ async function run(){
   const tap=()=>{demo.key('pulse',true);demo.step();demo.key('pulse',false);demo.step()}
   tap()
   assert.equal(m.phase,'hurt');assert(!m.gone)
-  for(let i=0;i<21;i++)demo.step()
+  for(let i=0;i<30;i++)demo.step()
   tap();assert(m.gone);assert(!m.img.visible)
  }
  const mem=new Map(),wardens={2:true,6:true,9:true},guardian=13
@@ -239,7 +249,7 @@ async function run(){
    const foe=s.pack.find(a=>a.i===note.i)
    for(let n=0;n<320&&!s.area;n++){
     const d=foe.px-x(),dir=Math.abs(d)>149||Math.sign(d)!==s.face?Math.sign(d):0
-    go(dir,false,!s.rest&&(!s.casting||!s.chargeReady||Math.abs(d)>178))
+    go(dir,false,!s.rest&&(s.casting?!s.chargeReady||Math.abs(d)>178:!game.keys.pulse))
    }
   }
   assert(s.area&&note.lit&&!s.hunt&&s.area.run.at===path.at(-1),'failed return '+note.kind+' '+x()+','+b.bottom)
@@ -457,7 +467,7 @@ async function run(){
    function leap(src,d,pt,dbl=false){
     let sign=Math.sign(pt-dx())
     for(let n=0;n<115&&!s.leaving;n++){
-     tick(sign*(pt-dx())>30?sign:0,n===0||dbl&&n===22)
+     tick(sign*(pt-dx())>30?sign:0,n===0||dbl&&(data.feather?n===22:n<14))
      if(n>5&&b.blocked.down)break
     }
     check(s.leaving||Math.abs(b.bottom-d.y)<5,'target '+pt+' at y '+d.y)
@@ -467,7 +477,7 @@ async function run(){
     walk(src.x+(sign>0?src.w-23:23)-sign*(opt.early||0))
     pt??=d.x+(sign>0?72:d.w-72)
     if(src.y-d.y>131&&s.jumpCD>0)step(Math.ceil(60*s.jumpCD)+1)
-    leap(src,d,pt,src.y-d.y>131||data.feather&&Math.abs(pt-dx())>262-(src.y-d.y)*.46)
+    leap(src,d,pt,src.y-d.y>131||Math.abs(pt-dx())>262-(src.y-d.y)*.46)
    }
    function swingTo(d,i){
     const series=s.rings.filter(r=>r.i===i)
@@ -498,7 +508,7 @@ async function run(){
      const dist=o?o.img.x-dx():0
      const attackable=o&&Math.abs(dist)>64&&Math.abs(dist)<180
      const turn=o&&Math.sign(dist)!==s.face?Math.sign(dist):0
-     tick(o&&Math.abs(dist)>198?Math.sign(dist):turn,false,s.rest<=0&&!!o&&(!s.casting||!s.chargeReady||!attackable))
+     tick(o&&Math.abs(dist)>198?Math.sign(dist):turn,false,s.rest<=0&&!!o&&(s.casting?!s.chargeReady||!attackable:!game.keys.pulse))
     }
     tick()
     check(w.clear,'guards alive')
@@ -554,7 +564,7 @@ async function run(){
       for(let n=0;n<245&&!enemy.gone;n++){
        const delta=enemy.px-dx()
        const run=Math.abs(delta)>149?Math.sign(delta):Math.sign(delta)!==s.face?Math.sign(delta):0
-       tick(run,false,!s.rest&&(!s.casting||!s.chargeReady||Math.abs(delta)>178))
+       tick(run,false,!s.rest&&(s.casting?!s.chargeReady||Math.abs(delta)>178:!game.keys.pulse))
       }
       check(enemy.gone&&note.lit,'guard survived '+Math.round(enemy.px))
      }
@@ -604,7 +614,7 @@ async function run(){
       check(createJourney(host,story,routes).data.melodies[c.stageID].length===s.melody.notes.length,'lost notes')
      }
      walk(s.finish);step(79)
-     if(z===0)check(data.feather,'feather not earned')
+     if(z<=2)check(!data.feather,'second jump before first victory')
      if(!wardens[z]&&z!==guardian){check(data.cleared.includes(c.stageID)&&game.state==='modal','no exit');return ['OK',z,Math.round(s.elapsed),s.hp,s.cp]}
      s=game.level;b=s.b;P=s.c.path;check((s.trial||s.stag)&&data.duel,'no boss')
     }
@@ -625,7 +635,7 @@ async function run(){
        const target=a.tx+(a.tx>914?-113:113)
        go=toward(target)
        if(!go&&Math.sign(a.tx-dx())!==s.face)go=Math.sign(a.tx-dx())
-       f=s.rest<=0&&(!s.casting||!s.chargeReady||Math.abs(dx()-a.img.x)>175||Math.abs(dx()-a.img.x)<64||b.bottom<465||t<.32)
+       f=s.rest<=0&&(s.casting?!s.chargeReady||Math.abs(dx()-a.img.x)>175||Math.abs(dx()-a.img.x)<64||b.bottom<465||t<.32:!game.keys.pulse)
       }else if(m==='dive')go=toward(a.target+(a.target<895?138:-138))
       else if(m==='fall')go=toward(a.first+(a.first<895?-123:123))
       else if(m==='jet'||m==='anchor')go=toward(a.target+(a.target<895?155:-155))
@@ -640,7 +650,7 @@ async function run(){
       stage=m+' hp '+a.life+' boss '+Math.round(a.img.x)+' t '+t.toFixed(1)
       tick(go,jump,f)
      }
-     check(!a.life&&s.trialWon&&a.tier===2,'duel hp '+a.life)
+     check(!a.life&&s.trialWon&&a.tier===2&&data.feather,'duel hp '+a.life)
      check(modes.has('summon')&&modes.has('shift')&&modes.has(['sweep','anchor','shuttle'][a.row]),'missing act')
      check(game.track===s.c.theme.music,'battle exit')
      cross(P[1],P[2]);walk(s.finish);step(84);check(game.state==='modal'&&data.cleared.includes(c.stageID),'sample exit')

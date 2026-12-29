@@ -86,7 +86,13 @@ export class Forest {
                 [12,454,392,374],[439,466,412,365],[862,447,472,380],[1342,438,405,411]
             ]),
             ...makePoses(art.get('crittersA')!,sheets[0]),
-            ...makePoses(art.get('crittersB')!,sheets[1])
+            ...makePoses(art.get('crittersB')!,sheets[1]),
+            ...makePoses(art.get('heroMoves')!,[
+                [12,21,274,269],[332,39,278,247],[649,9,263,268],[956,32,281,257],
+                [31,333,252,287],[320,305,276,278],[621,324,304,261],[952,312,280,261],
+                [15,661,266,252],[316,624,275,274],[647,666,271,248],[966,673,265,240],
+                [9,964,280,264],[327,954,274,278],[642,950,273,278],[952,959,278,269]
+            ])
         ]
         this.poses.slice(16,26).forEach((frame,i)=>art.set('species'+i,frame))
         for(let i=0;i<20;i++){
@@ -142,16 +148,17 @@ export class Forest {
         this.live.set(a,n)
         return n
     }
-    draw(s:Stage|null,settings:any){
+    draw(s:Stage|null,settings:any,tilt?:{x:number,y:number}|null){
         if(this.stage!==s){
             for(const [a,n] of this.live)this.remove(a,n)
             this.stage=s
         }
         if(!s)return
         const c=s.cam
-        this.root.setScale(s.axis,1,1)
+        const zoom=tilt?1.035:1
+        this.root.setScale(s.axis*zoom,zoom,1)
         const amp=settings.shake&&!settings.reduced&&c.rumble?c.power*Math.min(1,c.rumble/80):0
-        this.root.setPosition(amp*1100*Math.sin(c.rumble),amp*620*Math.cos(c.rumble*2))
+        this.root.setPosition((tilt?.x||0)+amp*1100*Math.sin(c.rumble),(tilt?.y||0)+amp*620*Math.cos(c.rumble*2))
         for(const [a,n] of this.live)if(a.dead)this.remove(a,n)
         for(const a of s.actors){
             let n=this.live.get(a)

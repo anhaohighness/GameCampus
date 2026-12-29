@@ -230,7 +230,7 @@ export class Interface {
         }
         this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):s.rest>0?s.rest.toFixed(1)+' s':s.casting?(s.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
         this.readout('lamp',s.cp>0?tr('灯已亮','Saved'):tr('起点','Start'),275,105,88,16,gold)
-        const slots=s.area?travelBadges({c:{tier:s.area.tier},rings:s.rings,extra:s.area.extra,jumpCD:0,canDash:s.area.ready,cool:0,dashing:s.area.dash},d,tr).filter(a=>a.kind!=='hook'||s.area.plan.hook).map(a=>({...a,ready:a.kind==='feather'?s.area.extra:a.kind==='dash'?s.area.ready:true})):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra})):travelBadges(s,d,tr)
+        const slots=s.area?travelBadges({c:{tier:s.area.tier},rings:s.rings,extra:s.area.extra,jumpCD:s.area.jumpCD||0,canDash:s.area.ready,cool:s.area.cool||0,dashing:s.area.dash},d,tr).filter(a=>a.kind!=='hook'||s.area.plan.hook).map(a=>({...a,ready:a.kind==='blade'?!s.area.recovery:a.ready})):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra&&!s.passage.jumpCD})):travelBadges(s,d,tr)
         if(slots.length)this.box(g,21+32*slots.length,170,64*slots.length,68,navy,.84,18,0x48696d)
         for(let i=0;i<5;i++){
             const item=slots[i],x=53+i*64

@@ -7,11 +7,21 @@ export class Motion {
     touching = this.blocked
     gravity = true
     support:Surface|null=null
+    private lift=0
+    leap(second:boolean){
+        this.velocity.y=second?-580:-715
+        this.lift=second?0:12
+    }
+    sustain(held:boolean){
+        if(!held||this.velocity.y>=0||!this.gravity)this.lift=0
+        if(this.lift>0){this.velocity.y-=19;this.lift--}
+    }
     get top() { return this.center.y - 24 }
     get bottom() { return this.center.y + 24 }
     get x() { return this.center.x - 17 }
     get y() { return this.top }
     reset(x: number, y: number) {
+        this.lift=0
         this.center.x = x
         this.center.y = y
         this.blocked.down = false

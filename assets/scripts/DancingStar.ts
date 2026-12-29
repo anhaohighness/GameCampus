@@ -138,7 +138,7 @@ export class DancingStar extends Component {
                 if(err){loading.string=err.message;console.error(err);return}
                 const art=new Map<string,SpriteFrame>()
                 for(const frame of frames)art.set(frame.name,frame)
-                if(!art.has('blade')||!art.has('fauna')||!art.has('crittersA')||!art.has('crittersB')||!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
+                if(!art.has('heroMoves')||!art.has('blade')||!art.has('fauna')||!art.has('crittersA')||!art.has('crittersB')||!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
                 this.song=node(this.node,'Score').addComponent(AudioSource)
                 this.fx=node(this.node,'Effects').addComponent(AudioSource)
                 this.song.loop=true;this.song.playOnAwake=false
@@ -159,7 +159,7 @@ export class DancingStar extends Component {
                     quit:()=>{this.stopBattle();this.song.stop();if(sys.os!==sys.OS.IOS)game.end()},
                     fx:(f:number,end:number)=>{
                         if(!this.j||this.j.data.muted||f===1320||f===1760)return
-                        const name=f===880?'bell':f===750?'blade':f===262?'charge':f===660&&end<200?'roll':f===355||f===660?'leap':end<110?'hurt':f===523?'hit':'shine'
+                        const name=f===337?'whimper':f===880?'bell':f===750?'blade':f===262?'charge':f===660&&end<200?'roll':f===355||f===660?'leap':end<110?'hurt':f===523?'hit':'shine'
                         const clip=this.clips.get(name)
                         if(clip)this.fx.playOneShot(clip,this.j.data.volume*.46)
                     }
@@ -173,6 +173,39 @@ export class DancingStar extends Component {
             })
         })
     }
+    private sensor:any
+    private tilt={x:0,y:0}
+    private motion(on:boolean){
+        if(!sys.isNative||!sys.isMobile)return
+        const device=(globalThis as any).jsb?.device
+        try{
+            if(device?.getDeviceMotionValue&&device?.setAccelerometerEnabled){
+                if(on)device.setAccelerometerInterval(1/30)
+                device.setAccelerometerEnabled(on)
+                this.sensor=on?device:null
+            }
+        }catch{this.sensor=null}
+        if(!on)this.tilt={x:0,y:0}
+    }
+    private leanCamera(dt:number){
+        const run=sys.isMobile&&this.j.state==='play'&&!this.j.data.reduced
+        if(!run&&this.sensor)this.motion(false)
+        if(run&&!this.sensor)this.motion(true)
+        let rx=0,ry=0
+        if(this.sensor){
+            try{
+                const m=this.sensor.getDeviceMotionValue()
+                const sign=this.sensor.getDeviceOrientation?.()===90?-1:1
+                // JSB rates are degrees/s. Reject jitter and saturate abrupt rotations.
+                const rate=(v:number)=>Number.isFinite(v)&&Math.abs(v)>2?Math.tanh(v/36)*sign:0
+                rx=rate(m[6]);ry=rate(m[7])
+            }catch{this.motion(false)}
+        }
+        const k=1-Math.exp(-Math.min(.1,dt)*5)
+        this.tilt.x+=(rx*17-this.tilt.x)*k
+        this.tilt.y+=(ry*9-this.tilt.y)*k
+        return run?this.tilt:null
+    }
     private bind(on:boolean){
         const op=on?'on':'off'
         const E=Input.EventType
@@ -183,8 +216,8 @@ export class DancingStar extends Component {
         game[op](Game.EVENT_HIDE,this.hide,this)
         game[op](Game.EVENT_SHOW,this.show,this)
     }
-    onDestroy(){this.bind(false)}
-    private hide(){this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause();if(this.battle){this.pausedBand=true;for(const src of this.band)src.pause()}}
+    onDestroy(){this.motion(false);this.bind(false)}
+    private hide(){this.motion(false);this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause();if(this.battle){this.pausedBand=true;for(const src of this.band)src.pause()}}
     private show(){this.hidden=false;this.current=-1}
     private reset(){
         for(const k of this.held.values())this.j.key(k,false)
@@ -289,7 +322,7 @@ export class DancingStar extends Component {
         }
         this.clock+=Math.min(dt,.1)
         while(this.clock>=1/60){j.step();this.clock-=1/60}
-        this.forest.draw(j.level?.area||j.level?.passage||j.level,j.data)
+        this.forest.draw(j.level?.area||j.level?.passage||j.level,j.data,this.leanCamera(dt))
         this.panel.draw(j,dt)
         this.mixScore(dt)
     }

@@ -123,6 +123,8 @@ export function travelGifts(s:any,tr:any,touch:boolean){
 type Landing={x:number,y:number,w:number,enabled:boolean,land:Actor}
 export class Passage extends Stage {
     tiles:Landing[]=[]
+    weak=0;jumpCD=0;flap=0;crack=0;pattern=0
+    private reward=new Set<number>()
     index=0
     private hero:Actor
     private lights:Ink
@@ -139,8 +141,9 @@ export class Passage extends Stage {
         this.extent=Math.max(...turn.path.map(p=>p[1]))+190
         this.add.image(640,360,bg).setDisplaySize(2160,720).setScrollFactor(0)
         this.add.rectangle(640,360,1280,720,0x061426,.24).setScrollFactor(0)
+        this.pattern=turn.lamp+id
         this.tiles=turn.path.map(([x,y],i)=>{
-            const w=i===0||i===turn.path.length-1?250:208
+            const w=i===0||i===turn.path.length-1?212:164+((i*13+this.pattern)%4)*8
             const land=this.add.image(x,y,'ledge'+id).setOrigin(.5,origin).setDepth(4)
             land.width=w;land.height=88
             return {x:x-w/2,y,w,land,enabled:false}
@@ -159,13 +162,14 @@ export class Passage extends Stage {
         b.setAllowGravity(true)
         this.face=Math.sign(this.target.x-a.x)
         this.cam.scrollY=this.focus(a.y)
-        this.buffer=0;this.grace=.1;this.extra=true
+        this.crack=this.jumpCD=this.flap=0;this.buffer=0;this.grace=.1;this.extra=true
         this.refresh()
         this.paint(b,true)
     }
     private refresh(){
         this.tiles.forEach((l,i)=>{
             const ahead=i-this.index
+            l.land.setAngle(0).clearTint()
             l.enabled=ahead===0||ahead===1
             l.land.visible=l.enabled||ahead===2
             l.land.alpha=l.enabled?1:.25
@@ -176,8 +180,29 @@ export class Passage extends Stage {
         const frame=b.blocked.down?Math.abs(v.x)>26?1+Math.floor(t*12)%2:0:v.y>0?4:3
         this.hero.setTexture('m'+frame).setDisplaySize(92,92).setFlipX(this.face<0)
             .setPosition(x-this.face*8,y+24).setAngle(reduced?0:this.face*v.y/104)
+        gait(this,this.hero,b,t,1/60,this.face)
         const g=this.lights.clear(),a=this.tiles[this.index]
         const tx=to.x+to.w/2,ty=to.y-50,ax=a.x+a.w/2,ay=a.y-48
+        if(this.fragile()){
+            g.lineStyle(3,0xffca71,.95)
+            for(let j=-2;j<=2;j++){
+                const cx=ax+j*26
+                g.lineBetween(cx-6,a.y,cx+5,a.y+6+this.crack*34).lineBetween(cx+5,a.y+6+this.crack*34,cx,a.y+20)
+            }
+        }
+        if(this.cache()){
+            g.fillStyle(0x6effbe,.6).fillCircle(ax,ay,16)
+            g.lineStyle(4,0xfffadb).lineBetween(ax-8,ay,ax+8,ay).lineBetween(ax,ay-8,ax,ay+8)
+        }
+        if(this.saw()){
+            const sx=this.bladeX()
+            g.lineStyle(2,0xff8a45,.6).lineBetween(ax-68,ay+26,ax+68,ay+26)
+            for(let i=0;i<8;i++){
+                const a=i*Math.PI/4+t*5
+                g.lineStyle(5,0xff935b).lineBetween(sx,ay+26,sx+Math.cos(a)*15,ay+26+Math.sin(a)*15)
+            }
+            g.fillStyle(0x831424).fillCircle(sx,ay+26,8)
+        }
         const r=14+(reduced?0:2*Math.sin(t*5))
         g.fillStyle(0xffca62,.18).fillCircle(tx,ty,r*2)
         g.lineStyle(2,0xffecac).strokeCircle(tx,ty,r)
@@ -188,12 +213,30 @@ export class Passage extends Stage {
             g.fillStyle(0xffedaf,.35+.6*u).fillCircle(ax+(tx-ax)*u,ay+(ty-ay)*u-4*arc*u*(1-u),2+2*u)
         }
     }
-    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void){
+    private fragile(){return this.index>0&&(this.index+this.pattern)%4===0}
+    private saw(){return this.index>0&&(this.index+this.pattern)%4===1}
+    private bladeX(){const a=this.tiles[this.index];return a.x+a.w/2+65*Math.sin(3*this.age)}
+    private cache(){return this.index>0&&(this.index+this.pattern)%4===2&&!this.reward.has(this.index)}
+    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any){
         const dt=1/60
-        this.age+=dt
+        this.age+=dt;tickBody(this,dt)
+        const here=this.tiles[this.index]
+        if(this.fragile()&&b.support===here&&!this.crack)this.crack=.001
+        if(this.crack>0){
+            this.crack+=dt
+            here.land.setAngle(Math.sin(this.crack*50)*this.crack*7).setTint(0xffb38b)
+            if(this.crack>=.5)here.enabled=here.land.visible=false
+        }
         b.step(1280,this.tiles)
+        if(this.cache()&&Math.hypot(here.x+here.w/2-b.center.x,here.y-48-b.center.y)<50){
+            this.reward.add(this.index);chime()
+            if(owner)owner.hp=Math.min(owner.maxHP,owner.hp+12)
+        }
+        if(this.saw()&&Math.abs(this.bladeX()-b.center.x)<23&&Math.abs(here.y-b.bottom)<27){
+            this.weak=.65;b.velocity.x*=.68
+        }
         if(b.support===this.target){
-            chime()
+            this.crack=0;chime()
             if(++this.index===this.tiles.length-1)return true
             this.refresh()
         }
@@ -203,11 +246,12 @@ export class Passage extends Stage {
         }
         this.grace-=dt
         if(b.blocked.down){this.grace=.1;this.extra=true}
+        b.sustain(hold)
         this.buffer=jump?.14:this.buffer-dt
-        if(this.buffer>0&&(this.grace>0||feather&&this.extra)){
+        if(this.buffer>0&&(this.grace>0||feather&&this.extra&&!this.jumpCD)){
             const second=this.grace<=0
-            b.setVelocityY(second?-580:-715)
-            if(second)this.extra=false
+            b.leap(second)
+            if(second){this.extra=false;this.jumpCD=.95;this.flap=.32}
             this.grace=this.buffer=0
         }
         const v=b.velocity
@@ -217,5 +261,38 @@ export class Passage extends Stage {
         this.cam.scrollY+=(y-this.cam.scrollY)*.15
         this.paint(b,reduced)
         return false
+    }
+}
+
+// Fixed-step pose clock. The standing point and movement body never follow the animation.
+export function gait(scene,img,b,t,dt,face){
+    const walking=b.blocked.down&&Math.abs(b.velocity.x)>25
+    scene.idleAge=b.blocked.down&&!walking&&!scene.casting&&!scene.slash&&!scene.weak?(scene.idleAge||0)+dt:0
+    scene.stride=((scene.stride||0)+Math.abs(b.velocity.x)*dt/26)%4
+    let frame=-1
+    if(scene.stun>0)frame=scene.stun>.08?8:9
+    else if(scene.flap>0)frame=4+Math.min(3,Math.floor((.32-scene.flap)*12.5))
+    else if(scene.weak>0&&b.blocked.down){
+        frame=10+(walking?Math.floor(scene.stride*.5):0)
+        img.setAngle(face*(8+5*Math.sin(t*13)))
+        img.y+=Math.sin(t*14)*3
+    }else if(walking)frame=Math.floor(scene.stride)
+    else if(scene.idleAge>3){
+        const i=Math.floor((scene.idleAge-3)%5*5)
+        frame=[12,13,14,13,14,15,12][i]??-1
+    }
+    img.pose=frame<0?-1:74+frame
+    if(frame>=0)img.setDisplaySize(frame===6?94:78,frame===6?79:76).setPosition(img.x,img.y-3)
+}
+export function tickBody(s,dt){
+    for(const k of ['jumpCD','flap','stun','weak','control','recovery'])s[k]=Math.max(0,(s[k]||0)-dt)
+}
+export function flurry(s,x,y,reduced){
+    for(let i=0;i<(reduced?7:34);i++){
+        const f=i/34,dx=Math.cos(i*2.4)*22,dy=Math.sin(i*2.4)*26
+        const spark=s.add.image(x+dx,y+dy,'sparkle').setTint(i%3?0xcaffef:0xffdfa5).setDepth(12)
+            .setDisplaySize(8+f*21,7+f*9).setAngle(-22)
+        s.tweens.add({targets:spark,x:x+(reduced?dx:45+145*f),y:y+dy-105*f,alpha:0,scale:0,
+            delay:f*95,duration:300+350*f,onComplete:()=>spark.destroy()})
     }
 }

@@ -1,5 +1,5 @@
 import { fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
-import { Stage } from './Stage'
+import { Stage, gait, tickBody, flurry } from './Stage'
 
 // Rooms use the same Motion body and one-way surfaces as the main trail.
 // The last safe landing belongs to a visit. Open lifts and discoveries survive revisits.
@@ -219,14 +219,24 @@ export class Explore extends Stage {
     }
     hit(){
         if(this.lock>0||this.dash>0)return
-        this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-15)
+        this.stun=.14;this.weak=2.6;this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-15)
         this.cam.shake(120,.004);this.ctx.fx(231,72)
-        if(!this.s.hp){this.s.hp=this.s.maxHP;this.reset();this.lock=2}
+        if(!this.s.hp){
+            this.fading=.82;this.hero.visible=false
+            flurry(this,this.s.b.center.x,this.s.b.center.y,this.ctx.data.reduced)
+            this.ctx.fx(337,72)
+        }
     }
     step(dir:number,held:any,pressed:any){
         const dt=1/60,b=this.s.b
         this.age+=dt;this.time-=dt;this.lock-=dt;this.slash-=dt;this.dash-=dt
         this.advance(1000/60)
+        tickBody(this,dt);this.cool=Math.max(0,(this.cool||0)-dt)
+        if(this.fading>0){
+            if((this.fading-=dt)<=0){this.s.hp=this.s.maxHP;this.reset();this.hero.visible=true;this.lock=2}
+            return
+        }
+        if(this.stun>0){b.step(this.width,this.tiles);b.velocity.x*=.8;this.paint();return}
         if(this.riding)this.transport()
         else{
             b.step(this.width,this.tiles)
@@ -240,15 +250,16 @@ export class Explore extends Stage {
             this.interact(l,pressed.pulse)
             if(this.action)return this.action
             if(dir)this.face=Math.sign(dir)
+            b.sustain(held.jump)
             this.buffer=pressed.jump?.14:this.buffer-dt
-            if(this.buffer>0&&(this.grace>0||this.extra&&this.ctx.data.feather)){
+            if(this.buffer>0&&(this.grace>0||this.extra&&this.ctx.data.feather&&!this.jumpCD)){
                 const second=this.grace<=0
-                if(second)this.extra=false
-                this.buffer=this.grace=0;b.velocity.y=second?-580:-715
+                if(second){this.extra=false;this.jumpCD=.95;this.flap=.32}
+                this.buffer=this.grace=0;b.leap(second)
                 this.ctx.fx(360,730,.14,.025)
             }
-            if(pressed.pulse&&!this.riding){this.slash=.25;this.ctx.fx(750,260,.12)}
-            if(this.tier&&pressed.dash&&this.ready&&this.dash<=0){this.ready=false;this.dash=.17}
+            if(pressed.pulse&&!this.riding&&!this.recovery){this.slash=.25;this.recovery=.46;this.ctx.fx(750,260,.12)}
+            if(this.tier&&pressed.dash&&this.ready&&!this.cool&&!this.recovery&&this.dash<=0){this.ready=false;this.cool=.88;this.dash=.17}
             if(this.dash>0){b.velocity.x=this.face*730;b.velocity.y=0}
             else b.velocity.x+=Math.max(-48,Math.min(48,dir*365-b.velocity.x))
             if(this.tier===2&&held.jump&&b.velocity.y>105)b.velocity.y=105
@@ -287,6 +298,8 @@ export class Explore extends Stage {
         const frame=this.dash>0?5:!b.blocked.down?v.y>0?4:3:Math.abs(v.x)>24?1+Math.floor(this.age*12)%2:0
         this.hero.setTexture('m'+frame).setDisplaySize(94,94).setPosition(x-this.face*8,y).setFlipX(this.face<0)
         this.hero.pose=this.slash>0?26+Math.min(7,Math.floor((.25-this.slash)*32)):-1
+        this.hero.setAngle(0)
+        if(this.slash<=0||this.stun>0)gait(this,this.hero,b,this.age,1/60,this.face)
         this.hero.setTint(this.lock>0?0xffb49a:0xffffff)
         const a=this.tiles[p.lift[0]],d=this.tiles[p.lift[1]]
         if(p.wind){
