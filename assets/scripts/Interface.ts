@@ -262,16 +262,16 @@ export class Interface {
         const alive=boss?.life&&boss.phase!=='sleep'&&boss.phase!=='intro'
         if(alive){
             this.box(g,640,60,448,69)
-            const max=boss.max
-            for(let i=0;i<max;i++){
-                const x=640+(i-(max-1)/2)*34
-                this.diamond(g,x,76,boss.tier===2&&!i?11:8,i<boss.life?(boss.tier===2?0xff4a32:0xff9468):0x53354b)
-                if(i===max/2)this.diamond(g,x-17,76,4,gold)
-                if(i<boss.life)this.diamond(g,x,76,3,cream)
+            const fraction=boss.life/boss.max
+            for(let i=0;i<12;i++){
+                const x=640+(i-5.5)*30
+                const fill=Math.max(0,Math.min(1,12*fraction-i))
+                this.diamond(g,x,76,10,0x53354b)
+                if(fill>0)this.diamond(g,x,76,10*Math.sqrt(fill),boss.tier===2?0xff5235:boss.tier?0x78dcec:0xff9468)
             }
         }
         const name=s.stag?tr('守月之鹿','Moon Keeper'):s.z===2?tr('烬羽巡猎者','Ashwing'):s.z===6?tr('潮汐铠王','Tidebreaker'):tr('镜霜织母','Frostweaver')
-        this.readout('boss',alive?name+'   ·   '+[tr('一阶','I'),tr('二阶','II'),tr('狂暴','Rage')][boss.tier]+'   '+[tr('游走','Watch'),tr('蓄势','Windup'),tr('出击','Strike'),tr('收势','Recover')][(boss.img||boss.mask).pose%4]:'',640,49,420,21,gold)
+        this.readout('boss',alive?name:'',640,49,420,21,gold)
         const notes=s.melody?.notes
         if(notes){
             this.box(g,912,107,188,37,navy,.88,12,0x557787)

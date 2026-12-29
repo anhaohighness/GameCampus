@@ -90,6 +90,7 @@ async function checkFauna(){
   assert.equal(m.face,-sign)
   b.center.x=500+sign*135;step()
   assert.equal(m.phase,'mark');assert.equal(m.face,sign)
+  assert(img.displayWidth>45&&img.displayWidth<150)
   b.center.x=500-sign*90
   while(m.phase==='mark'&&tick<130){step();assert.equal(m.face,sign)}
   assert.equal(m.phase,'strike')
@@ -140,6 +141,7 @@ async function run(){
   const tap=()=>{demo.key('pulse',true);demo.step();demo.key('pulse',false);demo.step()}
   tap()
   assert.equal(m.phase,'hurt');assert(!m.gone)
+  assert(s.recovery>0&&s.rest>s.recovery)
   for(let i=0;i<30;i++)demo.step()
   tap();assert(m.gone);assert(!m.img.visible)
  }
@@ -433,9 +435,21 @@ async function run(){
   const game=createJourney(host,story,routes),{data}=game
   game.start()
   let frames=0
+  const refilled=new Set(),enraged=new Set(),persisted=new Set(),volleys=new Set()
   const act=(k,on)=>game.key(k,!!on)
   function step(n=1){while(n-->0){
    frames++;game.step()
+   const lv=game.level,boss=lv?.bird||lv?.stag
+   if(boss?.life){
+    const {row,tier,phase,mode}=boss
+    if(phase==='fight'&&tier===1&&boss.life===boss.max)refilled.add(row)
+    if(phase==='shift'&&tier===2){
+     assert(boss.life<=boss.max*.48&&boss.life>0)
+     enraged.add(row)
+    }
+    if(phase==='fight'&&mode!=='summon'&&lv.pack.some(m=>m.summoned&&!m.gone&&m.img.visible))persisted.add(row)
+    if(mode==='barrage'&&boss.boltsSent===5)volleys.add(row)
+   }
    if(game.level?.hero?.texture==='blade')heroFrames.add(game.level.hero.pose)
    if(game.level)for(const m of game.level.shifts||[]){
     if(m.l.kind!=='flip'||!m.hit)continue
@@ -634,7 +648,7 @@ async function run(){
      const a=s.bird
      check(game.track===(z===9?2:3),'battle BGM')
      const modes=new Set()
-     for(let n=0;n<9400&&a.life;n++){
+     for(let n=0;n<14200&&a.life;n++){
       const m=a.mode,t=a.clock
       modes.add(m)
       if(a.phase==='shift')check(!a.shots.length,'uncleared shift')
@@ -651,7 +665,8 @@ async function run(){
       else if(m==='sweep')jump=t>1.32&&t<1.38
       else if(m==='summon'&&t>1.82)go=toward(a.to+(a.to<895?172:-172))
       else if(m==='roam')go=toward(z===2&&a.tier===1?683:885)
-      if(['slam','shuttle','embers'].includes(m)){
+      if(m==='barrage'&&a.row===0)go=toward(a.lockX+(a.lockX<895?122:-122))
+      if(['slam','shuttle','embers'].includes(m)||m==='barrage'&&a.row===1){
        const bolt=a.shots.find(q=>((dx()-q.x)*Math.sign(q.vx))>0&&Math.abs(dx()-q.x)<169)
        jump=!!bolt
        if(m==='slam'&&t>a.span-.74)go=toward(a.start+(a.start>900?-233:233))
@@ -660,15 +675,21 @@ async function run(){
       tick(go,jump,f)
      }
      check(!a.life&&s.trialWon&&a.tier===2&&data.feather,'duel hp '+a.life)
-     check(modes.has('summon')&&modes.has('shift')&&modes.has(['sweep','anchor','shuttle'][a.row]),'missing act')
+     check(modes.has('barrage')&&modes.has('summon')&&modes.has('shift')&&modes.has(['sweep','anchor','shuttle'][a.row]),'missing act')
      check(game.track===s.c.theme.music,'battle exit')
      cross(P[1],P[2]);walk(s.finish);step(84);check(game.state==='modal'&&data.cleared.includes(c.stageID),'sample exit')
      return ['OK',z,'victory',s.hp]
     }
     check(s.stag&&game.track===2,'moon BGM')
-    for(let n=0;n<10400&&s.stag.life;n++){
-      const shot=s.stag.shots.find(p=>!p.back&&p.x>=dx())
-      tick(dx()<315?1:0,shot&&!shot.gold&&shot.x-dx()<123,shot?.gold&&!shot.upper&&shot.x-dx()<257)
+    for(let n=0;n<16600&&s.stag.life;n++){
+      const shot=s.stag.shots.find(p=>!p.back&&(p.x-dx())*p.vx<=0)
+      const owl=s.pack.find(m=>m.summoned&&!m.gone)
+      const target=owl?owl.px-35:315
+      const evade=shot&&!shot.gold&&Math.abs(shot.x-dx())<151
+      const parry=shot?.gold&&!shot.upper&&Math.abs(shot.x-dx())<257
+      const fight=owl&&Math.abs(owl.px-dx())<65
+      stage=s.stag.mode+' life '+s.stag.life+' allies '+s.pack.filter(m=>!m.gone).length
+      tick(Math.abs(dx()-target)>21?Math.sign(target-dx()):0,evade||fight&&b.blocked.down,parry||fight&&!s.rest&&n%4===0)
     }
     check(!s.stag.life&&s.sunrise,'keeper')
     cross(P[0],P[1]);walk(s.finish);step(90)
@@ -695,6 +716,9 @@ async function run(){
     times[chapter]+=frames;old[chapter]+=baseline[+gather][z]
    }
   }
+  for(const set of [refilled,enraged,volleys])assert.deepEqual([...set].sort(),[0,1,2,3])
+  assert.deepEqual([...persisted].sort(),[0,1,2,3],'active summons after casting')
+  console.log('Four refills, early enrages, five pulses. Persistent summons in', [...persisted])
   console.log('Chapter frames',times,old)
   times.forEach((n,i)=>assert(n>=3*old[i],'chapter '+(i+1)+' under 3x'))
   assert.deepEqual([data.cleared.length,data.memories,data.finished,data.scenes.length,data.facts.length,data.lastEnding],[gather?12:15,gather?0:7,true,gather?story.scenes.filter(c=>!c.stage_id.startsWith('M')).length:10,5,gather?'END.SEA':'END.FIRST'])

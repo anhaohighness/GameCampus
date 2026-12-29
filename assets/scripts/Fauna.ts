@@ -35,7 +35,7 @@ export function animate(img,k,face,phase,t,x,y,width,height,angle=0){
 }
 export function scatter(stage,img,sourceX,k=-1,reduced=false){
  const dir=Math.sign(img.x-sourceX)||(img.flipX?-1:1),x=img.x,y=img.y
- const ghost=stage.add.image(x,y,img.texture).setDepth(10).setFlipX(img.flipX).setDisplaySize(img.width,img.height)
+ const ghost=stage.add.image(x,y,img.texture).setDepth(10).setFlipX(img.flipX).setDisplaySize(img.displayWidth,img.displayHeight)
  if(k>=0)animate(ghost,k,img.flipX?1:-1,'hurt',0,x,y,fauna[k][5],fauna[k][6])
  ghost.setTint(0xffb69c).setAngle(dir*(reduced?0:16))
  stage.tweens.add({targets:ghost,x:x+dir*(reduced?0:56),y:y-(reduced?0:33),alpha:0,delay:65,duration:245,ease:true,onComplete:()=>ghost.destroy()})
@@ -53,7 +53,7 @@ export function grade(tier:number,speed:number,knight=false){
 
 // The helmet follows the head and the pauldron follows the turned shoulder.
 function armor(m,g){
- const x=m.img.x,y=m.img.y,f=m.face,w=m.img.width,h=m.img.height
+ const x=m.img.x,y=m.img.y,f=m.face,w=m.img.displayWidth,h=m.img.displayHeight
  const cx=x+f*w*.23,cy=y-h*.15
  g.fillStyle(0x293953).fillEllipse(cx,cy,60,40)
  g.fillStyle(0x8db4ca).fillEllipse(cx,cy-4,56,32)
@@ -230,11 +230,11 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
   if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
   animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
   if(m.knight){
-   m.img.setDisplaySize(m.img.width*m.size,m.img.height*m.size)
+   m.img.setDisplaySize(m.img.displayWidth*m.size,m.img.displayHeight*m.size)
    armor(m,g)
   }
   if(m.hp<m.maxHp||m.knight){
-   const y=m.img.y-m.img.height/2-13
+   const y=m.img.y-m.img.displayHeight/2-13
    for(let i=0;i<6;i++)g.fillStyle(i<m.hp/m.maxHp*6?0xffc560:0x344971).fillCircle(m.px-20+i*8,y,3)
   }
   m.img.setTint(m.phase==='hurt'&&a<.44?0xff9981:0xffffff)

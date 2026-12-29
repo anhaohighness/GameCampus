@@ -93,9 +93,11 @@ export class Explore extends Stage {
                 b.velocity.y=Math.min(b.velocity.y,-495);this.extra=true
             }
         }
+        if(!held.hook)this.tetherAge=0
         if(p.hook&&held.hook){
             const [u,h]=p.hook
-            if(y>h+80&&Math.abs(x-u)<390){
+            if(y>h+80&&Math.abs(x-u)<365&&Math.hypot(b.center.y-h,x-u)<482&&(this.tetherAge||0)<2.6){
+                this.tetherAge=(this.tetherAge||0)+1/60
                 b.velocity.x=this.face*540
                 b.velocity.y=Math.max(-520,(h+98-y)*3)
                 this.ink.lineStyle(3,0xffedaf).lineBetween(x,y-36,u,h)
@@ -309,7 +311,12 @@ export class Explore extends Stage {
                 g.lineStyle(3,0x9ffff2,.7).lineBetween(u-16,h,u,h-10).lineBetween(u,h-10,u+16,h)
             }
         }
-        if(p.hook)g.lineStyle(4,0xffda74).strokeCircle(p.hook[0],p.hook[1],23)
+        if(p.hook){
+            const [hx,hy]=p.hook
+            const can=y>hy+80&&Math.abs(x-hx)<365&&Math.hypot(b.center.y-hy,x-hx)<482&&(this.tetherAge||0)<2.6
+            g.lineStyle(2,0xa3fff6,.26).strokeCircle(hx,hy,482)
+            g.lineStyle(4,can?0x8affed:0xffda74).strokeCircle(hx,hy,23)
+        }
         if(!p.seals&&!p.cellRoom&&a.cx!==d.cx){
             for(const l of [a,d]){
                 g.lineStyle(2,0xffd071,.6).lineBetween(l.cx-32,l.y-98,l.cx,l.y-124).lineBetween(l.cx,l.y-124,l.cx+32,l.y-98)

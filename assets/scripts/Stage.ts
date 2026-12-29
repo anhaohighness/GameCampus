@@ -104,7 +104,7 @@ export function travelBadges(s:any,d:any,tr:any){
     add('blade',s.stag?tr('弹反','Parry'):s.casting?tr('蓄力','Aim'):tr('扇刃','Blade'),!s.rest,!!(s.parry||s.casting&&s.chargeReady))
     if(d.feather)add('feather',tr('二段跳','Leap'),s.extra&&s.jumpCD<=0)
     if(s.rings?.length)add('hook',tr('牵丝','Tether'),true,!!s.hookReady)
-    if(canDash(s))add('dash',tr('冲刺','Dash'),s.cool<=0&&s.canDash,s.dashing>0)
+    if(canDash(s))add('dash',tr('冲刺','Dash'),s.cool<=0&&s.canDash&&!(s.control>0&&s.affliction===3)&&!(s.recovery>0),s.dashing>0)
     if(s.c.tier===2&&canDash(s))add('glide',tr('滑翔','Glide'),true,!!s.gliding)
     return slots
 }

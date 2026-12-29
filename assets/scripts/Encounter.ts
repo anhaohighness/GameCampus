@@ -2,10 +2,10 @@ import { animate, facing, scatter } from './Fauna'
 // One clock per hostile action. All positions are world coordinates at 60 Hz.
 // The schedule is deterministic so retries can be learned and replayed.
 export const encounters={
- 'C1-03':{row:0,max:6,score:'ash',bpm:112,minion:1,left:45,right:1894},
- 'C2-02':{row:1,max:8,score:'tide',bpm:96,minion:3,left:45,right:1894},
- 'C2-04':{row:2,max:8,score:'ice',bpm:120,minion:5,left:45,right:1894},
- 'C3-04':{row:3,max:8,score:'moon',bpm:84,minion:9,left:22,right:1698}
+ 'C1-03':{row:0,max:128,score:'ash',bpm:112,minion:1,left:45,right:1894},
+ 'C2-02':{row:1,max:156,score:'tide',bpm:96,minion:3,left:45,right:1894},
+ 'C2-04':{row:2,max:172,score:'ice',bpm:120,minion:5,left:45,right:1894},
+ 'C3-04':{row:3,max:192,score:'moon',bpm:84,minion:9,left:22,right:1698}
 }
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
 const red=0xff6653,gold=0xffd477,cyan=0x7af6fc,white=0xfff9dc
@@ -66,7 +66,15 @@ export function createEncounter(s,h){
   ink.lineStyle(3,red).strokeEllipse(x,y,r*2,18)
   for(let j=-1;j<=1;j++)line(x+j*18-5,y-18,x+j*18+5,y-4)
  }
- const damage=n=>{if(a.phase==='fight'&&!s.dying)h.hurt(s,n)}
+ const damage=n=>{
+  if(a.phase!=='fight'||s.dying||s.immune>0||s.dashing>0)return
+  h.hurt(s,Math.ceil(n*(1.19+.08*a.tier)))
+  if(s.dying)return
+  s.affliction=row;s.control=[.35,.58,1.04,1.12][row]
+  if(row===0)b.setVelocity((b.center.x<p.x?-1:1)*230,-190)
+  if(row===1)b.setVelocityX(clamp((p.x-b.center.x)*2,-320,320))
+  h.burst(s,b.center.x,b.center.y,13,hue[row])
+ }
  function clear(){
   a.shots=[];a.anchor=null;a.web=null;a.pillars=[];a.trapped=false;a.vent=0;a.dismissed=false
   echo.visible=pet.visible=false;ink.clear();back.clear()
@@ -101,7 +109,9 @@ export function createEncounter(s,h){
    h.burst(s,p.x,p.y,12,gold)
   }
   if(mode==='feathers')a.feathers=new Set()
+  if(mode==='barrage'){a.boltsSent=0;a.lockX=bx}
   if(mode==='summon'){
+   a.joined=false
    a.from=clamp(bx+(bx<(moon?842:940)?348:-348),left+40,right-40)
    a.to=b.center.x;a.end=b.center.y
    if(row===2)a.to=a.from
@@ -127,7 +137,8 @@ export function createEncounter(s,h){
    const n=a.round++,two=a.tier===1,rage=a.tier===2
    const q=a.queue
    const add=(name,span)=>q.push([name,span])
-   if(two&&n%2===1&&!a.skip)add('summon',moon?3.45:3.08)
+   if(rage&&n%2===0)add('barrage',4.68)
+   if(two&&n%2===1&&!a.skip&&s.pack.filter(m=>m.summoned&&!m.gone).length<2)add('summon',moon?3.45:3.08)
    a.skip=false
    if(!moon)add('roam',rage?.65:1.05)
    if(row===0){
@@ -154,9 +165,17 @@ export function createEncounter(s,h){
   const [name,span]=a.queue.shift()
   begin(name,span)
  }
+ // Precision, earned openings and reflected moonlight bypass part of the shell.
  function wound(){
+  const precision=Math.abs(p.y-b.center.y)<52&&Math.abs(p.x-b.center.x)<155
+  const bonus=a.trapped||a.shattered||a.skip
+  const raw=moon?(a.mode==='mirror'?51:43):30+Math.min(9,Math.floor(Math.max(0,s.charge-.32)*28))+(precision?5:0)
+  const amount=raw+(bonus?6:0)-(a.tier===1?3:0)
   if(!a.life||a.spent||a.phase!=='fight')return
-  a.spent=true;a.hit=.28;a.life--;s.helpTimer=0;a.duck=.45
+  a.spent=true;a.hit=.28
+  a.life=Math.max(a.tier===0?1:0,a.life-amount)
+  h.labelPop(s,p.x,p.y-65,'−'+amount,bonus?'#75fff2':'#ffe395')
+  s.helpTimer=0;a.duck=.45
   h.burst(s,p.x,p.y,22,hue[row]);s.cam.shake(105,.004)
   if(!a.life){
    clear();a.phase='done';s.trialWon=true
@@ -164,8 +183,9 @@ export function createEncounter(s,h){
    for(const [i,l] of platforms.entries())move(i,l.base,moon&&i>=2&&i<wings)
    h.finish(p,row);return
   }
-  if(a.life===max/2||a.life===1){
-   clear();a.tier=a.life===1?2:1;a.round=0;a.queue=[];a.phase='shift'
+  if(a.tier===0&&a.life<=max*.25||a.tier===1&&a.life<=max*.48){
+   a.rebuild=a.life
+   clear();a.tier++;a.round=0;a.queue=[];a.phase='shift'
    begin('shift',a.tier===2?1.3:2.12)
    h.fx(660,124);h.burst(s,p.x,p.y,34,gold)
   }else{a.queue=[];echo.visible=pet.visible=false;begin('recoil',.73)}
@@ -267,7 +287,14 @@ export function createEncounter(s,h){
   const px=moon?x:mix(x,a.to,u),py=moon?y:mix(y,a.end,u)-(row===1?155*Math.sin(Math.PI*u):0)
   const pose=t<1.32?'watch':t<1.8||moon&&t>2.02&&t<2.25?'mark':'strike'
   animate(pet,minion,a.petFace,pose,t,px,py,79,73,Math.sin(Math.PI*u)*a.petFace*14)
-  pet.visible=t<(moon?2.35:2.4)
+  pet.visible=!a.joined
+  if(t>=2.4){
+   if(!a.joined){
+    h.recruit(s,minion,pet.x,floor)
+    a.joined=true;pet.visible=false
+   }
+   return
+  }
   if(t<1.8)line(x,y,a.to,a.end)
   if(moon){
    if(t>=1.8&&!a.fired||t>=2.25&&!a.second){
@@ -396,6 +423,41 @@ export function createEncounter(s,h){
    if(a.tier===2&&t>3.13&&!a.second){a.second=true;shot('shard',a.far,441,-a.sign*685)}
   }
  }
+ // Each pulse commits its position on the first warning frame.
+ // Two vertical patterns and two traveling patterns have distinct safe lanes.
+ function barrage(t){
+  const beat=.87,index=Math.floor(t/beat),u=t/beat-index
+  const col=hue[row]
+  a.pose=u<.68?1:2
+  cue(['炎柱 · 看准落点横移','回浪 · 换边跳过','霜牢 · 从夹缝穿过','月光 · 连跳或冲刺'][row],
+      ['Fire pillars · Sidestep','Tide · Jump the return','Frost · Thread the gap','Moonlight · Jump or dash'][row])
+  if(index>=5)return
+  if(a.boltsSent===index){
+   a.boltsSent++;a.lockX=b.center.x
+   if(row===1||moon){
+    const dir=(index%2?-1:1)*(a.target<850?1:-1)
+    shot(moon?'ray':'wave',b.center.x-dir*430,floor-26,dir*(moon?680:595),0,1.65)
+   }
+  }
+  if(row===1||moon){
+   const water=row===1?1:0
+   for(let i=0;i<2;i++)move(i,(water?390:423)+38*Math.sin(t*3.6+i*Math.PI))
+   return
+  }
+  const x=a.lockX,hot=u>.68&&u<.9
+  if(row===2)for(let i=0;i<2;i++)move(i+2,389,true,x+(i?121:-211))
+  if(!row)move(0,350+68*Math.sin(t*3))
+  for(const at of row===0?[x]:[x-86,x+86]){
+   const half=row===0?50:35
+   ink.fillStyle(col,hot?.66:.14).fillRect(at-half,68,half*2,floor-68)
+   for(const side of [-1,1])line(at+side*half,68,at+side*half,floor,col,hot?5:2)
+   ring(at,floor-8,14+half*(1-u),hot?white:col)
+   if(hot){
+    line(at,68,at,floor,white,12)
+    if(Math.abs(b.center.x-at)<half+9)damage(14)
+   }
+  }
+ }
  function keeper(t,u){
   const upper=a.mode==='mirror',last=a.mode==='last',thorn=a.mode==='thorn'
   const fire=last?1.58:upper?1.7:thorn&&a.span>3.5?1.42:1.04
@@ -445,6 +507,11 @@ export function createEncounter(s,h){
    }else{
     const fire=type==='ember',wave=type==='wave',ice=type==='shard'
     const col=fire||type==='thorn'?red:cyan
+    if(type==='ray'||wave){
+     const dir=Math.sign(q.vx)
+     for(let j=0;j<6;j++)line(x-j*dir*18,floor-38-j*3,x-(j+1)*dir*18,floor-41-j*3,moon?gold:cyan,10-j)
+     ring(x,floor-28,25,white);ring(x,floor-28,33,moon?gold:cyan)
+    }
     if(wave&&a.anchor&&Math.abs(x-a.anchor)<21){
      a.anchor=null;q.life=0;h.burst(s,x,y,12,cyan);continue
     }
@@ -466,6 +533,12 @@ export function createEncounter(s,h){
  function step(dt){
   ink.clear();back.clear()
   if(a.phase==='done')return
+  if(s.control>0){
+   const x=b.center.x,y=b.center.y
+   ring(x,y,37+Math.sin(a.age*13)*4,hue[row])
+   if(row===1)b.velocity.x+=clamp(p.x-x,-90,90)*.12
+   if(row===2)for(let i=-1;i<=1;i++)line(x-19+i*9,y+12,x+14+i*9,y+25,cyan,3)
+  }
   a.vent=Math.max(0,(a.vent||0)-dt)
   a.duck=Math.max(0,a.duck-dt)
   if(a.phase==='sleep'){
@@ -476,6 +549,7 @@ export function createEncounter(s,h){
   b.center.x=clamp(b.center.x,left,right)
   a.age+=dt;a.clock+=dt;a.hit=Math.max(0,a.hit-dt);p.angle=0
   if(a.clock>=a.span&&!(moon&&a.shots.some(q=>q.gold))){
+   if(a.phase==='shift'&&a.tier===1)a.life=max
    a.phase='fight';pet.visible=false;echo.visible=false
    next()
   }
@@ -493,8 +567,13 @@ export function createEncounter(s,h){
    p.setPosition(mix(a.sx,moon?862:clamp(956,b.center.x-395,b.center.x+395),u),mix(a.sy,moon?282:290,u))
    if(a.phase==='intro')cue(h.name,h.name)
    else{
-    if(a.tier===2)cue('最后一格 · 狂暴','Last crystal · Enraged')
+    if(a.tier===2)cue('连续光潮 · 准备闪避','Watch the light pulses')
     else cue(['折枝 · 引它撞藤','涨潮 · 借风上浮台','镜裂 · 认准实线','月桥 · 留心折射'][row],['Broken boughs · Bait the dive','High tide · Ride the updraft','Mirrors · Find the solid silk','Moon bridge · Watch the reflection'][row])
+    if(a.tier===1)a.life=Math.round(mix(a.rebuild,max,u*u*(3-2*u)))
+    for(let i=0;i<16;i++){
+     const v=i*Math.PI/8+u*5,r=(a.tier===1?1-u:u)*244+42
+     line(p.x+Math.cos(v)*r,p.y+Math.sin(v)*r,p.x+Math.cos(v+.1)*(r+20),p.y+Math.sin(v+.1)*(r+20),a.tier===1?cyan:red,4)
+    }
     p.angle=8*Math.sin(u*6.28)
     for(let k=0;k<3;k++)ring(p.x,p.y,50+((u+k/3)%1)*185,hue[row])
    }
@@ -512,12 +591,20 @@ export function createEncounter(s,h){
   else if(a.mode==='roam'){
    a.pose=0;cue('观察起手','Watch the windup')
    p.setPosition(mix(a.sx,a.tx,u),mix(a.sy,row===1?408:262,u))
-  }else if(moon)keeper(t,u)
+  }else if(a.mode==='barrage')barrage(t)
+  else if(moon)keeper(t,u)
   else if(row===0)ash(t,u)
   else if(row===1)tide(t,u)
   else frost(t,u)
   projectiles(dt)
   if(!a.life)return
+  if(a.pose===2||a.hit>0){
+   const v=a.age*6,scale=a.hit>0?1-a.hit/.28:(a.age*2)%1
+   for(let i=0;i<10;i++){
+    const u=v+i*Math.PI/5,x=p.x+Math.cos(u)*(74+scale*57),y=p.y+Math.sin(u)*(61+scale*47)
+    line(x,y,x+Math.cos(u)*18,y+Math.sin(u)*18,a.hit>0?gold:hue[row],3)
+   }
+  }
   if(a.tier===2){
    const r=106+7*Math.sin(a.age*9)
    for(let i=0;i<12;i++){
