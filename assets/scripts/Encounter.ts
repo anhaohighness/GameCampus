@@ -1,3 +1,4 @@
+import { animate, facing, scatter } from './Fauna'
 // One clock per hostile action. All positions are world coordinates at 60 Hz.
 // The schedule is deterministic so retries can be learned and replayed.
 export const encounters={
@@ -175,7 +176,7 @@ export function createEncounter(s,h){
    bolt.life=0;hit(bolt.x,bolt.y)
   }
   if(pet.visible&&inside(pet.x,pet.y)){
-   pet.visible=false;a.dismissed=true;hit(pet.x,pet.y)
+   scatter(s,pet,b.center.x,minion,h.data.reduced);pet.visible=false;a.dismissed=true;hit(pet.x,pet.y)
    if(!a.helped){s.hp=Math.min(s.maxHP,s.hp+10);a.helped=true}
   }
   if(a.web&&inside(a.web,floor-42)){hit(a.web,floor-42);a.web=null}
@@ -258,9 +259,14 @@ export function createEncounter(s,h){
   if(a.dismissed)return
   if(!a.observed){h.observe(minion);a.observed=true}
   const u=clamp((t-1.8)/.55,0,1)
-  if(t<1.8){a.to=row===2?x:b.center.x;a.end=row===2?434:b.center.y}
+  if(t<1.8){
+   a.petFace=facing(b.center.x-x,a.petFace)
+   a.to=row===2?x:b.center.x;a.end=row===2?434:b.center.y
+  }
   const y=moon?307:row===2?179:row===1?427:245
-  pet.setPosition(moon?x:mix(x,a.to,u),moon?y:mix(y,a.end,u)-(row===1?155*Math.sin(Math.PI*u):0)).setFlipX(a.to>x)
+  const px=moon?x:mix(x,a.to,u),py=moon?y:mix(y,a.end,u)-(row===1?155*Math.sin(Math.PI*u):0)
+  const pose=t<1.32?'watch':t<1.8||moon&&t>2.02&&t<2.25?'mark':'strike'
+  animate(pet,minion,a.petFace,pose,t,px,py,79,73,Math.sin(Math.PI*u)*a.petFace*14)
   pet.visible=t<(moon?2.35:2.4)
   if(t<1.8)line(x,y,a.to,a.end)
   if(moon){

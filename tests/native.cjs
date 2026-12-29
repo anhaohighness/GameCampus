@@ -6,7 +6,7 @@ const routes=require('../assets/resources/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 function compile(name){
- return stripTypeScriptTypes(read(name+'.ts')).replace(/from '\.\/(Motion|Stage|Encounter|Explore)'/g,(_,k)=>"from '"+moduleURL(compile(k))+"'")
+ return stripTypeScriptTypes(read(name+'.ts')).replace(/from '\.\/(Motion|Stage|Encounter|Explore|Fauna)'/g,(_,k)=>"from '"+moduleURL(compile(k))+"'")
 }
 const source=compile('Journey')
 const paths={
@@ -59,8 +59,74 @@ function roomControls(game,tick){
  }
  return {go,exit}
 }
+async function checkFauna(){
+ const {Stage}=await import(moduleURL(compile('Stage')))
+ const {fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const frames=new Set()
+ for(const [index,boxes] of sheets.entries()){
+  const png=fs.readFileSync(__dirname+'/../assets/resources/art/critters'+(index?'B':'A')+'.png')
+  for(const [x,y,w,h] of boxes)assert(x>=0&&y>=0&&x+w<=png.readUInt32BE(16)&&y+h<=png.readUInt32BE(20))
+ }
+ for(const [kind,f] of fauna.entries())for(const sign of [-1,1]){
+  const stage=new Stage(),g=stage.add.graphics(),img=stage.add.image(500,500-f[4],'fauna')
+  const m={x:500,y:500-f[4],kind,img,i:0,l:{x:100,y:500,w:800},speed:1}
+  const b={center:{x:500+sign*660,y:468},bottom:500,velocity:{x:0,y:0}}
+  let tick=0,damage=0
+  const step=()=>{
+   stepEnemy(m,b,g.clear(),tick++/60,1/60,()=>damage++)
+   assert.equal(img.flipX,m.face>0)
+   if(img.pose>=34)frames.add(img.pose)
+  }
+  resetEnemy(m)
+  for(let n=0;n<40;n++)step()
+  assert.equal(m.face,sign)
+  b.center.x=500-sign*660;step()
+  assert.equal(m.face,-sign)
+  b.center.x=500+sign*135;step()
+  assert.equal(m.phase,'mark');assert.equal(m.face,sign)
+  b.center.x=500-sign*90
+  while(m.phase==='mark'&&tick<130){step();assert.equal(m.face,sign)}
+  assert.equal(m.phase,'strike')
+  while(m.phase==='strike'&&tick<200){
+   b.center.x=m.px-sign*69
+   step()
+  }
+  assert.equal(m.phase,'chain',f[1])
+  assert.equal(m.face,-sign)
+  b.center.x=m.px+sign*70
+  while(m.phase==='chain'&&tick<260){step();assert.equal(m.face,-sign)}
+  assert.equal(m.phase,'follow')
+  if([1,2,4,5,6,9].includes(kind))assert(m.bolts.some(p=>p.vx*sign<0))
+  const start=m.px,hits=damage
+  stagger(m,b.center.x)
+  for(let n=0;n<18;n++)step()
+  assert.equal(m.phase,'hurt');assert.equal(damage,hits);assert.equal(m.bolts.length,0)
+  assert((m.px-start)*sign<0);assert.equal(m.face,sign)
+  const count=stage.actors.length
+  scatter(stage,img,b.center.x,kind)
+  stage.advance(110);assert((stage.actors[count].x-img.x)*sign<0)
+  stage.advance(310);assert.equal(stage.actors.length,count)
+  resetEnemy(m);assert(!m.wounded)
+ }
+ assert.equal(frames.size,40)
+ console.log('OK 10 species, 40 action frames, left/right tells, follow-ups, interruption and recoil')
+}
 async function run(){
+ await checkFauna()
  const {createJourney}=await import(moduleURL(source))
+ for(const side of [-1,1]){
+  const demo=createJourney({read:()=>null,write:()=>{}},story,routes)
+  demo.start()
+  for(let i=0;i<60;i++)demo.step()
+  const s=demo.level,m=s.pack[0]
+  s.face=side
+  m.x=m.px=s.b.center.x+side*80;m.y=m.py=s.b.center.y
+  const tap=()=>{demo.key('pulse',true);demo.step();demo.key('pulse',false);demo.step()}
+  tap()
+  assert.equal(m.phase,'hurt');assert(!m.gone)
+  for(let i=0;i<21;i++)demo.step()
+  tap();assert(m.gone);assert(!m.img.visible)
+ }
  const mem=new Map(),wardens={2:true,6:true,9:true},guardian=13
  const host={read:k=>mem.get(k),write:(k,v)=>mem.set(k,v)}
  // The native and old preview keys must never share writes.

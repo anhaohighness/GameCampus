@@ -1,3 +1,4 @@
+import { fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
 import { Stage } from './Stage'
 
 // Rooms use the same Motion body and one-way surfaces as the main trail.
@@ -24,9 +25,9 @@ export class Explore extends Stage {
         this.ink=this.add.graphics().setDepth(6)
         this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
         for(const [i,kind] of plan.foes||[]){
-            const l=this.tiles[i],img=this.add.image(l.cx,l.y-34,'fauna').setDepth(8).setDisplaySize(84,76)
-            img.pose=16+kind
-            this.enemies.push({i,img,kind,l,cool:.5,clock:0})
+            const l=this.tiles[i],f=fauna[kind],x=l.cx,y=l.y-f[4]
+            const img=this.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
+            this.enemies.push({i,img,kind,l,x,y,speed:.91})
         }
         if(!this.tiles[run.at])run.at=0
         this.reset()
@@ -39,6 +40,7 @@ export class Explore extends Stage {
         c.scrollY+=(y-c.scrollY)*(snap?1:.14)
     }
     reset(){
+        for(const m of this.enemies)if(!m.dead)resetEnemy(m)
         const b=this.s.b,l=this.tiles[this.run.at]
         b.reset(l.cx,l.y-24);b.setAllowGravity(true)
         this.face=l.cx>this.width/2?-1:1
@@ -199,41 +201,20 @@ export class Explore extends Stage {
         const s=this.s,b=s.b,g=this.ink,x=b.center.x,y=b.center.y
         for(const m of this.enemies){
             if(m.dead)continue
-            const {l,img,kind}=m,dx=x-l.cx
-            if(Math.abs(dx)>630||Math.abs(y-l.y)>440){m.bolt=null;continue}
+            const {l,img,kind}=m
+            if(Math.abs(x-l.cx)>680||Math.abs(y-l.y)>440){
+                if(m.phase!=='watch')resetEnemy(m)
+                continue
+            }
             this.ctx.observe(s,kind)
-            const bee=kind===1,plant=kind===2
-            const base=l.y-(bee?165:34)
-            if(!m.clock&&Math.abs(dx)<370&&Math.abs(y-l.y)<215&&(m.cool-=dt)<=0){
-                m.clock=.001;m.target=Math.max(l.x-95,Math.min(l.x+l.w+95,x));m.dir=Math.sign(dx)||1
+            if(this.slash>0&&Math.abs(m.px-x)<155&&Math.abs(m.py-y)<99){
+                scatter(this,img,x,kind,this.ctx.data.reduced)
+                m.dead=true;img.visible=false;m.bolts=[];this.ctx.fx(680,300);this.cam.shake(90,.003);continue
             }
-            let px=l.cx,py=base
-            if(m.clock){
-                m.clock+=dt
-                if(m.clock<.64){
-                    g.lineStyle(3,0xff9e71,.85).lineBetween(px,py,m.target,l.y-25)
-                    g.strokeCircle(m.target,l.y-20,15)
-                }else if(plant){
-                    if(!m.bolt)m.bolt={x:px,y:py,d:m.dir}
-                }else{
-                    const u=Math.sin(Math.min(1,(m.clock-.64)/.83)*Math.PI)
-                    px+=u*(m.target-px);if(bee)py+=u*136
-                }
-                if(m.clock>1.48){m.clock=0;m.cool=1.25}
-            }
-            img.setPosition(px,py).setFlipX(x<px)
-            if(this.slash>0&&Math.abs(px-x)<155&&Math.abs(py-y)<99){
-                m.dead=true;img.visible=false;this.ctx.fx(680,300);this.cam.shake(90,.003);continue
-            }
-            if(Math.hypot(px-x,py-y)<47)this.hit()
-            const shot=m.bolt
-            if(shot){
-                shot.x+=shot.d*5
-                g.fillStyle(0xffa774).fillCircle(shot.x,shot.y,9)
-                const cover=this.tiles.some(t=>t.role==='root'&&Math.abs(shot.x-t.cx)<22&&Math.abs(shot.y-t.y)<80)
-                if(cover||Math.abs(shot.x-l.cx)>520||this.slash>0&&Math.hypot(shot.x-x,shot.y-y)<120)m.bolt=null
-                else if(Math.hypot(shot.x-x,shot.y-y)<33){m.bolt=null;this.hit()}
-            }
+            const contact=stepEnemy(m,b,g,this.age,dt,()=>this.hit(),shot=>
+                this.tiles.some(t=>t.role==='root'&&Math.abs(shot.x-t.cx)<22&&Math.abs(shot.y-t.y)<80)
+                ||this.slash>0&&Math.hypot(shot.x-x,shot.y-y)<120)
+            if(contact&&Math.hypot(m.px-x,m.py-y)<47)this.hit()
         }
     }
     hit(){

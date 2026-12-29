@@ -1,3 +1,4 @@
+import { sheets } from './Fauna'
 import { Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, Rect, Size } from 'cc'
 import { Actor, Ink, Stage } from './Stage'
 export function node(parent:Node,name:string) {
@@ -83,7 +84,9 @@ export class Forest {
             ...makePoses(art.get('blade')!,[
                 [12,16,394,398],[438,24,419,389],[883,79,480,311],[1370,73,395,337],
                 [12,454,392,374],[439,466,412,365],[862,447,472,380],[1342,438,405,411]
-            ])
+            ]),
+            ...makePoses(art.get('crittersA')!,sheets[0]),
+            ...makePoses(art.get('crittersB')!,sheets[1])
         ]
         this.poses.slice(16,26).forEach((frame,i)=>art.set('species'+i,frame))
         for(let i=0;i<20;i++){

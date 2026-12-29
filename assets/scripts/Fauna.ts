@@ -1,0 +1,214 @@
+// Frames 0..33 belong to guardians, the field guide and the hero. Each
+// creature sheet holds five species in stride, windup, strike and hurt rows.
+export const sheets=[
+ [
+  [20,75,264,184],[310,53,247,206],[570,42,242,218],[848,91,232,168],[1122,44,244,216],
+  [29,345,268,188],[312,303,229,227],[575,330,224,196],[843,385,237,141],[1118,337,247,187],
+  [11,615,289,163],[306,578,248,188],[554,581,254,220],[809,612,291,176],[1107,566,278,232],
+  [35,836,234,242],[324,856,217,188],[566,874,228,203],[831,866,226,208],[1124,846,249,227]
+ ],[
+  [25,57,242,199],[303,42,250,216],[583,37,224,230],[855,42,244,214],[1142,58,240,210],
+  [34,358,228,172],[304,337,236,194],[598,344,199,187],[845,332,262,191],[1137,300,255,231],
+  [0,622,289,175],[299,582,257,211],[557,591,270,206],[828,603,284,194],[1113,600,283,197],
+  [32,876,247,195],[312,869,251,208],[588,850,211,223],[847,852,250,221],[1116,856,276,221]
+ ]
+]
+
+export function facing(dx:number,previous=-1){
+ return Math.abs(dx)<5?previous:dx>0?1:-1
+}
+const beats=[6,13,3,5,7,9,6,4,3,7]
+export function animate(img,k,face,phase,t,x,y,width,height,angle=0){
+ const row=phase==='hurt'?3:phase==='mark'||phase==='chain'?1:
+  phase==='strike'||phase==='follow'?2:Math.floor(t*beats[k])%2===0?-1:0
+ const sheet=Math.floor(k/5),slot=row*5+k%5
+ img.pose=row<0?16+k:34+sheet*20+slot
+ let w=width,h=height
+ if(row>=0){
+  const [, ,rw,rh]=sheets[sheet][slot]
+  const scale=Math.sqrt(width*height/(rw*rh))*(row===2?1.08:row===1?.95:1)
+  w=rw*scale;h=rh*scale
+ }
+ // All sources face left. Grounded poses keep their feet on the same line.
+ const airborne=[1,5,7,9].includes(k)
+ img.setPosition(x,y+(airborne?0:(height-h)*.5)).setDisplaySize(w,h).setAngle(angle).setFlipX(face>0)
+}
+export function scatter(stage,img,sourceX,k=-1,reduced=false){
+ const dir=Math.sign(img.x-sourceX)||(img.flipX?-1:1),x=img.x,y=img.y
+ const ghost=stage.add.image(x,y,img.texture).setDepth(10).setFlipX(img.flipX).setDisplaySize(img.width,img.height)
+ if(k>=0)animate(ghost,k,img.flipX?1:-1,'hurt',0,x,y,fauna[k][5],fauna[k][6])
+ ghost.setTint(0xffb69c).setAngle(dir*(reduced?0:16))
+ stage.tweens.add({targets:ghost,x:x+dir*(reduced?0:56),y:y-(reduced?0:33),alpha:0,delay:65,duration:245,ease:true,onComplete:()=>ghost.destroy()})
+ for(let i=0;i<(reduced?2:7);i++){
+  const a=i*.46-1.68,dx=dir*Math.cos(a),dy=Math.sin(a),r=reduced?20:52+8*(i%3)
+  const spark=stage.add.rectangle(x+dx*14,y+dy*14,18,4,i%2?0xffbf58:0xfff8d7).setDepth(11).setRotation(dir*a)
+  stage.tweens.add({targets:spark,x:x+dx*r,y:y+dy*r,alpha:0,duration:175,onComplete:()=>spark.destroy()})
+ }
+}
+
+export function resetEnemy(m){
+ Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],wounded:false})
+ m.img.clearTint().setPosition(m.x,m.y).setAngle(0).setFlipX(false)
+ m.img.pose=16+m.kind
+ m.aura?.setPosition(m.x,m.y)
+}
+function enter(m,name,span){
+ m.phase=name;m.timer=m.span=span/m.speed;m.sx=m.px;m.sy=m.py
+}
+export function stagger(m,sourceX){
+ m.wounded=true;m.face=facing(sourceX-m.px,m.face)
+ m.bolts=[]
+ enter(m,'hurt',.38)
+}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
+const range=[151,206,405,204,236,277,283,185,238,438]
+const spread=[[],[0],[-.24,.24],[],[-.62,-.25,.12],[-.19,.19],[0],[],[],[-.34,0,.34]]
+function fire(m,v,velocity=364){
+ m.bolts.push({x:m.px,y:m.py,vx:Math.cos(v)*velocity*m.speed,vy:Math.sin(v)*velocity*m.speed,life:1.45})
+}
+
+// The second tell gets one fresh aim. Crossing the monster after the
+// tell starts cannot move the danger zone or reverse an outgoing shot.
+function prepare(m,x,y){
+ const k=m.kind
+ if(Math.hypot(m.px-x,m.py-y)>range[k])return enter(m,'rest',.86)
+ m.face=facing(x-m.px,m.face)
+ m.aim=Math.atan2(y-m.py,Math.abs(x-m.px)<5?m.face*4:x-m.px)
+ m.tip=k===8?x:m.px+m.face*range[k]
+ enter(m,'chain',k===8?.68:.51)
+}
+function combo(m,g,a,x,y,bottom,damage){
+ const warn=m.phase==='chain',k=m.kind,px=m.px,py=m.py
+ const color=warn?0xff9669:fauna[k][7]
+ g.lineStyle(warn?2:8,color,.9)
+ if(k===7){
+  const r=warn?185:185-155*a
+  g.strokeCircle(px,py,r)
+  if(!warn&&Math.abs(Math.hypot(x-px,y-py)-r)<21)damage()
+ }else if(k===8){
+  const h=warn?14:122*Math.sin(Math.PI*a),u=m.tip,v=m.l.y
+  g.fillStyle(color,warn?.55:1).fillTriangle(u-36,v,u,v-h,u+36,v)
+  if(!warn&&Math.abs(x-u)<33&&bottom>v-h&&y<v)damage()
+ }else if(k===0||k===3){
+  const reach=warn?1:Math.sin(Math.PI*a),tip=px+(m.tip-px)*reach
+  const up=k===0?62*reach:0
+  g.lineBetween(px,py,tip,py-up).strokeCircle(tip,py-up,warn?9:13)
+  const q=clamp((x-px)/(m.tip-px),0,reach)
+  if(!warn&&Math.hypot(x-px-q*(m.tip-px),y-py+(k===0?62*q:0))<27)damage()
+ }else if(warn){
+  for(const offset of spread[k]){
+   const v=m.aim+offset
+   g.lineBetween(px,py,px+Math.cos(v)*range[k],py+Math.sin(v)*range[k])
+   if(a>=1)fire(m,v,k===1?518:k===6?251:340)
+  }
+ }
+ if(a>=1)enter(m,warn?'follow':'rest',warn?(k===7?.65:.36):1.04)
+}
+
+export const fauna=[
+ ['金角甲','Amberhorn','枫林 · 冲锋后扬角，越过它再拉开。','Maple wood · Vault the charge, then avoid the rising horn.',32,88,64,0xffbc4d],
+ ['紫针蜂','Violet Sting','树冠 · 俯冲后补一针，避开第二条红线。','Canopy · Sidestep the dive and the follow-up sting.',141,77,77,0xb489ff],
+ ['焰盏花','Ember Bloom','林缘 · 单发接双花种，避开扇面或挥刃。','Woodland edge · One seed, then a two-shot volley. Slash or evade.',41,86,81,0xff7559],
+ ['翡翠蛙','Jade Frog','雨岸 · 落地后吐舌，跳过舌尖。','Wet banks · Dodge the leap, then jump over its tongue.',31,88,62,0x57f4ad],
+ ['棘背兽','Brambleback','晶窟 · 滚回原位再撒棘刺，留意间隙。','Grotto · It rolls back and fans out three spines.',38,82,76,0xff9b45],
+ ['垂霜蛛','Rime Spider','冰壁 · 落地后射出双丝，离开夹角。','Ice walls · Two silk darts follow its drop.',166,92,77,0x98deff],
+ ['炽尾螈','Cinder Newt','热泉 · 喷火后追加慢火球，别急着落地。','Hot springs · A slow cinder follows its flame jet.',38,91,77,0xff7442],
+ ['风灯水母','Gale Bell','云海 · 风环先扩后收，留一次冲刺。','Cloud sea · Save a dash for the returning ring.',134,68,81,0x7ed8ff],
+ ['岩卫','Stone Guard','山脊 · 震波后脚下突岩，移出标记。','Ridge · Jump the shockwave and leave the marked ground.',42,106,83,0xd7bd8c],
+ ['望月枭','Moon Owl','月渡 · 瞄准两发再射扇形羽刃，钻空隙。','Moon crossing · Two shots, then a fan of quills. Slip through.',152,98,82,0xc4acff]
+] as const
+
+export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
+  const {kind:k,speed,l}=m,f=fauna[k],{x,y}=b.center,d=Math.hypot(m.px-x,m.py-y)
+  const phase=(name,span)=>enter(m,name,span)
+  m.timer-=dt
+  const a=1-clamp(m.timer/m.span,0,1),wave=Math.sin(Math.PI*a)
+  let angle=0,squash=0,contact=false
+  if(m.phase==='watch'){
+   m.face=facing(x-m.px,m.face)
+   m.py=m.y+(f[4]>100?14*Math.sin(t*3+m.i):0)
+   squash=.03*Math.sin(t*4+m.i)
+   if(d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
+    m.tx=clamp(x+b.velocity.x*.15,m.x-360,m.x+360);m.ty=clamp(y,90,l.y-25)
+    if([0,4,6].includes(k)){m.tx=m.x+m.face*Math.min(270,l.w*.36);m.ty=m.y}
+    if(k===3){m.tx=clamp(m.tx,l.x+35,l.x+l.w-35);m.ty=m.y}
+    if(k===5||k===8){m.tx=m.x;m.ty=l.y-32}
+    if([1,2,3,9].includes(k)&&Math.abs(x-m.px)>5&&(m.tx-m.px)*m.face<0)m.tx=x
+    if(m.tx!==m.px)m.face=Math.sign(m.tx-m.px)
+    phase('mark',k===4?.77:.62)
+   }
+  }else if(m.phase==='mark'){
+   squash=.2*a
+   g.lineStyle(2,0xff8659,.87)
+   if(k===7)g.strokeCircle(m.px,m.py,45+118*a)
+   else if(k===8)g.lineBetween(m.x-197,l.y-6,m.x+197,l.y-6)
+   else if(k===3){
+    let px=m.px,py=m.py
+    for(let j=1;j<=12;j++){
+     const q=j/12,u=m.px+(m.tx-m.px)*q,v=m.py-138*Math.sin(q*Math.PI)
+     g.lineBetween(px,py,u,v);px=u;py=v
+    }
+   }else g.lineBetween(m.px,m.py,m.tx,m.ty).strokeCircle(m.tx,m.ty,24-12*a)
+   if(a>=1){
+    phase('strike',[.4,.49,.18,.62,.95,.36,.74,.86,.92,.52][k])
+    if(k===2||k===9)fire(m,Math.atan2(m.ty-m.py,m.tx-m.px))
+    m.second=false
+   }
+  }else if(m.phase==='strike'){
+   if(k===6){
+    const tip=m.x+(m.tx-m.x)*Math.min(1,wave*2)
+    g.lineStyle(24,0xff4624,.74).lineBetween(m.x,m.y,tip,m.y).lineStyle(8,0xffdd75).lineBetween(m.x,m.y,tip,m.y)
+    if((x-m.x)*(x-tip)<=0&&Math.abs(y-m.y)<36)damage()
+   }else if(k===7){
+    const radius=34+195*a
+    g.lineStyle(8,0x78e3ff,1-a*.6).strokeCircle(m.px,m.py,radius)
+    if(Math.abs(d-radius)<22)damage()
+   }else if(k===8){
+    m.py=m.y-(a<.35?82*Math.sin(a*Math.PI/.35):0)
+    if(a>=.35)for(const dir of [-1,1]){
+     const cx=m.x+dir*(a-.35)*362
+     g.fillStyle(0xffaf69).fillTriangle(cx-19,l.y,cx,l.y-42,cx+19,l.y)
+     if(Math.abs(cx-x)<31&&Math.abs(b.bottom-l.y)<45)damage()
+    }
+   }else if(k===2||k===9){
+    if(k===9&&!m.second&&a>.66){fire(m,Math.atan2(m.ty-m.py,m.tx-m.px));m.second=true}
+    angle=wave*m.face*18
+   }else{
+    const u=k===4?wave:k===1||k===5?a*a:a
+    m.px=m.sx+(m.tx-m.sx)*u;m.py=m.sy+(m.ty-m.sy)*u-(k===3?138*wave:0)
+    angle=k===4?720*u*Math.sign(m.tx-m.sx):k===1?m.face*wave*38:0
+    if(k===4)m.face=Math.sign(m.tx-m.sx)*(a>.5?-1:1)
+    contact=true
+   }
+   if(a>=1){contact=false;prepare(m,x,y)}
+  }else if(m.phase==='chain'||m.phase==='follow'){
+   combo(m,g,a,x,y,b.bottom,damage)
+   angle=m.face*(m.phase==='chain'?-9:13)*wave
+  }else if(m.phase==='hurt'){
+   const u=Math.max(0,(a-.16)/.84)
+   m.px=m.sx-m.face*31*u;m.py=m.sy-17*Math.sin(Math.PI*u)
+   angle=-m.face*16*wave
+   if(a>=1)phase('return',.46)
+  }else if(m.phase==='rest'){
+   m.face=facing(x-m.px,m.face)
+   squash=.08
+   if(a>=1)phase('return',.58)
+  }else{
+   m.face=facing(Math.abs(m.x-m.sx)<5?x-m.px:m.x-m.sx,m.face)
+   const u=a*a*(3-2*a)
+   m.px=m.sx+(m.x-m.sx)*u;m.py=m.sy+(m.y-m.sy)*u
+   if(a>=1)phase('watch',1)
+  }
+  for(const p of m.bolts){
+   p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt
+   if(blocked?.(p)){p.life=0;continue}
+   g.fillStyle(f[7]).fillCircle(p.x,p.y,13).fillStyle(0xffeda7).fillCircle(p.x,p.y,7)
+   if(Math.hypot(p.x-x,p.y-y)<31){damage();p.life=0}
+  }
+  m.bolts=m.bolts.filter(p=>p.life>0)
+  if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
+  animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
+  m.img.setTint(m.phase==='hurt'&&a<.44?0xff9981:0xffffff)
+  m.aura?.setPosition(m.px,m.py).setAlpha(m.phase==='mark'||m.phase==='chain'?.88:.36)
+  return contact
+}

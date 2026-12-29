@@ -1,3 +1,4 @@
+import { fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
 // Homeward simulation. Only the presentation adapter imports cc.
 // Positions use campaign pixels. Input, timers and combat advance at 60 Hz.
 import { Explore } from './Explore'
@@ -656,6 +657,9 @@ function hunt(s,o,t){
   p.x=o.sx+(o.x-o.sx)*v;p.y=o.sy+(o.y-103-o.sy)*v-67*Math.sin(u*Math.PI)
   if(u>=1){p.clearTint();change('wait',0)}
  }
+ const dx=o.state==='return'?o.x-o.sx:o.state==='aim'||o.state==='strike'?o.tx-o.sx:x-p.x
+ o.face=facing(dx,o.face);p.setFlipX(o.face<0)
+ p.setDisplaySize(o.state==='strike'?119:105,o.state==='aim'?54:67+10*Math.sin(t*18))
  o.aura.setPosition(p.x,p.y).setAlpha(o.state==='aim'?.91:.39);p.angle=o.state==='tired'?27:Math.sin(t*5)*6
  return o.state!=='tired'&&o.state!=='return'
 }
@@ -879,18 +883,6 @@ function dissolve(s,p,row){
  s.tweens.add({targets:ghost,y:p.y-54,scale:1.13,alpha:0,duration:510,ease:true,onComplete:()=>ghost.destroy()})
 }
 // Guide text, resting height, sprite size and light share the campaign species ID.
-const fauna=[
- ['金角甲','Amberhorn','枫林 · 直线冲锋，起跳越过它的角。','Maple wood · Jump over its straight charge.',32,88,64,0xffbc4d],
- ['紫针蜂','Violet Sting','树冠 · 俯冲前锁定位置，等红线出现再走。','Canopy · Move once its dive line appears.',141,77,77,0xb489ff],
- ['焰盏花','Ember Bloom','林缘 · 朝你发射一颗花种，可用扇刃斩掉。','Woodland edge · Cut the seed with a charged blade.',41,86,81,0xff7559],
- ['翡翠蛙','Jade Frog','雨岸 · 跃向落点，从弧线下方穿过。','Wet banks · Run beneath the leap.',31,88,62,0x57f4ad],
- ['棘背兽','Brambleback','晶窟 · 卷身滚出再折返，小心第二趟。','Grotto · It rolls back for a second pass.',38,82,76,0xff9b45],
- ['垂霜蛛','Rime Spider','冰壁 · 顺蛛丝垂落，避开正下方。','Ice walls · Step away from its drop line.',166,92,77,0x98deff],
- ['炽尾螈','Cinder Newt','热泉 · 沿地喷火，跳起或绕到背后。','Hot springs · Leap over the flame or get behind it.',38,91,77,0xff7442],
- ['风灯水母','Gale Bell','云海 · 放出扩张的风环，穿过后就安全了。','Cloud sea · Dash through the expanding ring.',134,68,81,0x7ed8ff],
- ['岩卫','Stone Guard','山脊 · 砸地时震波向两侧传开，跳起避开。','Ridge · Jump the two ground waves after the slam.',42,106,83,0xd7bd8c],
- ['望月枭','Moon Owl','月渡 · 连射两枚追踪方向的羽刃，保持移动。','Moon crossing · Keep moving through two aimed shots.',152,98,82,0xc4acff]
-] as const
 function bestiary(selected=data.seen[0]??0,back=toHome){
  const visible=data.seen.includes(selected)
  const turn=dir=>()=>bestiary((selected+dir+fauna.length)%fauna.length,back)
@@ -911,14 +903,11 @@ function populate(s){
  }
  resetPack(s)
 }
-function resetEnemy(m){
- Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],second:false})
- m.img.setPosition(m.x,m.y).setAngle(0);m.aura.setPosition(m.x,m.y)
-}
 function resetPack(s){
  for(const m of s.pack)resetEnemy(m)
 }
 function defeat(s,m){
+ scatter(s,m.img,s.b.center.x,m.kind,data.reduced)
  m.gone=true;m.img.visible=m.aura.visible=false;m.bolts=[]
  drop(s,m.px,m.py,m.kind===1||m.kind===9?3:0)
 }
@@ -932,101 +921,24 @@ function creatures(s,t,dt){
  g.clear()
  for(const m of s.pack){
   if(m.gone)continue
-  if(Math.abs(x-m.x)>1110){
+  if(Math.abs(x-m.x)>1450){
    if(m.phase!=='watch')resetEnemy(m)
    continue
   }
-  const {kind:k,speed,l}=m,f=fauna[k],d=Math.hypot(m.px-x,m.py-y)
+  const k=m.kind,d=Math.hypot(m.px-x,m.py-y)
   if(d<390&&m.px>s.cam.scrollX&&m.px<s.cam.scrollX+1280&&!data.seen.includes(k)){
    observe(s,k)
-   if(!k&&!s.z)s.tip(pulseKey()+tr(' 蓄力变金，松手击退前方甲虫',' · Hold until gold, then release.'),2700)
-  }
-  const phase=(name,span)=>{m.phase=name;m.timer=m.span=span/speed;m.sx=m.px;m.sy=m.py}
-  const shoot=(tx,ty)=>{
-   const v=Math.atan2(ty-m.py,tx-m.px)
-   m.bolts.push({x:m.px,y:m.py,vx:Math.cos(v)*364*speed,vy:Math.sin(v)*364*speed,life:1.45})
+   if(!k&&!s.z)s.tip(pulseKey()+tr(' 轻按两斩，或蓄至金色一击击倒',' · Tap twice up close or hold until gold.'),2700)
   }
   const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,s.z===0?6:10)}
-  m.timer-=dt
-  const a=1-clamp(m.timer/m.span,0,1),wave=Math.sin(Math.PI*a)
-  let angle=0,squash=0,contact=false
-  if(m.phase==='watch'){
-   m.face=x<m.px?-1:1
-   m.py=m.y+(f[4]>100?14*Math.sin(t*3+m.i):0)
-   squash=.03*Math.sin(t*4+m.i)
-   if(d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
-    m.tx=clamp(x+b.velocity.x*.15,m.x-360,m.x+360);m.ty=clamp(y,90,l.y-25)
-    if([0,4,6].includes(k)){m.tx=m.x+m.face*Math.min(270,l.w*.36);m.ty=m.y}
-    if(k===3){m.tx=clamp(m.tx,l.x+35,l.x+l.w-35);m.ty=m.y}
-    if(k===5||k===8){m.tx=m.x;m.ty=l.y-32}
-    phase('mark',k===4?.77:.62)
-   }
-  }else if(m.phase==='mark'){
-   squash=.2*a
-   g.lineStyle(2,0xff8659,.87)
-   if(k===7)g.strokeCircle(m.px,m.py,45+118*a)
-   else if(k===8)g.lineBetween(m.x-197,l.y-6,m.x+197,l.y-6)
-   else if(k===3){
-    let px=m.px,py=m.py
-    for(let j=1;j<=12;j++){
-     const q=j/12,u=m.px+(m.tx-m.px)*q,v=m.py-138*Math.sin(q*Math.PI)
-     g.lineBetween(px,py,u,v);px=u;py=v
-    }
-   }else g.lineBetween(m.px,m.py,m.tx,m.ty).strokeCircle(m.tx,m.ty,24-12*a)
-   if(a>=1){
-    phase('strike',[.4,.49,.18,.62,.95,.36,.74,.86,.92,.52][k])
-    if(k===2||k===9)shoot(m.tx,m.ty)
-    m.second=false
-   }
-  }else if(m.phase==='strike'){
-   if(k===6){
-    const tip=m.x+(m.tx-m.x)*Math.min(1,wave*2)
-    g.lineStyle(24,0xff4624,.74).lineBetween(m.x,m.y,tip,m.y).lineStyle(8,0xffdd75).lineBetween(m.x,m.y,tip,m.y)
-    if((x-m.x)*(x-tip)<=0&&Math.abs(y-m.y)<36)damage()
-   }else if(k===7){
-    const radius=34+195*a
-    g.lineStyle(8,0x78e3ff,1-a*.6).strokeCircle(m.px,m.py,radius)
-    if(Math.abs(d-radius)<22)damage()
-   }else if(k===8){
-    m.py=m.y-(a<.35?82*Math.sin(a*Math.PI/.35):0)
-    if(a>=.35)for(const dir of [-1,1]){
-     const cx=m.x+dir*(a-.35)*362
-     g.fillStyle(0xffaf69).fillTriangle(cx-19,l.y,cx,l.y-42,cx+19,l.y)
-     if(Math.abs(cx-x)<31&&Math.abs(b.bottom-l.y)<45)damage()
-    }
-   }else if(k===2||k===9){
-    if(k===9&&!m.second&&a>.66){shoot(x,y);m.second=true}
-    angle=wave*m.face*18
-   }else{
-    const u=k===4?wave:k===1||k===5?a*a:a
-    m.px=m.sx+(m.tx-m.sx)*u;m.py=m.sy+(m.ty-m.sy)*u-(k===3?138*wave:0)
-    angle=k===4?720*u*m.face:k===1?m.face*wave*38:0
-    contact=true
-   }
-   if(a>=1)phase('rest',.86)
-  }else if(m.phase==='rest'){
-   squash=.08
-   if(a>=1)phase('return',.58)
-  }else{
-   const u=a*a*(3-2*a)
-   m.px=m.sx+(m.x-m.sx)*u;m.py=m.sy+(m.y-m.sy)*u
-   if(a>=1)phase('watch',1)
-  }
-  for(const p of m.bolts){
-   p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt
-   g.fillStyle(f[7]).fillCircle(p.x,p.y,13).fillStyle(0xffeda7).fillCircle(p.x,p.y,7)
-   if(Math.hypot(p.x-x,p.y-y)<31){damage();p.life=0}
-  }
-  m.bolts=m.bolts.filter(p=>p.life>0)
-  if(d<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
+  const contact=stepEnemy(m,b,g,t,dt,damage)
+  const distance=Math.hypot(m.px-x,m.py-y)
+  if(distance<46&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
    if(s.dashing<=0&&held.jump)b.setVelocityY(-538)
    defeat(s,m);burst(s,m.px,m.py,17,0xffce85);fx(700,132,.24);s.extra=true;s.canDash=true
    continue
   }
-  if(contact&&d<44)damage()
-  if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
-  m.img.setPosition(m.px,m.py+squash*f[6]/2).setDisplaySize(f[5]*(1+squash*.5),f[6]*(1-squash)).setAngle(angle).setFlipX(m.face>0)
-  m.aura.setPosition(m.px,m.py).setAlpha(m.phase==='mark'?.88:.36)
+  if(contact&&distance<44)damage()
  }
 }
 
@@ -1060,7 +972,7 @@ function setupArena(s){
  const row=encounters[s.c.stageID].row
  if(row===1||row===3)for(const x of row===1?[568,1215]:[119,563,1240,1510])
   s.winds.push({left:x-61,right:x+61,high:242,active:false})
- s.arena=createEncounter(s,{hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
+ s.arena=createEncounter(s,{data,hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
   name:s.stag?tr('守月之鹿','Moon Keeper'):wardens[s.z][en?1:0],
   finish:(p,row)=>{
    dissolve(s,p,row)
@@ -1145,8 +1057,7 @@ function gifts(s,dt){
   s.tip(tr('援助落地　·　6 秒内拾取','A gift has fallen. Pick it up in 6s.'),1800)
  }
 }
-function insideBlade(s,x,y){
- const a=s.blade
+function insideBlade(s,x,y,a=s.blade){
  if(!a)return false
  const yaw=a.yaw??(a.face>0?0:Math.PI)
  const c=Math.cos(yaw),v=Math.sin(yaw)
@@ -1244,6 +1155,7 @@ function combat(s,t,dt){
    if(s.charge>=.32&&!s.chargeReady){s.chargeReady=true;fx(760,1150,.14,.029);burst(s,x,y,10,0xffdc75)}
   }else{
    s.casting=false
+   const quick={x,y:y-10,face:s.face,yaw:s.aim,radius:126}
    if(s.charge>=.32){
     s.pulse=.21;if(!preview)s.rest=2.4;s.landed=false
     s.blade={x,y:y-10,face:s.face,yaw:campaign?s.aim:undefined,radius:204}
@@ -1253,7 +1165,7 @@ function combat(s,t,dt){
     }
     guardHit(s,hit)
     for(const o of s.objects)if(o.tag==='bat'&&!o.gone&&insideBlade(s,o.img.x,o.img.y)){
-     hit(o.img.x,o.img.y);drop(s,o.x,o.y);o.gone=true;o.aura.destroy();o.img.destroy()
+     hit(o.img.x,o.img.y);scatter(s,o.img,x,-1,data.reduced);drop(s,o.x,o.y);o.gone=true;o.aura.destroy();o.img.destroy()
     }
     for(const m of s.pack){
      if(m.gone)continue
@@ -1266,6 +1178,15 @@ function combat(s,t,dt){
     if(preview){s.rest=s.recovery=s.landed?1.2:.6;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
     else{tag(s,blocked?tr('护盾抵挡','BLOCKED'):tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
+   }else if(s.pack.some(m=>!m.gone&&insideBlade(s,m.px,m.py,quick))){
+    s.blade=quick
+    s.pulse=.21;s.rest=.34;s.landed=true
+    for(const m of s.pack)if(!m.gone&&insideBlade(s,m.px,m.py)){
+     impact(s,m.px,m.py);burst(s,m.px,m.py,12,fauna[m.kind][7])
+     if(m.wounded)defeat(s,m)
+     else stagger(m,x)
+    }
+    s.cam.shake(58,.002);tag(s,tr('快斩','Quick cut'),'#ffdf92')
    }else{tag(s,tr('蓄力不足','Too early'),'#ffa47d');if(preview)logPreview(s,'attack_resolved',{result:'short',recovery:0})}
   }
  }
@@ -1373,7 +1294,7 @@ function guardHit(s,hit){
   if(r.fold||r.dead)continue
   const x=r.X+531,y=r.Y-57
   if([[0,0],[-35,0],[0,-37],[-25,-25],[28,-21],[0,32]].some(([dx,dy])=>insideBlade(s,x+dx,y+dy))){
-   r.dead=true;r.sentry.visible=false;hit(x,y)
+   scatter(s,r.sentry,s.b.center.x,-1,data.reduced);r.dead=true;r.sentry.visible=false;hit(x,y)
    s.tip(tr('守卫已破 · 踩亮中间的青铜板','Sentry down. Land on the bronze plate.'),1700)
   }
  }
@@ -1409,7 +1330,8 @@ function gauntlet(s,r,t){
   if(u>-55&&u<247&&r.warn===0){
    r.warn=1;s.tip(tr('面朝右蓄力，跃过陷阱，靠近守卫再松手','Charge facing right. Leap and release near the sentry.'),3900)
   }
-  r.sentry.setPosition(X+531,Y-57+3*Math.sin(t*5)).setAngle(4*Math.sin(t*3))
+  const look=clamp((u-531)/180,-1,1)
+  r.sentry.setPosition(X+531+look*6,Y-57+3*Math.sin(t*5)).setAngle(look*13+4*Math.sin(t*3))
  }
  g.fillStyle(0x071d28).fillRoundedRect(X+452,Y-10,158,16,5)
  g.fillStyle(r.done?0x71ffe5:0xf5b65b).fillRoundedRect(X+455,Y-9,152,8,3)
