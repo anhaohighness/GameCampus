@@ -72,3 +72,8 @@ GitHub 已统一使用 main 分支。README 的首选下载为 GitHub Release �
 - campaign.json 的 course 设定朝向和各灯连接的落点。Journey 按灯点划分横向区间，Forest 切换世界方向，文字和输入保持屏幕方向。Stage 的 Passage 用原有 Motion、独立纵向镜头和顺序落点。换层后关闭上一段，追音仍可传送。原灯名沿用，pendingPass 和 passStep 记录未完成的换层，旧存档在换层灯按已通过恢复。
 - npm run check、npm run check:art、TypeScript 和 npm run map 通过。两条按键回放的三章帧数为 33562 / 42573 / 40242 和 33700 / 42631 / 40269。覆盖两种结局、180 个旧灯点、43 处中途恢复、失足重试和方向切换。
 - Windows x64 实包启动和关闭通过。隔离副本指定存档核对 1-01 攀枝、跳落和 1-04 左行画面，截图工具延后退出以等待写盘。Android ARM64 调试包已核对 v2/v3 签名。iOS 为 Creator 工程。待 Android 触控、Mac 编译、移动真机和人工难度测试，尤其是快速下落、连续折返时的镜头与落点辨认。
+
+## 2.5.0 · 1 of 4 - Pilot Bough fork, Mirror Lake note islands and Ivory Spire lifts
+
+- 第一阶段。折枝谷 31 至 45 号平台改为树冠与根桥，原第 38 灯旧存档仍可走旧井。镜湖第 7 灯连接四个音符任务，白枝塔第 40 灯可走两侧并分层开梯。Explore.ts 共用 Motion 与原生场景，visit 存安全落点，explored 存已开捷径。
+- tests/native.cjs 两结局通过。另跑 --areas 覆盖七条走法、升降笼往返、四种寻音入口与暂停返回。未做真人试玩。下一步扩展其余 12 关，完善地图和回访。

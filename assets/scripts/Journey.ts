@@ -1,5 +1,6 @@
 // Homeward simulation. Only the presentation adapter imports cc.
 // Positions use campaign pixels. Input, timers and combat advance at 60 Hz.
+import { Explore } from './Explore'
 import { Motion } from './Motion'
 import { createEncounter, encounters } from './Encounter'
 import { Stage, Passage } from './Stage'
@@ -57,9 +58,10 @@ function resume(){ui('play')}
 function pause(){
  if(state!=='play')return
  const s=level
- dialog(tr('暂歇','Paused'),s.passage?tr('跟随金光换层，失足回到上一落点','Follow the lights. Miss a jump to retry the last landing.'):s.oriented(hintFor(s)),[
+ dialog(tr('暂歇','Paused'),s.area?s.area.name+' · '+s.area.plan.hint[en?1:0]:s.passage?tr('跟随金光换层，失足回到上一落点','Follow the lights. Miss a jump to retry the last landing.'):s.oriented(hintFor(s)),[
  [tr('继续旅程','Resume'),resume],
  [tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],
+ s.hunt&&data.visit?[tr('返回岔路','Return to fork'),()=>{resume();s.hunt=null;s.cp=data.checkpoint;s.resetAtLamp()}]:
  [tr('重看提示','Show Hint'),()=>{resume();s.tip(hintFor(s))}],
  [tr('战役地图','Campaign'),()=>campaignMap(resume)],
  [tr('设置','Options'),()=>options(()=>{resume();pause()})],
@@ -132,6 +134,7 @@ function campaignRestore(){
  d.feather=!!d.feather||d.stage!=='C1-01'
  d.seen=fauna.map((_,i)=>i).filter(i=>Array.isArray(d.seen)&&d.seen.includes(i))
  if(!d.melodies||typeof d.melodies!=='object'||Array.isArray(d.melodies))d.melodies={}
+ if(!d.explored||typeof d.explored!=='object'||Array.isArray(d.explored))d.explored={}
  d.revision=revision
 }
 function available(id){
@@ -141,7 +144,7 @@ function available(id){
 function enterStory(id,cp=0,duel=false){
  if(!available(id))return
  data.stage=id;data.zone=storyBook[id][0]
- if(!cp){data.lantern=null;data.pendingPass=null}
+ if(!cp){data.lantern=null;data.pendingPass=null;data.visit=null}
  launch(0,cp,true,duel)
 }
 function markLantern(s){
@@ -1807,6 +1810,39 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   return msg.replace(/左|右|\bleft\b|\bright\b/gi,k=>({左:'右',右:'左',left:'right',right:'left'})[k.toLowerCase()])
  }
  tip(msg,life=3300){this.hint=this.oriented(msg);this.hintTime=life}
+ enterArea(resume=false){
+  const id=this.c.stageID,p=this.c.plan.explore
+  const record=data.explored[id]??={seen:[],open:false}
+  const run=resume?data.visit:{id,at:0,keys:[],dew:false}
+  data.visit=run
+  this.area=new Explore(p,this,{record,run,tr,data,save,bell,observe,fx,note:noteName,button:pulseKey()})
+  this.area.land(this.area.tiles[run.at])
+  this.casting=false;this.attached=null;this.cam.fadeIn(190)
+  clearKeys();save()
+ }
+ areaStep(){
+  const a=this.area,dir=Number(!!held.right)-Number(!!held.left)||stickAxis
+  const action=a.step(dir,held,pressed)
+  this.cam.fade=Math.max(0,this.cam.fade-.09)
+  pressed={}
+  if(!action)return
+  this.area=null;clearKeys()
+  if(action.hunt){
+   const n=action.hunt
+   this.hunt=n
+   this.cp=this.c.path.filter(l=>l.i<n.i&&l.tag==='lamp').pop()?.i||0
+   this.resetAtLamp();this.tip(noteName(n.kind),3900)
+  }else{
+   const hp=this.hp
+   data.visit=null
+   this.cp=data.checkpoint=a.plan.end
+   markLantern(this);save()
+   this.resetAtLamp();this.hp=hp
+   this.hasWing=!!this.melody?.open
+   this.tip(tr('回到主路 · 向右继续','Back on trail · Head right'))
+  }
+  this.renderHero(this.elapsed*.001);this.cam.fadeIn(210);bell()
+ }
  setSection(){
   const course=this.c.plan.course,turns=course?.turns||[]
   const section=turns.filter(t=>t.lamp<=this.cp).length
@@ -1815,10 +1851,19 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.nextTurn=turns[section]
   const prev=turns[section-1]
   const end=this.nextTurn&&this.c.path[this.nextTurn.lamp]
+  const p=this.c.plan.explore
+  const pending=p&&this.cp<p.start&&!this.hunt
+  this.nextArea=pending?p:null
   this.sectionLeft=prev?this.c.path[prev.lamp].x:0
   this.sectionRight=end?end.x+end.w:this.c.width
+  if(p&&this.cp>=p.end&&!this.hunt)this.sectionLeft=Math.max(this.sectionLeft,this.c.path[p.end].x)
+  if(pending){
+   const edge=this.c.path[p.start]
+   this.sectionRight=Math.min(this.sectionRight,edge.x+edge.w)
+  }
   this.cam.scrollX=clamp(this.b.center.x-415,this.sectionLeft,this.sectionRight-1280)
-  if(prev&&prev.lamp===this.cp&&data.pendingPass&&data.pendingPass===data.lantern&&!this.hunt)this.enterPass(prev)
+  if(!this.hunt&&p&&data.visit?.id===this.c.stageID&&this.cp===p.start)this.enterArea(true)
+  else if(prev&&prev.lamp===this.cp&&data.pendingPass&&data.pendingPass===data.lantern&&!this.hunt)this.enterPass(prev)
  }
  enterPass(turn){
   const id=[4,6,2,3][this.c.region]
@@ -1863,6 +1908,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
+  if(this.area){this.area.reset();return}
   if(this.passage){this.passage.reset(this.b);return}
   if(this.dying||this.leaving)return
   if(preview)logPreview(this,manual?'manual_retry':'death',{hazard:this.hp?'fall':'hit',checkpoint:this.cp})
@@ -1937,6 +1983,13 @@ move(dt,t){
    if(o.gone||dx>1100)continue
    if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
+    if(this.nextArea?.start===o.l.i){
+     if(onLedge(this,o.l)&&x>=o.l.x+o.l.w/2-48){
+      this.cp=data.checkpoint=o.l.i;o.lit=true;markLantern(this)
+      this.enterArea();bell();return
+     }
+     continue
+    }
     if(this.nextTurn?.lamp===o.l.i){
      if(!this.hunt&&onLedge(this,o.l)&&x>=o.l.x+o.l.w/2-48){
       this.cp=data.checkpoint=o.l.i;o.lit=true;markLantern(this)
@@ -2046,9 +2099,12 @@ move(dt,t){
   if(this.z&&!this.trial&&!this.dying)echoes(this,t,dt)
   if(!this.dying)creatures(this,t,dt)
   if(!this.dying)this.move(dt,t);pressed={}
-  if(this.passage)return
+  if(this.passage||this.area)return
   if(this.returnToSeal){
    this.returnToSeal=false;this.hunt=null
+   if(data.visit?.id===this.c.stageID){
+    this.cp=data.checkpoint;this.resetAtLamp();return
+   }
    this.cp=data.checkpoint=this.melody.gate.i;markLantern(this);save()
    this.resetAtLamp();this.hasWing=this.melody.open
    this.tip(this.melody.open?tr('音墙解除 · 星翎已就绪','Gate open · Wings ready'):tr('已回到音墙 · 继续追寻','Back at the gate · Seek another note'))
@@ -2084,6 +2140,7 @@ return {
  step(){
   if(state!=='play')return
   const s=level
+  if(s.area){s.areaStep();return}
   if(s.passage){s.travel();return}
   if(!s.dying&&!s.leaving){
    s.b.step(s.c.width,s.c.ledges)

@@ -1,0 +1,226 @@
+import { Stage } from './Stage'
+
+// Rooms use the same Motion body and one-way surfaces as the main trail.
+// The last safe landing belongs to a visit. Open lifts and discoveries survive revisits.
+export class Explore extends Stage {
+    [key:string]:any
+    constructor(plan:any,s:any,ctx:any){
+        super()
+        const {data,run,tr}=ctx
+        Object.assign(this,{plan,s,ctx,run,age:0,grace:0,buffer:0,extra:true,face:1,lock:0,slash:0,
+            riding:null,hint:'',flash:'',time:0,enemies:[],dash:0,ready:true,action:null})
+        this.name=tr(...plan.name)
+        this.add.image(640,360,s.c.bg).setDisplaySize(2160,720).setScrollFactor(0)
+        this.add.rectangle(640,360,1280,720,0x081426,.26).setScrollFactor(0)
+        const mat=[4,6,2,3][s.c.region],origin=[.385,.34,.45,.39][s.c.region]
+        this.tiles=plan.tiles.map(([cx,y,w,role=''],i)=>{
+            const land=this.add.image(cx,y,'ledge'+mat).setOrigin(.5,origin).setDepth(4)
+            land.width=w;land.height=90
+            return {x:cx-w/2,cx,w,y,i,land,role,enabled:true}
+        })
+        this.width=Math.max(...this.tiles.map(l=>l.x+l.w))+90
+        this.height=Math.max(...this.tiles.map(l=>l.y))+200
+        this.ink=this.add.graphics().setDepth(6)
+        this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
+        for(const [i,kind] of plan.foes||[]){
+            const l=this.tiles[i],img=this.add.image(l.cx,l.y-34,'fauna').setDepth(8).setDisplaySize(84,76)
+            img.pose=16+kind
+            this.enemies.push({i,img,kind,l,cool:.5,clock:0})
+        }
+        if(!this.tiles[run.at])run.at=0
+        this.reset()
+    }
+    focus(snap=false){
+        const b=this.s.b,c=this.cam
+        const x=Math.max(0,Math.min(this.width-1280,b.center.x-640+this.face*72))
+        const y=Math.max(0,Math.min(this.height-720,b.bottom-(b.velocity.y>240?270:388)))
+        c.scrollX+=(x-c.scrollX)*(snap?1:.13)
+        c.scrollY+=(y-c.scrollY)*(snap?1:.14)
+    }
+    reset(){
+        const b=this.s.b,l=this.tiles[this.run.at]
+        b.reset(l.cx,l.y-24);b.setAllowGravity(true)
+        this.face=l.cx>this.width/2?-1:1
+        this.grace=.1;this.buffer=this.dash=0;this.extra=this.ready=true
+        this.riding=null;this.lock=0
+        this.focus(true);this.paint()
+    }
+    say(msg:string){
+        this.time=1.6;this.flash=msg
+    }
+    land(l:any){
+        const {save,bell,record}=this.ctx
+        if(this.run.at===l.i&&record.seen.includes(l.i))return
+        this.run.at=l.i
+        if(this.plan.cross&&l.cx<1080)this.run.crossed=true
+        const floor=this.plan.floors?.indexOf(l.i)
+        if(floor>=0)record.floor=Math.max(record.floor||0,floor)
+        if(!record.seen.includes(l.i))record.seen.push(l.i)
+        if(l.role==='seal'&&!this.run.keys.includes(l.i)){
+            this.run.keys.push(l.i);bell()
+        }
+        save()
+    }
+    ride(to:number){
+        const b=this.s.b
+        this.riding={to,x:b.center.x,y:b.bottom,t:0}
+        b.stop();this.ctx.bell()
+    }
+    transport(){
+        const v=this.riding,d=this.tiles[v.to],b=this.s.b
+        v.t=Math.min(1,v.t+1/54)
+        const t=v.t*v.t*(3-2*v.t)
+        b.reset(v.x+(d.cx-v.x)*t,v.y+(d.y-v.y)*t-24)
+        if(v.t>=1){this.riding=null;this.land(d);this.grace=.1}
+    }
+    interact(l:any,press:boolean){
+        this.hint=''
+        if(!l)return
+        const {tr,record,save,bell}=this.ctx
+        const x=this.s.b.center.x,p=this.plan
+        const [bottom,top]=p.lift
+        const use=(zh,en)=>{this.hint=this.ctx.button+'  '+tr(zh,en);return press}
+        const right=p.out>0
+        if(l.role==='exit'&&(right?x>l.cx+65:x<l.cx-65)){
+            this.action={leave:true};return
+        }
+        if(l.role==='dew'&&!this.run.dew){
+            if(Math.abs(x-l.cx)<56&&this.s.hp<this.s.maxHP){
+                this.s.hp=Math.min(this.s.maxHP,this.s.hp+35)
+                this.run.dew=true;save();bell();this.say(tr('露心 · 恢复生命','Dew · Health restored'))
+            }
+        }
+        if(l.role==='seal')this.hint=tr('星印 ','Seals ')+this.run.keys.length+' / '+p.seals
+        if(l.role.startsWith('note')){
+            const n=this.s.melody.notes[Number(l.role.slice(4))]
+            const name=this.ctx.note(n.kind)
+            if(n.lit)this.hint='✓  '+name
+            else if(use('前往 · '+name,'Seek · '+name))this.action={hunt:n}
+            return
+        }
+        const floor=p.floors?.indexOf(l.i)
+        if(floor>=0&&record.floor){
+            const up=floor===0||floor<record.floor&&x>=l.cx
+            if(use(up?'乘梯上行 · 靠左下行':'乘梯下行 · 靠右上行',up?'Up · stand left for down':'Down · stand right for up'))this.ride(p.floors[floor+(up?1:-1)])
+            return
+        }
+        if(l.i===bottom||l.i===top){
+            if(l.i===bottom&&!record.open){
+                if(use('割绳开梯 · 可直接前行','Cut rope · or walk on')){
+                    record.open=true;save();bell();this.say(tr('捷径已开','Lift unlocked'))
+                }
+            }else if(record.open&&use('乘梯往返','Ride lift'))this.ride(l.i===bottom?top:bottom)
+            else if(l.i===top&&!record.open)this.hint=tr(...p.hint)
+        }
+        if(!this.hint&&l.role==='exit')this.hint=right?tr('向右继续 →','Continue →'):tr('← 向左继续','← Continue')
+    }
+    fight(dt:number){
+        const s=this.s,b=s.b,g=this.ink,x=b.center.x,y=b.center.y
+        for(const m of this.enemies){
+            if(m.dead)continue
+            const {l,img,kind}=m,dx=x-l.cx
+            if(Math.abs(dx)>630||Math.abs(y-l.y)>440){m.bolt=null;continue}
+            this.ctx.observe(s,kind)
+            const bee=kind===1,plant=kind===2
+            const base=l.y-(bee?165:34)
+            if(!m.clock&&Math.abs(dx)<370&&Math.abs(y-l.y)<215&&(m.cool-=dt)<=0){
+                m.clock=.001;m.target=Math.max(l.x-95,Math.min(l.x+l.w+95,x));m.dir=Math.sign(dx)||1
+            }
+            let px=l.cx,py=base
+            if(m.clock){
+                m.clock+=dt
+                if(m.clock<.64){
+                    g.lineStyle(3,0xff9e71,.85).lineBetween(px,py,m.target,l.y-25)
+                    g.strokeCircle(m.target,l.y-20,15)
+                }else if(plant){
+                    if(!m.bolt)m.bolt={x:px,y:py,d:m.dir}
+                }else{
+                    const u=Math.sin(Math.min(1,(m.clock-.64)/.83)*Math.PI)
+                    px+=u*(m.target-px);if(bee)py+=u*136
+                }
+                if(m.clock>1.48){m.clock=0;m.cool=1.25}
+            }
+            img.setPosition(px,py).setFlipX(x<px)
+            if(this.slash>0&&Math.abs(px-x)<155&&Math.abs(py-y)<99){
+                m.dead=true;img.visible=false;this.ctx.fx(680,300);this.cam.shake(90,.003);continue
+            }
+            if(Math.hypot(px-x,py-y)<47)this.hit()
+            const shot=m.bolt
+            if(shot){
+                shot.x+=shot.d*5
+                g.fillStyle(0xffa774).fillCircle(shot.x,shot.y,9)
+                const cover=this.tiles.some(t=>t.role==='root'&&Math.abs(shot.x-t.cx)<22&&Math.abs(shot.y-t.y)<80)
+                if(cover||Math.abs(shot.x-l.cx)>520||this.slash>0&&Math.hypot(shot.x-x,shot.y-y)<120)m.bolt=null
+                else if(Math.hypot(shot.x-x,shot.y-y)<33){m.bolt=null;this.hit()}
+            }
+        }
+    }
+    hit(){
+        if(this.lock>0||this.dash>0)return
+        this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-15)
+        this.cam.shake(120,.004);this.ctx.fx(231,72)
+        if(!this.s.hp){this.s.hp=this.s.maxHP;this.reset();this.lock=2}
+    }
+    step(dir:number,held:any,pressed:any){
+        const dt=1/60,b=this.s.b
+        this.age+=dt;this.time-=dt;this.lock-=dt;this.slash-=dt;this.dash-=dt
+        this.advance(1000/60)
+        if(this.riding)this.transport()
+        else{
+            b.step(this.width,this.tiles)
+            if(this.plan.cross&&!this.run.crossed&&b.bottom>755&&b.center.x>1080){this.reset();return}
+            const l=b.support
+            if(l){
+                this.land(l)
+                this.grace=.11;this.extra=this.ready=true
+            }else this.grace-=dt
+            if(b.bottom>this.height){this.reset();return}
+            this.interact(l,pressed.pulse)
+            if(this.action)return this.action
+            if(dir)this.face=Math.sign(dir)
+            this.buffer=pressed.jump?.14:this.buffer-dt
+            if(this.buffer>0&&(this.grace>0||this.extra&&this.ctx.data.feather)){
+                const second=this.grace<=0
+                if(second)this.extra=false
+                this.buffer=this.grace=0;b.velocity.y=second?-580:-715
+                this.ctx.fx(360,730,.14,.025)
+            }
+            if(pressed.pulse&&!this.riding){this.slash=.25;this.ctx.fx(750,260,.12)}
+            if(this.s.c.tier&&pressed.dash&&this.ready){this.ready=false;this.dash=.17}
+            if(this.dash>0){b.velocity.x=this.face*730;b.velocity.y=0}
+            else b.velocity.x+=Math.max(-48,Math.min(48,dir*365-b.velocity.x))
+            if(this.s.c.tier===2&&held.jump&&b.velocity.y>105)b.velocity.y=105
+        }
+        this.focus();this.paint()
+        if(!this.riding)this.fight(dt)
+    }
+    paint(){
+        const {record,data}=this.ctx,b=this.s.b,g=this.ink.clear(),p=this.plan
+        const x=b.center.x,y=b.bottom,v=b.velocity
+        const frame=this.dash>0?5:!b.blocked.down?v.y>0?4:3:Math.abs(v.x)>24?1+Math.floor(this.age*12)%2:0
+        this.hero.setTexture('m'+frame).setDisplaySize(94,94).setPosition(x-this.face*8,y).setFlipX(this.face<0)
+        this.hero.pose=this.slash>0?26+Math.min(7,Math.floor((.25-this.slash)*32)):-1
+        this.hero.setTint(this.lock>0?0xffb49a:0xffffff)
+        const a=this.tiles[p.lift[0]],d=this.tiles[p.lift[1]]
+        for(const offset of [-44,44])g.lineStyle(2,0xffdf95,.45).lineBetween(a.cx+offset,a.y,d.cx+offset,d.y)
+        if(this.riding)g.lineStyle(9,0xfad47d).lineBetween(x-60,y,x+60,y)
+        for(const l of this.tiles){
+            const u=l.cx,h=l.y-55,k=l.role
+            if(k==='root')g.fillStyle(0x72412d).fillRoundedRect(u-16,h-25,32,88,13).lineStyle(4,0xffc37d).lineBetween(u-12,h-14,u-12,h+36)
+            if(k==='exit'){
+                const e=u+p.out*90
+                g.lineStyle(5,0xffe49e).lineBetween(e-12*p.out,h-14,e,h).lineBetween(e,h,e-12*p.out,h+14)
+            }
+            if(k==='dew'&&!this.run.dew)g.fillStyle(0xff8d89).fillCircle(u,h,13).fillStyle(0xffffff).fillRect(u-2,h-8,4,16).fillRect(u-8,h-2,16,4)
+            if(l===a||l===d||p.floors?.includes(l.i)||k==='seal'||k.startsWith('note')){
+                const note=k.startsWith('note')&&this.s.melody.notes[Number(k.slice(4))]
+                const lit=note?note.lit:p.floors?.includes(l.i)?p.floors.indexOf(l.i)<=record.floor:k==='seal'?this.run.keys.includes(l.i):record.open
+                const col=lit?0x70ffce:note?note.color:0xffd38f
+                g.fillStyle(0x112337,.86).fillCircle(u,h,23).lineStyle(2,col).strokeCircle(u,h,23)
+                g.fillStyle(col)
+                if(note)g.fillCircle(u-4,h+6,6).lineStyle(3,col).lineBetween(u+1,h+6,u+1,h-10).lineBetween(u+1,h-10,u+9,h-6)
+                else g.fillTriangle(u-8,h,u,h-13,u+8,h).fillTriangle(u-8,h,u,h+13,u+8,h)
+            }
+        }
+    }
+}

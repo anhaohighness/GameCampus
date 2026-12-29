@@ -139,6 +139,7 @@ export class Interface {
         if(l.string!==text)l.string=text
     }
     padVisible(key:string,s:any){
+        if(s.area)return key==='jump'||key==='pulse'||key==='dash'&&canDash(s)
         if(s.passage)return key==='jump'
         return key==='dash'?canDash(s):key==='wing'?!!s.hasWing&&!s.flying:key==='hook'?!!s.rings?.length:true
     }
@@ -187,7 +188,7 @@ export class Interface {
         }
         this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):s.rest>0?s.rest.toFixed(1)+' s':s.casting?(s.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
         this.readout('lamp',s.cp>0?tr('灯已亮','Saved'):tr('起点','Start'),275,105,88,16,gold)
-        const slots=s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra})):travelBadges(s,d,tr)
+        const slots=s.area?travelBadges(s,d,tr).filter(a=>a.kind!=='hook').map(a=>({...a,ready:a.kind==='feather'?s.area.extra:a.kind==='dash'?s.area.ready:true})):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra})):travelBadges(s,d,tr)
         if(slots.length)this.box(g,21+32*slots.length,170,64*slots.length,68,navy,.84,18,0x48696d)
         for(let i=0;i<5;i++){
             const item=slots[i],x=53+i*64
@@ -241,7 +242,8 @@ export class Interface {
         this.readout('chord',notes?tr('音符','Notes')+' '+notes.filter(n=>n.lit).length+'/'+notes.length:'',858,107,78,15,gold)
         const course=s.c.plan.course,p=s.passage
         let route=''
-        if(p){
+        if(s.area)route=s.area.name
+        else if(p){
             const names={rise:tr('攀枝','Climb'),spire:tr('登塔','Spire'),fall:tr('跳落','Drop'),well:tr('探井','Well'),crest:tr('越岭','Ridge'),loop:tr('回环','Loop')}
             route=names[p.turn.kind]+'   '+(p.rising?tr('向上跳','Jump up'):tr('向下落','Drop down'))+'   '+p.index+' / '+(p.tiles.length-1)
         }else if(course){
@@ -252,8 +254,8 @@ export class Interface {
         }
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)
         this.readout('route',route,640,48,232,18,gold)
-        const hint=p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
-        const hintY=s.b.bottom<255?615:notes?158:139
+        const hint=s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
+        const hintY=s.area?155:s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
         if(j.touch){

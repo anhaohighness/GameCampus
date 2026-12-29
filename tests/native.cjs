@@ -5,7 +5,36 @@ const story=require('../design/narrative/story.json')
 const routes=require('../assets/resources/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
-const source=stripTypeScriptTypes(read('Journey.ts')).replace(/from '\.\/(Motion|Stage|Encounter)'/g,(_,k)=>"from '"+moduleURL(stripTypeScriptTypes(read(k+'.ts')))+"'")
+function compile(name){
+ return stripTypeScriptTypes(read(name+'.ts')).replace(/from '\.\/(Motion|Stage|Encounter|Explore)'/g,(_,k)=>"from '"+moduleURL(compile(k))+"'")
+}
+const source=compile('Journey')
+const paths={
+ 'C1-03':[[1,2,3,4,5,6,7,8,9,10,11,12,13,15],[14,16,17,18,19,10,11,12,13,15]],
+ 'C2-03':[[1,2,5,6,10,9],[3,4,7,8,11,9]],
+ 'C3-02':[[1,2,3,4,8,9,10,11,16,17,18,12],[5,6,7,4,13,14,15,11,19,20,21,12]]
+}
+function roomControls(game,tick){
+ const s=game.level,b=s.b
+ const dx=()=>b.center.x
+ function go(i){
+  const p=s.area,a=p.tiles[p.run.at],d=p.tiles[i]
+  const sign=Math.sign(d.cx-a.cx),edge=a.cx+sign*(a.w/2-23)
+  for(let n=0;n<100&&sign*(edge-dx())>0;n++)tick(sign)
+  for(let n=0;n<130;n++){
+   tick(sign*(d.cx-dx())>26?sign:0,n===0&&d.y<a.y+100)
+   if(n>6&&b.blocked.down)break
+  }
+  if(p.run.at!==i)throw Error(s.c.stageID+' room '+a.i+' to '+i+' landed '+p.run.at+' at '+Math.round(dx())+','+Math.round(b.bottom))
+ }
+ function exit(){
+  const p=s.area
+  for(let n=0;n<90&&s.area;n++)tick(p.plan.out)
+  assert(!s.area)
+  tick()
+ }
+ return {go,exit}
+}
 async function run(){
  const {createJourney}=await import(moduleURL(source))
  const mem=new Map(),wardens={2:true,6:true,9:true},guardian=13
@@ -39,6 +68,62 @@ async function run(){
  assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
+ for(const [id,pathsHere] of Object.entries(paths)){
+  const c=routes[id],p=c.explore
+  if(id==='C1-03')pathsHere.push([1,16,17,18,19,10,11,12,13,15])
+  for(const [k,path] of pathsHere.entries()){
+   const lamp=c.checkpoints[c.steps.slice(0,p.start).filter(a=>a[3]==='lamp').length]
+   mem.set(saveKey,JSON.stringify({stage:id,lantern:lamp,cleared:Object.keys(routes),active:0,feather:true,visit:{id,at:0,keys:[]}}))
+   const game=createJourney(host,story,routes)
+   game.start()
+   const s=game.level,b=s.b
+   const tick=(x=0,j=false,f=false)=>{
+    if(game.menu?.kind==='story')game.menu.cancel()
+    game.key('right',x>0);game.key('left',x<0);game.key('jump',j);game.key('pulse',f);game.step()
+   }
+   const {go,exit}=roomControls(game,tick)
+   for(let n=0;n<40;n++)tick()
+   for(const i of path)go(i)
+   const pulse=()=>{tick();tick(0,false,true);for(let n=0;n<62;n++)tick()}
+   if(k===0){
+    if(!p.floors)pulse()
+    for(let floor=p.floors?.length-1||1;floor>0;floor--){if(p.floors)for(let n=0;n<6;n++)tick(-1);pulse()}
+    assert.equal(s.area.run.at,0,id+' lift up')
+    assert.equal(createJourney(host,story,routes).data.visit.at,0)
+    if(p.floors){
+     for(let j=1;j<p.floors.length;j++){
+      for(let n=0;n<6;n++)tick(1)
+      pulse()
+     }
+    }else pulse()
+    assert.equal(s.area.run.at,path.at(-1),id+' lift down')
+   }
+   exit()
+   assert.equal(s.cp,p.end)
+   console.log('OK fork',id,k)
+  }
+ }
+ // Each island dispatches to the real guard, ring, perch or wind on the trail.
+ for(const path of [[1],[1,2],[3],[3,4]]){
+  const id='C2-03',c=routes[id]
+  mem.set(saveKey,JSON.stringify({stage:id,lantern:c.checkpoints[2],cleared:Object.keys(routes),active:0,feather:true,visit:{id,at:0,keys:[]}}))
+  const game=createJourney(host,story,routes)
+  game.start()
+  const s=game.level
+  const tick=(x=0,j=false,f=false)=>{
+   if(game.menu?.kind==='story')game.menu.cancel()
+   game.key('right',x>0);game.key('left',x<0);game.key('jump',j);game.key('pulse',f);game.step()
+  }
+  for(let i=0;i<32;i++)tick()
+  path.forEach(roomControls(game,tick).go)
+  tick();tick(0,false,true)
+  assert(!s.area&&s.hunt===s.melody.notes[path.at(-1)-1])
+  assert(s.cp<s.hunt.i)
+  game.pause();game.menu.buttons[2][1]()
+  assert(s.area&&!s.hunt&&s.area.run.at===path.at(-1))
+ }
+ console.log('OK four island departures and safe returns')
+ if(process.argv.includes('--areas'))return
  const {travelBadges,travelGifts}=await import(moduleURL(stripTypeScriptTypes(read('Stage.ts'))))
  const zh=key=>key
  const hudState={c:{tier:2},extra:true,jumpCD:0,rings:[{}],canDash:true,cool:0,hasWing:true,boosted:3.1,slick:.1,flying:0}
@@ -202,7 +287,7 @@ async function run(){
    const dx=()=>b.center.x
    const check=(ok,msg)=>{if(!ok)throw Error(msg)}
    const tick=(dir=0,j=false,f=false)=>{
-    if(!s.passage)dir*=s.axis
+    if(!s.passage&&!s.area)dir*=s.axis
     act('right',dir>0);act('left',dir<0);act('jump',j);act('pulse',f)
     step();check(!s.dying,'death')
    }
@@ -266,7 +351,16 @@ async function run(){
     for(let j=1;j<route.length&&!s.trial&&!s.stag;j++){
      let a=route[j-1],d=route[j]
      at=j;stage='cross'
-     if(s.nextTurn?.lamp===a.i){
+     if(s.nextArea&&s.nextArea.start===a.i){
+      stage='explore'
+      for(let n=0;n<100&&!s.area;n++)tick(1)
+      check(s.area,'no fork')
+      const {go,exit}=roomControls(game,tick)
+      for(const i of paths[c.stageID][+gather])go(i)
+      exit()
+      while(route[j-1].i!==s.cp)j++
+      a=route[j-1];d=route[j]
+     }else if(s.nextTurn?.lamp===a.i){
       stage='switchback'
       const heading=s.axis
       for(let n=0;n<90&&!s.passage;n++)tick(1)
