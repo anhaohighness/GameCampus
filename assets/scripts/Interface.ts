@@ -139,7 +139,7 @@ export class Interface {
         if(l.string!==text)l.string=text
     }
     padVisible(key:string,s:any){
-        if(s.area)return key==='jump'||key==='pulse'||key==='dash'&&canDash(s)
+        if(s.area)return key==='hook'&&!!s.area.plan.hook||key==='jump'||key==='pulse'||key==='dash'&&canDash(s)
         if(s.passage)return key==='jump'
         return key==='dash'?canDash(s):key==='wing'?!!s.hasWing&&!s.flying:key==='hook'?!!s.rings?.length:true
     }

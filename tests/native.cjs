@@ -10,6 +10,18 @@ function compile(name){
 }
 const source=compile('Journey')
 const paths={
+ 'C1-01':[[1,2,3,2,1,0],[4,5,6,5,4,0]],
+ 'C1-02':[[1,2,3,7],[4,5,6,7]],
+ 'C1-04':[[1,2,3,4,5],[6,7,8,9,5]],
+ 'C2-01':[[1,2,3,4],[5,6,7,8,4]],
+ 'C2-02':[[1,2,3,4,12,13,14,8],[9,10,11,4,5,6,7,8]],
+ 'C2-04':[[1,2,3,4,5],[6,7,8,9,5]],
+ 'C3-01':[[1,2,3,4],[5,6,7,8,9,4]],
+ 'C3-03':[[1,2,3,4,5],[6,7,8,9,5]],
+ 'C3-04':[[1,2,3,4,3,2,1,0,5,6,7,8,7,6,5,0],[5,6,7,8,7,6,5,0,1,2,3,4,3,2,1,0]],
+ 'M1':[[1,2,3,4,7,6,5,0],[5,6,7,4,3,2,1,0]],
+ 'M2':[[1,2,3,4],[5,6,7,4]],
+ 'M3':[[1,2,3,4,5],[6,7,8,9,5]],
  'C1-03':[[1,2,3,4,5,6,7,8,9,10,11,12,13,15],[14,16,17,18,19,10,11,12,13,15]],
  'C2-03':[[1,2,5,6,10,9],[3,4,7,8,11,9]],
  'C3-02':[[1,2,3,4,8,9,10,11,16,17,18,12],[5,6,7,4,13,14,15,11,19,20,21,12]]
@@ -21,14 +33,26 @@ function roomControls(game,tick){
   const p=s.area,a=p.tiles[p.run.at],d=p.tiles[i]
   const sign=Math.sign(d.cx-a.cx),edge=a.cx+sign*(a.w/2-23)
   for(let n=0;n<100&&sign*(edge-dx())>0;n++)tick(sign)
-  for(let n=0;n<130;n++){
-   tick(sign*(d.cx-dx())>26?sign:0,n===0&&d.y<a.y+100)
+  if(a.role==='switch'){tick(0,false,true);tick()}
+  if(a.role==='ice'||a.role==='echo'){
+   for(let n=0;n<130&&!p.ctx.record.broken;n++)tick(0,false,a.role==='echo'&&n%17===1)
+   assert(p.ctx.record.broken)
+  }
+  const dash=p.plan.boost&&a.i===0&&i===1
+  const glide=p.plan.glide&&a.i===0&&i===1
+  for(let n=0;n<230;n++){
+   game.key('dash',!!dash&&n===16)
+   tick(sign*(d.cx-dx())>26?sign:0,!!glide||n===0&&d.y<a.y+100||n===21&&a.y-d.y>135)
    if(n>6&&b.blocked.down)break
   }
   if(p.run.at!==i)throw Error(s.c.stageID+' room '+a.i+' to '+i+' landed '+p.run.at+' at '+Math.round(dx())+','+Math.round(b.bottom))
  }
  function exit(){
   const p=s.area
+  if(p.plan.rope){
+   tick();tick(0,false,true)
+   for(let n=0;n<60;n++)tick()
+  }
   for(let n=0;n<90&&s.area;n++)tick(p.plan.out)
   assert(!s.area)
   tick()
@@ -85,7 +109,7 @@ async function run(){
    for(let n=0;n<40;n++)tick()
    for(const i of path)go(i)
    const pulse=()=>{tick();tick(0,false,true);for(let n=0;n<62;n++)tick()}
-   if(k===0){
+   if(k===0&&!p.seals&&!p.rope){
     if(!p.floors)pulse()
     for(let floor=p.floors?.length-1||1;floor>0;floor--){if(p.floors)for(let n=0;n<6;n++)tick(-1);pulse()}
     assert.equal(s.area.run.at,0,id+' lift up')
@@ -358,7 +382,7 @@ async function run(){
       const {go,exit}=roomControls(game,tick)
       for(const i of paths[c.stageID][+gather])go(i)
       exit()
-      while(route[j-1].i!==s.cp)j++
+      while(j<route.length&&route[j-1].i!==s.cp)j++
       a=route[j-1];d=route[j]
      }else if(s.nextTurn?.lamp===a.i){
       stage='switchback'

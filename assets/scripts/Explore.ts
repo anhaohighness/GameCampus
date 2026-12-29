@@ -73,6 +73,71 @@ export class Explore extends Stage {
         b.reset(v.x+(d.cx-v.x)*t,v.y+(d.y-v.y)*t-24)
         if(v.t>=1){this.riding=null;this.land(d);this.grace=.1}
     }
+    get unlocked(){
+        return this.run.keys.length>=(this.plan.seals||0)&&(!this.plan.rope||this.ctx.record.open)
+    }
+    devices(held:any,pressed:any){
+        const p=this.plan,b=this.s.b,x=b.center.x,y=b.bottom
+        const {record,tr,bell,save}=this.ctx
+        const release=()=>{
+            record.broken=true;bell();save()
+            this.cam.shake(125,.004)
+            this.say(tr('通路已开','Path opened'))
+        }
+        if(p.wind&&held.jump){
+            const [l,r,base,cap]=p.wind
+            if(x>l&&x<r&&y<=base+60&&y>cap){
+                b.velocity.y=Math.min(b.velocity.y,-495);this.extra=true
+            }
+        }
+        if(p.hook&&held.hook){
+            const [u,h]=p.hook
+            if(y>h+80&&Math.abs(x-u)<390){
+                b.velocity.x=this.face*540
+                b.velocity.y=Math.max(-520,(h+98-y)*3)
+                this.ink.lineStyle(3,0xffedaf).lineBetween(x,y-36,u,h)
+            }
+        }
+        if(!p.wall||record.broken)return
+        const [gate,top,floor]=p.wall
+        const src=this.tiles.find(l=>['switch','ice','echo'].includes(l.role))
+        const g=this.ink
+        g.fillStyle(0x162439,.85).fillRect(gate-15,top,30,floor-top)
+        g.lineStyle(3,0x91e6ee,.9).strokeCircle(gate,top+34,10)
+        if(y>top&&b.top<floor&&Math.abs(x-gate)<32){
+            b.center.x=gate+32*(this.tiles[this.run.at].cx<gate?-1:1);b.velocity.x=0
+        }
+        const near=b.support===src
+        if(src.role==='switch'){
+            if(near)this.hint=this.ctx.button+tr(' 点灯开桥',' Light bridge')
+            if(near&&pressed.pulse)release()
+        }else if(src.role==='ice'){
+            if(near)this.hint=tr('靠近冰墙诱导落冰 · 标记锁定后后退','Lure ice to wall · back away')
+            if(near&&!this.ice)this.ice={x,t:0}
+            if(!this.ice)return
+            const ice=this.ice
+            if(++ice.t<35)ice.x=x
+            const h=src.y-240+Math.max(0,ice.t-60)*12
+            g.lineStyle(2,0xf69480).lineBetween(ice.x,h,ice.x,src.y)
+            g.fillStyle(0xbdedff).fillTriangle(ice.x-16,h,ice.x+16,h,ice.x,h+45)
+            if(h+45>=src.y){
+                if(Math.abs(ice.x-gate)<96)release()
+                if(Math.abs(x-ice.x)<40&&near)this.hit()
+                this.ice=null
+            }
+        }else{
+            if(near)this.hint=this.ctx.button+tr(' 贴近金光时弹反',' Parry the gold orb')
+            if(!this.orb&&near)this.orb={x:gate,back:false}
+            const orb=this.orb
+            if(!orb)return
+            orb.x+=orb.back?9:-4
+            g.fillStyle(0xffda72).fillCircle(orb.x,src.y-35,13)
+            if(!orb.back&&near&&Math.abs(x-orb.x)<92&&this.slash>0)orb.back=true
+            if(orb.back&&orb.x>=gate)release()
+            else if(!orb.back&&near&&Math.abs(x-orb.x)<24){this.hit();this.orb=null}
+            if(orb.x<src.x-100)this.orb=null
+        }
+    }
     interact(l:any,press:boolean){
         this.hint=''
         if(!l)return
@@ -81,8 +146,12 @@ export class Explore extends Stage {
         const [bottom,top]=p.lift
         const use=(zh,en)=>{this.hint=this.ctx.button+'  '+tr(zh,en);return press}
         const right=p.out>0
-        if(l.role==='exit'&&(right?x>l.cx+65:x<l.cx-65)){
+        if(l.role==='exit'&&this.unlocked&&(right?x>l.cx+110:x<l.cx-110)){
             this.action={leave:true};return
+        }
+        if(p.seals&&l.i===0){
+            this.hint=this.unlocked?(right?tr('向右出发 →','Go right →'):tr('← 向左出发','← Go left')):tr(...p.hint)+'  '+this.run.keys.length+'/'+p.seals
+            return
         }
         if(l.role==='dew'&&!this.run.dew){
             if(Math.abs(x-l.cx)<56&&this.s.hp<this.s.maxHP){
@@ -106,7 +175,8 @@ export class Explore extends Stage {
         }
         if(l.i===bottom||l.i===top){
             if(l.i===bottom&&!record.open){
-                if(use('割绳开梯 · 可直接前行','Cut rope · or walk on')){
+                if(use(p.rope?'放下绳梯返回':'割绳开梯 · 可直接前行',p.rope?'Drop rope and ride':'Cut rope · or walk on')){
+                    if(p.rope)this.ride(top)
                     record.open=true;save();bell();this.say(tr('捷径已开','Lift unlocked'))
                 }
             }else if(record.open&&use('乘梯往返','Ride lift'))this.ride(l.i===bottom?top:bottom)
@@ -192,7 +262,7 @@ export class Explore extends Stage {
             if(this.s.c.tier===2&&held.jump&&b.velocity.y>105)b.velocity.y=105
         }
         this.focus();this.paint()
-        if(!this.riding)this.fight(dt)
+        if(!this.riding){this.devices(held,pressed);this.fight(dt)}
     }
     paint(){
         const {record,data}=this.ctx,b=this.s.b,g=this.ink.clear(),p=this.plan
@@ -202,12 +272,20 @@ export class Explore extends Stage {
         this.hero.pose=this.slash>0?26+Math.min(7,Math.floor((.25-this.slash)*32)):-1
         this.hero.setTint(this.lock>0?0xffb49a:0xffffff)
         const a=this.tiles[p.lift[0]],d=this.tiles[p.lift[1]]
-        for(const offset of [-44,44])g.lineStyle(2,0xffdf95,.45).lineBetween(a.cx+offset,a.y,d.cx+offset,d.y)
+        if(p.wind){
+            const [start,end,base,cap]=p.wind
+            for(let k=0;k<8;k++){
+                const u=(start+end)/2,h=base-((k+(data.reduced?0:this.age*2))%8)*(base-cap)/8
+                g.lineStyle(3,0x9ffff2,.7).lineBetween(u-16,h,u,h-10).lineBetween(u,h-10,u+16,h)
+            }
+        }
+        if(p.hook)g.lineStyle(4,0xffda74).strokeCircle(p.hook[0],p.hook[1],23)
+        if(a.cx===d.cx&&!p.seals)for(const offset of [-44,44])g.lineStyle(2,0xffdf95,.45).lineBetween(a.cx+offset,a.y,d.cx+offset,d.y)
         if(this.riding)g.lineStyle(9,0xfad47d).lineBetween(x-60,y,x+60,y)
         for(const l of this.tiles){
             const u=l.cx,h=l.y-55,k=l.role
             if(k==='root')g.fillStyle(0x72412d).fillRoundedRect(u-16,h-25,32,88,13).lineStyle(4,0xffc37d).lineBetween(u-12,h-14,u-12,h+36)
-            if(k==='exit'){
+            if(k==='exit'&&this.unlocked){
                 const e=u+p.out*90
                 g.lineStyle(5,0xffe49e).lineBetween(e-12*p.out,h-14,e,h).lineBetween(e,h,e-12*p.out,h+14)
             }
