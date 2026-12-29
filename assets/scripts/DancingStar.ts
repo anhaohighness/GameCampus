@@ -141,7 +141,7 @@ export class DancingStar extends Component {
                 if(err){loading.string=err.message;console.error(err);return}
                 const art=new Map<string,SpriteFrame>()
                 for(const frame of frames)art.set(frame.name,frame)
-                if(!art.has('knights')||!art.has('heroMoves')||!art.has('blade')||!art.has('fauna')||!art.has('crittersA')||!art.has('crittersB')||!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
+                if([0,1,2,3].some(i=>!art.has('doorFrame'+i)||!art.has('doorLeaf'+i))||!art.has('knights')||!art.has('heroMoves')||!art.has('blade')||!art.has('fauna')||!art.has('crittersA')||!art.has('crittersB')||!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
                 this.song=node(this.node,'Score').addComponent(AudioSource)
                 this.fx=node(this.node,'Effects').addComponent(AudioSource)
                 this.song.loop=true;this.song.playOnAwake=false

@@ -4,7 +4,7 @@ import { grade, fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from '.
 import { Explore } from './Explore'
 import { Motion } from './Motion'
 import { createEncounter, encounters } from './Encounter'
-import { Stage, Passage, gait, tickBody, flurry } from './Stage'
+import { Stage, woodDoor, Passage, gait, tickBody, flurry } from './Stage'
 
 export function createJourney(host, story, routes) {
 const campaign=true,preview=true,revision='homeward-2'
@@ -1805,7 +1805,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   let o:any={l,x:mid,y,tag}
   if(tag==='lamp'){
    o.img=this.add.image(mid,y+3,'lamp').setOrigin(.5,1).setDisplaySize(98,128)
-   o.door=l.i===this.c.plan.explore?.start||this.c.plan.course?.turns.some(t=>t.lamp===l.i)
+   if(l.i===this.c.plan.explore?.start||this.c.plan.course?.turns.some(t=>t.lamp===l.i))o.door=woodDoor(this,mid,y,this.c.region)
    o.aura=glow(this,mid,y-67,163).setDepth(6)
    o.lit=l.i<=this.cp
   }else if(tag==='end'){
@@ -1853,12 +1853,31 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.casting=false;this.attached=null;this.cam.fadeIn(190)
   clearKeys();save()
  }
+ openDoor(door,done){
+  clearKeys()
+  if(data.reduced){done();return}
+  this.openingDoor={door,done,frame:0}
+  fx(305,154,.23,.031)
+ }
+ doorStep(){
+  const flow=this.openingDoor
+  const u=++flow.frame/18
+  flow.door.leaf.swingY=84*u*(2-u)
+  if(flow.frame<18)return
+  this.openingDoor=null
+  clearKeys()
+  flow.done()
+ }
  areaStep(){
   const a=this.area,dir=Number(!!held.right)-Number(!!held.left)||stickAxis
   const action=a.step(dir,held,pressed)
   this.cam.fade=Math.max(0,this.cam.fade-.09)
   pressed={}
   if(!action)return
+  if(a.doorReady&&action.leave)this.openDoor(a.door,()=>this.finishArea(a,action))
+  else this.finishArea(a,action)
+ }
+ finishArea(a,action){
   this.area=null;clearKeys()
   if(action.cell){
    data.visit.inside={at:0,keys:[]}
@@ -1910,7 +1929,8 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.doorReady=false
   for(const o of this.objects)if(o.door){
    const active=!this.hunt&&(o.l.i===this.nextArea?.start||o.l.i===this.nextTurn?.lamp)
-   o.img.setTexture(active?'portal':'lamp').setDisplaySize(active?144:98,active?140:128)
+   o.door.show(active)
+   o.img.visible=o.aura.visible=!active
   }
   this.sectionLeft=prev?this.c.path[prev.lamp].x:0
   this.sectionRight=end?end.x+end.w:this.c.width
@@ -1925,7 +1945,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  }
  enterPass(turn){
   const id=[4,6,2,3][this.c.region]
-  this.passage=new Passage(turn,this.c.bg,id,surfaces[id][3])
+  this.passage=new Passage(turn,this.c.bg,id,surfaces[id][3],this.c.region)
   const step=data.passStep
   if(Number.isInteger(step)&&step>0&&step<turn.path.length)this.passage.index=step
   this.passage.reset(this.b)
@@ -1944,6 +1964,9 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
    if(p.index!==index){data.passStep=p.index;save()}
    return
   }
+  this.openDoor(p.door,()=>this.finishPass())
+ }
+ finishPass(){
   this.passage=null
   data.pendingPass=null;data.passStep=0;save()
   const l=this.c.path[this.cp]
@@ -1966,6 +1989,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.hero.visible=true;this.light.visible=true
  }
  revive(manual=false){
+  if(this.openingDoor)return
   if(this.area){this.area.reset();return}
   if(this.passage){this.passage.reset(this.b);return}
   if(this.dying||this.leaving)return
@@ -2146,6 +2170,9 @@ move(dt,t){
    const turn=this.nextTurn?.lamp===floor.i&&!!this.nextTurn
    if((fork||turn||exit)&&Math.abs(this.b.center.x-floor.x-floor.w/2)<=74){
     this.doorReady=true
+    const boss=this.z===guardian&&!this.stag||wardens[this.z]&&!this.trial
+    this.doorLabel=fork?tr('进入岔路','Explore fork'):turn?tr('换层','Change level'):
+     boss?tr('挑战守关者','Face guardian'):tr('通关','Finish stage')
     if(pressed.pulse){
      if(exit){
       this.leaving=1.06;bell();clearKeys()
@@ -2154,12 +2181,15 @@ move(dt,t){
       this.cam.flash(670,162,250,236)
       return
      }
-     this.cp=data.checkpoint=floor.i;markLantern(this);bell()
-     if(fork)this.enterArea()
-     else{
-      data.pendingPass=data.lantern;data.passStep=0;save()
-      this.enterPass(this.nextTurn)
-     }
+     const door=this.objects.find(o=>o.l===floor&&o.door).door
+     this.openDoor(door,()=>{
+      this.cp=data.checkpoint=floor.i;markLantern(this);bell()
+      if(fork)this.enterArea()
+      else{
+       data.pendingPass=data.lantern;data.passStep=0;save()
+       this.enterPass(this.nextTurn)
+      }
+     })
      return
     }
    }
@@ -2212,6 +2242,7 @@ return {
  step(){
   if(state!=='play')return
   const s=level
+  if(s.openingDoor){s.doorStep();return}
   if(s.area){s.areaStep();return}
   if(s.passage){s.travel();return}
   if(!s.dying&&!s.leaving){

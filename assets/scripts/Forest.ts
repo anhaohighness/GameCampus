@@ -173,8 +173,8 @@ export class Forest {
             if(n.parent!==parent)n.parent=parent
             n.active=true
             n.setPosition(x-640,360-a.y+c.scrollY*a.scroll)
-            if(a.hinge||n.eulerAngles.x||n.eulerAngles.y||n.angle!==-a.angle)
-                n.setRotationFromEuler(a.hinge,0,-a.angle)
+            if(a.hinge||a.swingY||n.eulerAngles.x||n.eulerAngles.y||n.angle!==-a.angle)
+                n.setRotationFromEuler(a.hinge,a.swingY,-a.angle)
             const ui=n.getComponent(UITransform)!
             if(a.kind==='image'){
                 const sp=n.getComponent(Sprite)!

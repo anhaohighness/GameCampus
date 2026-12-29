@@ -26,6 +26,22 @@ const paths={
  'C2-03':[[1,2,5,6,10,9],[3,4,7,8,11,9]],
  'C3-02':[[1,2,3,4,8,9,10,11,16,17,18,12],[5,6,7,4,13,14,15,11,19,20,21,12]]
 }
+function enterDoor(game,tick){
+ const s=game.level,room=s.area||s.passage||s
+ const door=room===s?s.objects.find(o=>o.l===s.b.support).door:room.door
+ assert.equal(door.frame.texture,'doorFrame'+s.c.region)
+ assert.equal(door.leaf.texture,'doorLeaf'+s.c.region)
+ assert(door.frame.visible&&door.frame.displayWidth===96&&door.frame.displayHeight===112)
+ assert.equal(door.leaf.swingY,0)
+ tick(0,false,true)
+ if(!game.data.reduced){
+  assert(s.openingDoor)
+  for(let i=0;i<9;i++)tick()
+  assert(door.leaf.swingY>0&&door.leaf.swingY<84)
+  for(let i=0;i<9;i++)tick()
+  assert(!s.openingDoor)
+ }
+}
 function roomControls(game,tick){
  const s=game.level,b=s.b
  const dx=()=>b.center.x
@@ -58,7 +74,7 @@ function roomControls(game,tick){
   assert(p.doorReady&&s.area===p)
   tick()
   assert.equal(s.area,p)
-  tick(0,false,true)
+  enterDoor(game,tick)
   assert(!s.area)
   tick()
  }
@@ -347,7 +363,7 @@ async function run(){
   for(const i of [1,2,3])controls.go(i)
   for(let n=0;n<50&&!game.level.area.doorReady;n++)tick(1)
   assert(game.level.area.plan.cellRoom&&game.level.area.doorReady)
-  tick(0,false,true)
+  enterDoor(game,tick)
   assert.equal(game.level.area.run.at,plan.cache)
   assert(game.data.explored[id].inner.found)
   game.toHome()
@@ -601,6 +617,8 @@ async function run(){
    }
    try{
     check(s.z===z,'route mismatch')
+    const portals=s.actors.filter(a=>a.texture==='portal')
+    check(portals.length===1&&portals[0].displayHeight===229&&portals[0].displayWidth===237,'large exit only')
     const route=z===1&&opt.low?[...P.slice(0,5),...c.ledges.slice(-2),...P.slice(8)]:P
     for(let j=1;j<route.length&&!s.trial&&!s.stag;j++){
      let a=route[j-1],d=route[j]
@@ -609,7 +627,7 @@ async function run(){
       stage='explore'
       for(let n=0;n<100&&!s.doorReady;n++)tick(Math.sign(a.x+a.w/2-dx()))
       check(!s.area&&s.doorReady,'waiting at area door')
-      tick(0,false,true)
+      enterDoor(game,tick)
       check(s.area,'no fork')
       const {go,exit}=roomControls(game,tick)
       for(const i of paths[c.stageID][+gather])go(i)
@@ -621,7 +639,7 @@ async function run(){
       const heading=s.axis
       for(let n=0;n<100&&!s.doorReady;n++)tick(Math.sign(a.x+a.w/2-dx()))
       check(!s.passage&&s.doorReady,'waiting at passage door')
-      tick(0,false,true)
+      enterDoor(game,tick)
       const p=s.passage
       check(p,'no passage')
       const startY=p.cam.scrollY
@@ -639,7 +657,7 @@ async function run(){
       }
       for(let n=0;n<50&&!p.doorReady;n++)tick(Math.sign(p.target.x+p.target.w/2-dx()))
       check(s.passage===p&&p.doorReady,'passage waiting at door')
-      tick(0,false,true)
+      enterDoor(game,tick)
       check(travel>360&&!s.passage&&s.axis===-heading&&data.pendingPass===null,'switchback exit')
       tick()
      }

@@ -416,7 +416,7 @@ export class Interface {
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)
         this.readout('route',route,640,48,232,18,gold)
         const enter=s.area?s.area.doorReady:p?p.doorReady:s.doorReady
-        const hint=enter?(s.area?s.area.hint:(j.touch?'':'F  ')+tr('进门','Enter door')):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
+        const hint=s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
         const hintY=s.area?(notes?155:104):s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)

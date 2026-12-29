@@ -1,7 +1,7 @@
 // Gameplay records visual state independently from the native renderer. A stage owns
 // its drawables and timers so switching stages also cancels pending effects.
 export class Actor {
-    pose=-1; hinge=0
+    pose=-1; hinge=0; swingY=0
     visible=true; dead=false; alpha=1; depth=0; scroll=1; tint=0xffffff
     ox=.5; oy=.5; flipX=false; flipY=false; angle=0; scaleX=1; scaleY=1
     width=1; height=1; additive=false; text=''; font=18; color='#ffffff'
@@ -118,10 +118,23 @@ export function travelGifts(s:any,tr:any,touch:boolean){
     return list
 }
 
+// Frame and leaf share the platform baseline. Only the leaf turns about its left edge.
+export function woodDoor(stage:Stage,x:number,y:number,region:number){
+    const frame=stage.add.image(x,y+4,'doorFrame'+region).setOrigin(.5,1).setDisplaySize(96,112).setDepth(5)
+    const leaf=stage.add.image(x-26,y-6,'doorLeaf'+region).setOrigin(0,1).setDisplaySize(52,78).setDepth(5)
+    return {x,frame,leaf,show(active:boolean,unlocked=true){
+        frame.visible=leaf.visible=active
+        frame.alpha=leaf.alpha=unlocked?1:.55
+        leaf.setTint(unlocked?0xffffff:0x827989)
+        leaf.swingY=0
+    }}
+}
+
 // Switchbacks run in screen coordinates. Only the current landing and the next
 // one are solid, so a return path may cross or end on its own starting ledge.
 type Landing={x:number,y:number,w:number,enabled:boolean,land:Actor}
 export class Passage extends Stage {
+    door:ReturnType<typeof woodDoor>
     tiles:Landing[]=[]
     weak=0;jumpCD=0;flap=0;crack=0;pattern=0
     private reward=new Set<number>()
@@ -135,7 +148,7 @@ export class Passage extends Stage {
     private extent:number
     extra=true
     turn:{lamp:number,kind:string,path:number[][]}
-    constructor(turn:Passage['turn'],bg:string,id:number,origin:number){
+    constructor(turn:Passage['turn'],bg:string,id:number,origin:number,region:number){
         super()
         this.turn=turn
         this.extent=Math.max(...turn.path.map(p=>p[1]))+190
@@ -149,7 +162,7 @@ export class Passage extends Stage {
             return {x:x-w/2,y,w,land,enabled:false}
         })
         const exit=this.tiles[this.tiles.length-1]
-        this.add.image(exit.x+exit.w/2,exit.y+4,'portal').setOrigin(.5,1).setDisplaySize(136,132).setDepth(5)
+        this.door=woodDoor(this,exit.x+exit.w/2,exit.y,region)
         this.lights=this.add.graphics().setDepth(6)
         this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
     }

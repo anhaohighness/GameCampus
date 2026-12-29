@@ -1,5 +1,5 @@
 import { grade, fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
-import { Stage, gait, tickBody, flurry } from './Stage'
+import { Stage, woodDoor, gait, tickBody, flurry } from './Stage'
 
 // Rooms use the same Motion body and one-way surfaces as the main trail.
 // The last safe landing belongs to a visit. Open lifts and discoveries survive revisits.
@@ -22,8 +22,7 @@ export class Explore extends Stage {
         })
         const exit=this.tiles.find(l=>l.role==='exit')
         // Keep the lift controls in the centre and the door on the outer edge.
-        this.door=this.add.image(exit.cx+plan.out*(exit.w/2-52),exit.y+4,'portal')
-            .setOrigin(.5,1).setDepth(5).setDisplaySize(115,112)
+        this.door=woodDoor(this,exit.cx+plan.out*(exit.w/2-52),exit.y,s.c.region)
         this.width=Math.max(...this.tiles.map(l=>l.x+l.w))+90
         this.height=Math.max(...this.tiles.map(l=>l.y))+200
         this.ink=this.add.graphics().setDepth(6)
@@ -358,8 +357,7 @@ export class Explore extends Stage {
             }
             if(k==='root')this.root(g,u,l.y)
             if(k==='exit'){
-                this.door.alpha=this.unlocked?1:.38
-                this.door.setTint(this.unlocked?0xffffff:0x738296)
+                this.door.show(true,this.unlocked)
                 if(this.doorReady)g.fillStyle(0x82fff0,.34).fillEllipse(this.door.x,l.y-4,90,12)
             }
             if(k==='dew'&&!this.run.dew)g.fillStyle(0xff8d89).fillCircle(u,h,13).fillStyle(0xffffff).fillRect(u-2,h-8,4,16).fillRect(u-8,h-2,16,4)
