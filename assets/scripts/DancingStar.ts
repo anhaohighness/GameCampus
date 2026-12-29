@@ -1,4 +1,4 @@
-import { VERSION, Graphics, Node, _decorator, Component, Prefab, resources, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
+import { VERSION, Graphics, Node, _decorator, Component, Prefab, resources, TTFFont, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
 import { createJourney } from './Journey'
 import { node, label, tint, Forest } from './Forest'
 import { Interface } from './Interface'
@@ -134,6 +134,9 @@ export class DancingStar extends Component {
             resources.loadDir('prefabs',Prefab,(error,items)=>{
             if(error||items.length<5){loading.string='Cannot load prefabs';console.error(error);return}
             const prefabs=new Map(items.map(item=>[item.name,item] as const))
+            resources.loadDir('fonts',TTFFont,(error,fonts)=>{
+            if(error){loading.string=error.message;return}
+            const faces=new Map(fonts.map(f=>[f.name,f] as const))
             resources.loadDir('art',SpriteFrame,(err,frames)=>{
                 if(err){loading.string=err.message;console.error(err);return}
                 const art=new Map<string,SpriteFrame>()
@@ -143,7 +146,7 @@ export class DancingStar extends Component {
                 this.fx=node(this.node,'Effects').addComponent(AudioSource)
                 this.song.loop=true;this.song.playOnAwake=false
                 this.forest=new Forest(node(this.node,'Forest'),art,prefabs)
-                this.panel=new Interface(node(this.node,'Interface'),art)
+                this.panel=new Interface(node(this.node,'Interface'),art,faces)
                 this.j=createJourney({
                     touch:sys.isMobile,
                     read:(key:string)=>sys.localStorage.getItem(key),
@@ -169,6 +172,7 @@ export class DancingStar extends Component {
                     for(const a of list)this.clips.set(a.name,a)
                 })
                 this.splash.setSiblingIndex(-1)
+            })
             })
             })
         })

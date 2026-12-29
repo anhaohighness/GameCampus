@@ -1,4 +1,4 @@
-import { Node, Graphics, Label, SpriteFrame, UITransform, UIOpacity } from 'cc'
+import { Node, Graphics, Label, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
 import { canDash, travelBadges, travelGifts } from './Stage'
 import { node,label,tint,sprite } from './Forest'
 type Hit={x:number,y:number,w:number,h:number,action:()=>void,title:string}
@@ -20,7 +20,8 @@ export class Interface {
     private clock=0
     private reveal=0
     readonly pad={jump:[1160,589,58],pulse:[1020,616,56],hook:[1100,454,46],dash:[950,492,44],wing:[1192,347,42]}
-    constructor(root:Node,private art:Map<string,SpriteFrame>){
+    private classic=false
+    constructor(root:Node,private art:Map<string,SpriteFrame>,private faces:Map<string,TTFFont>){
         this.base=node(root,'Frontispiece')
         this.pic(this.base,'forest',640,360,1280,720)
         this.pic(this.base,'p1',1040,620,770,246)
@@ -49,8 +50,100 @@ export class Interface {
         g.fillColor=tint(c,a);g.roundRect(x-640-w/2,360-y-h/2,w,h,r);g.fill()
         if(line){g.lineWidth=1.3;g.strokeColor=tint(line,.64);g.roundRect(x-640-w/2,360-y-h/2,w,h,r);g.stroke()}
     }
+    private heading(value:string,x:number,y:number,size:number,width=930){
+        const latin=/^[a-z ]+$/i.test(value)
+        const face=this.faces.get(latin?'Cinzel':'Ma Shan Zheng')
+        const plain=/^[\u4e00-\u9fff 　]+$/.test(value)
+        const l=this.text(this.layer,value,x,y,width,Math.ceil(size*1.58),size,0xfff2ce)
+        if(face&&(plain||latin))l.font=face
+        return l
+    }
+    private rule(g:Graphics,x:number,y:number,w:number,strength=1){
+        const cx=x-640,cy=360-y
+        for(let i=0;i<40;i++){
+            const alpha=Math.sin(Math.PI*(i+.5)/40)
+            g.fillColor=tint(0xffe4a4,strength*alpha)
+            g.rect(cx-w/2+w*i/40,cy,w/40+.2,1.2);g.fill()
+        }
+    }
+    private seal(x:number,y:number){
+        this.pic(this.layer,'glow',x,y,100,100,0xffd17b,.26)
+        const g=node(this.layer,'Winged star').addComponent(Graphics)
+        for(const d of [-1,1]){
+            this.rule(g,x+d*79,y,94,.72)
+            this.diamond(g,x+d*34,y,4,0xffdc92)
+        }
+        // Draw the original winged seed in local, upward-positive coordinates.
+        const seed=node(this.layer,'Seed').addComponent(Graphics)
+        seed.node.setPosition(x-640,360-y)
+        seed.strokeColor=seed.fillColor=tint(0xffe6a3);seed.lineWidth=1.5
+        seed.moveTo(0,22);seed.quadraticCurveTo(-3,10,-12,1);seed.quadraticCurveTo(-12,-11,0,-20)
+        seed.quadraticCurveTo(12,-11,12,1);seed.quadraticCurveTo(3,10,0,22);seed.close();seed.stroke()
+        seed.moveTo(0,13);seed.quadraticCurveTo(2,3,7,-1);seed.lineTo(0,-13);seed.lineTo(-7,-1)
+        seed.quadraticCurveTo(-2,3,0,13);seed.close();seed.fill()
+        for(const d of [-1,1]){
+            seed.moveTo(13*d,-10);seed.quadraticCurveTo(22*d,-6,20*d,7);seed.lineTo(14*d,1);seed.close();seed.fill()
+        }
+    }
+    private page(j:any){
+        const m=j.menu,credit=m.kind==='credits',arrival=m.kind==='arrival',story=m.kind==='story'
+        this.pic(this.layer,'veil',640,360,1280,722)
+        this.seal(640,credit?124:arrival?78:91)
+        if(credit){
+            this.heading(j.en?m.title:'舞星',640,195,j.en?48:77)
+            this.text(this.layer,m.sub,640,268,840,40,20,0xf2d9a6)
+            const quote=this.text(this.layer,m.quote,640,340,1000,105,32,0xffeabb)
+            const face=this.faces.get('EB Garamond')
+            if(face)quote.font=face
+            quote.isItalic=true;quote.lineHeight=43
+            this.text(this.layer,m.body,640,434,960,58,23,0xd2f2f1)
+            this.text(this.layer,m.source,640,505,970,58,23,0xd2f2f1)
+            this.button(m.buttons[0][0],640,580,260,66,m.buttons[0][1],true)
+            return
+        }
+        if(arrival){
+            this.text(this.layer,m.heading||m.sub,640,137,800,46,21,0xf3d598)
+            this.heading(m.destination||m.title,640,211,j.en?46:74)
+            this.text(this.layer,m.body,640,323,902,118,24,0xd2f2f1)
+            if(m.destination)this.text(this.layer,m.sub,640,413,890,46,19,0xffe0a4)
+        }else{
+            this.heading(m.title,640,166,j.en?42:60)
+            this.text(this.layer,m.sub,640,229,914,48,20,0xf3d598)
+            this.text(this.layer,m.body,640,story?343:322,872,story?164:145,story?28:23,0xd2f2f1)
+        }
+        const many=m.buttons.length>4
+        m.buttons.forEach(([name,action]:any,i:number)=>{
+            if(many){
+                const last=i===m.buttons.length-1&&i%2===0
+                this.button(name,last?640:i%2?828:452,(m.body?411:316)+Math.floor(i/2)*68,342,55,action,last)
+            }else if(!i){
+                this.button(name,640,arrival?500:473,arrival?438:336,66,action,true)
+            }else{
+                const count=m.buttons.length-1
+                this.button(name,640+(i-1-(count-1)/2)*330,arrival?605:578,310,59,action)
+            }
+        })
+    }
     private button(title:string,x:number,y:number,w:number,h:number,action:any,hot=false){
         const g=node(this.layer,'Choice').addComponent(Graphics)
+        if(this.classic){
+            if(hot){
+                for(let i=0;i<24;i++){
+                    const span=w*(1-i/26)
+                    g.fillColor=tint(0x388f8a,.044*Math.sin((i+.5)*Math.PI/24))
+                    g.rect(x-640-span/2,360-y-h/2,span,h);g.fill()
+                }
+                for(const d of [-1,1]){
+                    this.rule(g,x,y+d*h/2,w)
+                    this.pic(this.layer,'glow',x+d*(w/2-19),y,52,52,0xffc873,.36)
+                    this.diamond(g,x+d*(w/2-19),y,7,0xffeba6)
+                }
+            }
+            const spaced=/^[\u4e00-\u9fff]{2,5}$/.test(title)?[...title].join(' '):title
+            this.text(this.layer,spaced,x,y,w-(hot?54:18),h-4,hot?29:h<48?18:22,action?hot?0xfff2cb:0xe0efef:0x879da5)
+            if(action)this.hits.push({x,y,w,h,action,title})
+            return
+        }
         this.box(g,x,y,w,h,hot?0xf3cf85:0x092239,action?.93:.6,9,hot?cream:action?0x518587:0x253b51)
         this.text(this.layer,title,x,y,w-22,h-6,22,hot?0x1a2435:action?cream:0x8594a6)
         if(action)this.hits.push({x,y,w,h,action,title})
@@ -98,11 +191,22 @@ export class Interface {
         this.focus.clear()
         this.hits=[];this.cursor=0;this.reveal=0
         const tr=j.tr,m=j.menu,g=node(this.layer,'Frame').addComponent(Graphics)
+        this.classic=j.state==='home'||!!m&&!(m.cards||m.portrait||m.fieldGuide||m.chart)
         if(j.state==='home'){
-            this.box(g,313,348,424,628,0x021627,.79,28,0xb69660)
-            this.text(this.layer,'✦     '+tr('星   归','HOMEWARD')+'     ✦',313,95,370,46,20,gold)
-            this.text(this.layer,tr('舞 星','Dancing Star'),313,177,380,122,j.en?54:85)
-            this.text(this.layer,tr('T H E   D A N C I N G   S T A R','T H E   M O O N L I T   W O O D'),313,248,375,32,15,mint)
+            for(let i=0;i<64;i++){
+                g.fillColor=tint(0x011226,.88*(1-(i/64)**2))
+                g.rect(-640+i*12,-360,12.3,720);g.fill()
+            }
+            for(let i=0;i<22;i++){
+                g.fillColor=tint(0x02172b,.09)
+                g.ellipse(525,306,280-i*7,178-i*5);g.fill()
+                g.ellipse(485,-328,330-i*8,135-i*4);g.fill()
+            }
+            this.seal(313,71)
+            this.heading(tr('舞星','Dancing Star'),313,168,j.en?49:113,556)
+            const roman=this.text(this.layer,tr('T H E   D A N C I N G   S T A R','H O M E W A R D'),313,252,495,46,19,0xffe4aa)
+            const cinzel=this.faces.get('Cinzel')
+            if(cinzel)roman.font=cinzel
             this.button(j.data.active===0?tr('继续旅程','Continue'):tr('开始旅程','Begin Journey'),313,332,304,60,j.start,true)
             this.button(tr('战役地图','Campaign'),313,405,304,52,j.map)
             this.button(tr('操作指南','Controls'),313,470,304,52,j.controls)
@@ -110,8 +214,11 @@ export class Interface {
             this.button(tr('退出游戏','Quit'),313,600,304,52,j.quit)
             this.button(tr('林野图鉴','Field Guide'),1107,121,254,51,j.bestiary)
             this.button(tr('EN','中文'),1190,53,92,46,j.language)
+            this.button(tr('配乐　·　雨眠之地','Music · Where the Rain Sleeps'),1081,670,350,44,j.credits)
         }else if(j.state==='stopped'){
             this.text(this.layer,tr('游戏已结束','Journey ended'),640,360,680,110,36)
+        }else if(m&&this.classic){
+            this.page(j)
         }else if(m){
             this.box(g,640,360,1380,820,0x020e21,.60)
             const wide=m.cards||m.portrait||m.fieldGuide||m.chart
@@ -161,6 +268,14 @@ export class Interface {
         if(!this.hits.length)return
         this.cursor=(i+this.hits.length)%this.hits.length
         const {x,y,w,h}=this.hits[this.cursor]
+        if(this.classic){
+            if(h!==66&&h!==60){
+                this.rule(this.focus,x,y+h/2-3,w*.82,.82)
+                this.diamond(this.focus,x-w/2+9,y,4,gold)
+                this.diamond(this.focus,x+w/2-9,y,4,gold)
+            }else this.rule(this.focus,x,y-h/2,w,.55)
+            return
+        }
         this.focus.strokeColor=tint(gold,.92);this.focus.lineWidth=2
         this.focus.roundRect(x-640-w/2-4,360-y-h/2-4,w+8,h+8,12);this.focus.stroke()
     }

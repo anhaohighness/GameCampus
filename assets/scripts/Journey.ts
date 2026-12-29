@@ -45,6 +45,14 @@ function dialog(title,body,buttons,sub='',cancel){
  ui('modal')
  menu={title,body,buttons,sub,cancel:cancel||buttons[buttons.length-1][1]}
 }
+function credits(){
+ dialog(tr('舞星','The Dancing Star'),
+  tr('人心中还须有混沌，才能生出一颗起舞的星。','One must still have chaos within to give birth to a dancing star.'),
+  [[tr('返回','Return'),toHome]],tr('配 乐　 ·　 雨 眠 之 地','Music   ·   Where the Rain Sleeps'),toHome)
+ menu.kind='credits'
+ menu.quote='„Man muss noch Chaos in sich haben,\num einen tanzenden Stern gebären zu können.“'
+ menu.source=tr('尼采《查拉图斯特拉如是说》序言，第五节','Friedrich Nietzsche · Thus Spoke Zarathustra · Prologue, § 5')
+}
 function finishVisit(){
  if(!data.returnSave)return
  Object.assign(data,data.returnSave)
@@ -218,6 +226,11 @@ function campaignEnd(s){
   ...(next?[[tr(chapterEnd?'进入下一章　':'前往　',chapterEnd?'Next chapter · ':'To ')+stageTitle(next),()=>enterStory(next)]]:[]),
   ...(side?[[tr('探寻　','Seek ')+stageTitle(side),()=>enterStory(side)]]:[]),
   [tr('战役地图','Campaign'),map],[tr('返回主界面','Main Menu'),toHome]],bookTitle(),toHome)
+ menu.kind='arrival'
+ if(next){
+  menu.destination=woodTitle(storyBook[next][0])
+  menu.heading=tr(chapterEnd?'下一章':'下一关',chapterEnd?'NEXT CHAPTER':'NEXT STAGE')+'　·　'+next.slice(1)
+ }
 }
 
 function campaignHints(s){
@@ -2170,7 +2183,7 @@ return {
  get level(){return level},get state(){return state},get menu(){return menu},
  get track(){return track},get en(){return en},get touch(){return touch},
  get keys(){return held},get stick(){return [stickAxis,stickY]},
- data,hud,tr,language,controls,bestiary:()=>bestiary(),start,save,pause,toHome,stageTitle,
+ data,hud,tr,language,credits,controls,bestiary:()=>bestiary(),start,save,pause,toHome,stageTitle,
  map:()=>campaignMap(toHome),settings:()=>options(toHome),
  quit:()=>dialog(tr('退出游戏？','Quit Game?'),bookTitle(),[[tr('取消','Cancel'),toHome],[tr('确认退出','Quit'),()=>{save();ui('stopped');host.quit?.()}]],profileTitle(),toHome),
  key(k,on){

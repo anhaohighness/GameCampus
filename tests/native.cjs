@@ -152,6 +152,11 @@ async function run(){
  mem.set('lumentide1','old')
  mem.set('lumentide-phase1-preview1','preview')
  const checkGame=createJourney(host,story,routes)
+ checkGame.credits()
+ assert.equal(checkGame.menu.kind,'credits')
+ assert(checkGame.menu.quote.includes('Chaos')&&checkGame.menu.source.includes('尼采'))
+ checkGame.menu.buttons[0][1]()
+ assert.equal(checkGame.state,'home')
  checkGame.bestiary()
  assert(checkGame.menu.fieldGuide.every(a=>a.name==='?'))
  checkGame.menu.cancel()
@@ -638,6 +643,7 @@ async function run(){
      }
      walk(s.finish);step(79)
      if(z<=2)check(!data.feather,'second jump before first victory')
+     if(z===0)check(game.menu?.kind==='arrival'&&game.menu.destination===routes['C1-02'].name[0],'missing destination')
      if(!wardens[z]&&z!==guardian){check(data.cleared.includes(c.stageID)&&game.state==='modal','no exit');return ['OK',z,Math.round(s.elapsed),s.hp,s.cp]}
      s=game.level;b=s.b;P=s.c.path;check((s.trial||s.stag)&&data.duel,'no boss')
     }
