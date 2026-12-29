@@ -38,11 +38,12 @@ function roomControls(game,tick){
    for(let n=0;n<130&&!p.ctx.record.broken;n++)tick(0,false,a.role==='echo'&&n%17===1)
    assert(p.ctx.record.broken)
   }
+  for(let n=0;n<12&&p.stun>0;n++)tick()
   const dash=p.plan.boost&&a.i===0&&i===1
   const glide=p.plan.glide&&a.i===0&&i===1
   for(let n=0;n<230;n++){
    game.key('dash',!!dash&&n===16)
-   tick(sign*(d.cx-dx())>26?sign:0,!!glide||n===0&&d.y<a.y+100||a.y-d.y>135&&(game.data.feather?n===21:n<14))
+   tick(sign*(d.cx-dx())>26?sign:0,!!glide||n<(d.y>=a.y?10:13)&&d.y<a.y+100||a.y-d.y>135&&(game.data.feather?n>=21&&n<34:n<18))
    if(n>6&&b.blocked.down)break
   }
   if(p.run.at!==i)throw Error(s.c.stageID+' room '+a.i+' to '+i+' landed '+p.run.at+' at '+Math.round(dx())+','+Math.round(b.bottom))
@@ -53,7 +54,11 @@ function roomControls(game,tick){
    tick();tick(0,false,true)
    for(let n=0;n<60;n++)tick()
   }
-  for(let n=0;n<90&&s.area;n++)tick(p.plan.out)
+  for(let n=0;n<90&&Math.abs(p.door.x-dx())>26;n++)tick(Math.sign(p.door.x-dx()))
+  assert(p.doorReady&&s.area===p)
+  tick()
+  assert.equal(s.area,p)
+  tick(0,false,true)
   assert(!s.area)
   tick()
  }
@@ -61,12 +66,33 @@ function roomControls(game,tick){
 }
 async function checkFauna(){
  const {Stage}=await import(moduleURL(compile('Stage')))
- const {grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const {knightBase,knightFrames,grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
  const ranks=[0,1,2].map(tier=>grade(tier,1))
  for(const i of [1,2]){
   const elite=grade(i,1,true)
   assert.equal(elite.maxHp,ranks[i].maxHp*6)
   for(const key of ['maxHp','speed','power'])assert(ranks[i][key]>ranks[i-1][key])
+ }
+ const armor=fs.readFileSync(__dirname+'/../assets/resources/art/knights.png')
+ assert.equal(knightFrames.length,12)
+ for(const [x,y,w,h] of knightFrames)assert(x>=0&&y>=0&&x+w<=armor.readUInt32BE(16)&&y+h<=armor.readUInt32BE(20))
+ for(const kind of [4,8])for(const sign of [-1,1]){
+  const stage=new Stage(),g=stage.add.graphics(),img=stage.add.image(500,450,'knights')
+  const m={x:500,y:500-fauna[kind][4]*1.5,kind,img,i:0,l:{x:100,y:500,w:800},...grade(1,1,true)}
+  const b={center:{x:500+sign*700,y:468},bottom:500,velocity:{x:0,y:0}}
+  const poses=new Set(),base=knightBase+(kind===4?0:6)
+  resetEnemy(m)
+  for(let n=0;n<230;n++){
+   if(n===60)b.center.x=500+sign*120
+   if(n===225)stagger(m,b.center.x)
+   stepEnemy(m,b,g.clear(),n/60,1/60,()=>{})
+   assert.equal(img.flipX,m.face>0)
+   poses.add(img.pose-base)
+  }
+  assert.deepEqual([...poses].sort(),[0,1,2,3,4,5])
+  const count=stage.actors.length
+  scatter(stage,img,b.center.x,kind)
+  assert.equal(stage.actors[count].pose,base+5)
  }
  const frames=new Set()
  for(const [index,boxes] of sheets.entries()){
@@ -127,7 +153,8 @@ async function run(){
   for(let n=0;n<60;n++){b.step(500,[]);b.sustain(n<frames);top=Math.min(b.center.y,top)}
   return Math.round(500-top)
  }
- const heights=[0,6,12,60].map(height)
+ const heights=[0,6,17,60].map(height)
+ assert(heights[0]<60&&heights[3]<180&&heights[3]>155)
  assert(heights[0]<heights[1]&&heights[1]<heights[2]&&heights[2]===heights[3])
  console.log('Jump heights',heights)
  const {createJourney}=await import(moduleURL(source))
@@ -216,6 +243,30 @@ async function run(){
    console.log('OK fork',id,k)
   }
  }
+ // Revisit the lower C1-03 route, activate the lift, then leave by the door.
+ // Previously walking beyond the lift called toHome() and dropped the level.
+ {
+  const id='C1-03',stage='C2-01',lantern=routes[stage].checkpoints[1]
+  mem.set(saveKey,JSON.stringify({stage,lantern,active:0,cleared:Object.keys(routes)}))
+  const game=createJourney(host,story,routes)
+  game.map();game.menu.cards.find(a=>a.id===id).action();game.menu.buttons[0][1]()
+  const tick=(dir=0,j=false,f=false)=>{
+   if(game.menu?.kind==='story')game.menu.cancel()
+   game.key('right',dir>0);game.key('left',dir<0);game.key('jump',j);game.key('pulse',f);game.step()
+  }
+  for(let n=0;n<40;n++)tick()
+  const {go,exit}=roomControls(game,tick)
+  for(const i of paths[id][1])go(i)
+  tick();tick(0,false,true);tick()
+  assert(game.data.explored[id].open)
+  exit()
+  assert.equal(game.state,'play')
+  assert.equal(game.level.c.stageID,stage)
+  assert.equal(game.data.lantern,lantern)
+  assert.equal(createJourney(host,story,routes).data.lantern,lantern)
+  assert(!game.data.returnSave)
+  console.log('OK C1-03 lower shortcut restores the original trail')
+ }
  // Each island dispatches to the real guard, ring, perch or wind on the trail.
  for(const path of [[1],[1,2],[3],[3,4]]){
   const id='C2-03',c=routes[id]
@@ -247,7 +298,7 @@ async function run(){
    walk(a.x+(sign>0?a.w-23:23))
    const pt=d.x+(sign>0?72:d.w-72),double=a.y-d.y>131||Math.abs(pt-x())>262-(a.y-d.y)*.46
    for(let n=0;n<210&&!s.area;n++){
-    go(sign*(pt-x())>30?sign:0,note.kind==='wind'&&i+1===note.i||n===0||double&&n===22)
+    go(sign*(pt-x())>30?sign:0,note.kind==='wind'&&i+1===note.i||n<13||double&&n>=22&&n<35)
     if(n>5&&b.blocked.down)break
    }
   }
@@ -294,7 +345,9 @@ async function run(){
   for(let i=0;i<24;i++)tick()
   const controls=roomControls(game,tick)
   for(const i of [1,2,3])controls.go(i)
-  for(let n=0;n<50&&game.level.area.plan.cellRoom;n++)tick(1)
+  for(let n=0;n<50&&!game.level.area.doorReady;n++)tick(1)
+  assert(game.level.area.plan.cellRoom&&game.level.area.doorReady)
+  tick(0,false,true)
   assert.equal(game.level.area.run.at,plan.cache)
   assert(game.data.explored[id].inner.found)
   game.toHome()
@@ -383,7 +436,7 @@ async function run(){
    const src=s.c.path[2],ring=s.rings.find(r=>r.i===3)
    walk(src.x+src.w-24)
    for(let n=0;n<90;n++){
-    tick(true,n===0)
+    tick(true,n<13)
     if(n>5&&b.blocked.down)break
    }
    walk(ring.x-290)
@@ -400,13 +453,13 @@ async function run(){
    const edge=i=>s.c.path[i].x+s.c.path[i].w
    walk(edge(6)-24)
    for(let n=0;n<90;n++){
-    tick(true,n===0)
+    tick(true,n<13)
     if(n>5&&b.blocked.down)break
    }
    assert.equal(b.support,s.c.path[7])
    walk(edge(7)-5)
    for(let n=0;n<150&&!s.dying;n++){
-    tick(true,n===0||n===22)
+    tick(true,n<13||n>=22&&n<35)
     assert(b.center.x<s.c.path[8].x)
    }
    assert(s.dying&&!s.rings[0].lit)
@@ -421,7 +474,7 @@ async function run(){
   for(let frame=0;frame<310;frame++){
    if(game.menu?.kind==='story')game.menu.cancel()
    game.key('right',true)
-   game.key('jump',!s.stag&&frame===24)
+   game.key('jump',!s.stag&&frame>=24&&frame<37)
    game.step()
   }
   assert(a.right-a.left>1280&&b.center.x>1400&&s.cam.scrollX>570&&!s.dying,id+' wing')
@@ -488,14 +541,19 @@ async function run(){
     const sign=Math.sign(to-dx())
     for(let i=0;i<300&&sign*(to-dx())>0&&!s.leaving;i++){
      const knight=s.pack.find(m=>!m.gone&&m.knight&&Math.abs(m.py-b.center.y)<60&&sign*(m.px-dx())>0&&sign*(m.px-dx())<143)
-     tick(sign,!!knight&&b.blocked.down)
+     if(knight&&b.blocked.down){
+      for(let j=0;j<54;j++){
+       tick(sign*(to-dx())>30?sign:0,j<10)
+       if(j>5&&b.blocked.down)break
+      }
+     }else tick(sign)
     }
     check(s.leaving||sign*(to-dx())<=7,'blocked at '+Math.round(dx())+' to '+to)
    }
    function leap(src,d,pt,dbl=false){
     let sign=Math.sign(pt-dx())
     for(let n=0;n<115&&!s.leaving;n++){
-     tick(sign*(pt-dx())>30?sign:0,n===0||dbl&&(data.feather?n===22:n<14))
+     tick(sign*(pt-dx())>30?sign:0,n<(dbl?18:13)||dbl&&data.feather&&n>=22&&n<35)
      if(n>5&&b.blocked.down)break
     }
     check(s.leaving||Math.abs(b.bottom-d.y)<5,'target '+pt+' at y '+d.y)
@@ -521,7 +579,7 @@ async function run(){
     }
     stage='landing'
     for(let n=0;n<136;n++){
-     tick(dx()<d.x+56?1:0,n===13&&b.bottom>d.y+12)
+     tick(dx()<d.x+56?1:0,n>=13&&n<=25&&(n===13?b.bottom>d.y+12:game.keys.jump))
      if(b.blocked.down)break
     }
     check(Math.abs(b.bottom-d.y)<4,'missed landing '+d.x)
@@ -549,7 +607,9 @@ async function run(){
      at=j;stage='cross'
      if(s.nextArea&&s.nextArea.start===a.i){
       stage='explore'
-      for(let n=0;n<100&&!s.area;n++)tick(1)
+      for(let n=0;n<100&&!s.doorReady;n++)tick(Math.sign(a.x+a.w/2-dx()))
+      check(!s.area&&s.doorReady,'waiting at area door')
+      tick(0,false,true)
       check(s.area,'no fork')
       const {go,exit}=roomControls(game,tick)
       for(const i of paths[c.stageID][+gather])go(i)
@@ -559,7 +619,9 @@ async function run(){
      }else if(s.nextTurn?.lamp===a.i){
       stage='switchback'
       const heading=s.axis
-      for(let n=0;n<90&&!s.passage;n++)tick(1)
+      for(let n=0;n<100&&!s.doorReady;n++)tick(Math.sign(a.x+a.w/2-dx()))
+      check(!s.passage&&s.doorReady,'waiting at passage door')
+      tick(0,false,true)
       const p=s.passage
       check(p,'no passage')
       const startY=p.cam.scrollY
@@ -570,11 +632,14 @@ async function run(){
        for(let n=0;n<80&&sign*(takeoff-dx())>0;n++)tick(sign)
        const goal=to.x+to.w/2
        for(let n=0;n<110&&s.passage&&p.index<k;n++){
-        tick(sign*(goal-dx())>25?sign:0,n===0&&to.y<from.y)
+        tick(sign*(goal-dx())>25?sign:0,n<15&&to.y<from.y)
         travel=Math.max(travel,Math.abs(startY-p.cam.scrollY))
        }
        check(p.index===k,'missed '+p.turn.kind+' '+k+' of '+p.tiles.length)
       }
+      for(let n=0;n<50&&!p.doorReady;n++)tick(Math.sign(p.target.x+p.target.w/2-dx()))
+      check(s.passage===p&&p.doorReady,'passage waiting at door')
+      tick(0,false,true)
       check(travel>360&&!s.passage&&s.axis===-heading&&data.pendingPass===null,'switchback exit')
       tick()
      }
@@ -609,7 +674,7 @@ async function run(){
       const tx=s.firefly.x
       if(dx()<tx-34)walk(tx-34)
       for(let k=0;k<64;k++){
-       tick(Math.abs(tx-dx())>28?Math.sign(tx-dx()):0,k===0)
+       tick(Math.abs(tx-dx())>28?Math.sign(tx-dx()):0,k<13)
        if(k>8&&b.blocked.down)break
       }
       check(!s.firefly,'missed firefly '+tx)
@@ -629,7 +694,7 @@ async function run(){
       walk(a.x+a.w-24)
       for(let n=0;n<290;n++){
        act('dash',dash&&n===40)
-       tick(dx()<d.x+44?1:0,dash?n===0||n===21:dx()<d.x+18)
+       tick(dx()<d.x+44?1:0,dash?n<14||n>=21&&n<35:dx()<d.x+18)
        if(n>7&&b.blocked.down)break
       }
       act('dash',false);act('jump',false)
@@ -641,7 +706,7 @@ async function run(){
       check(s.melody.open,'missing '+s.melody.notes.filter(k=>!k.lit).map(k=>k.kind))
       check(createJourney(host,story,routes).data.melodies[c.stageID].length===s.melody.notes.length,'lost notes')
      }
-     walk(s.finish);step(79)
+     walk(s.finish);check(!s.leaving&&s.doorReady,'wait at final door');tick(0,false,true);step(79)
      if(z<=2)check(!data.feather,'second jump before first victory')
      if(z===0)check(game.menu?.kind==='arrival'&&game.menu.destination===routes['C1-02'].name[0],'missing destination')
      if(!wardens[z]&&z!==guardian){check(data.cleared.includes(c.stageID)&&game.state==='modal','no exit');return ['OK',z,Math.round(s.elapsed),s.hp,s.cp]}
@@ -683,7 +748,7 @@ async function run(){
      check(!a.life&&s.trialWon&&a.tier===2&&data.feather,'duel hp '+a.life)
      check(modes.has('barrage')&&modes.has('summon')&&modes.has('shift')&&modes.has(['sweep','anchor','shuttle'][a.row]),'missing act')
      check(game.track===s.c.theme.music,'battle exit')
-     cross(P[1],P[2]);walk(s.finish);step(84);check(game.state==='modal'&&data.cleared.includes(c.stageID),'sample exit')
+     cross(P[1],P[2]);walk(s.finish);check(!s.leaving&&s.doorReady,'wait at final door');tick(0,false,true);step(84);check(game.state==='modal'&&data.cleared.includes(c.stageID),'sample exit')
      return ['OK',z,'victory',s.hp]
     }
     check(s.stag&&game.track===2,'moon BGM')
@@ -698,7 +763,7 @@ async function run(){
       tick(Math.abs(dx()-target)>21?Math.sign(target-dx()):0,evade||fight&&b.blocked.down,parry||fight&&!s.rest&&n%4===0)
     }
     check(!s.stag.life&&s.sunrise,'keeper')
-    cross(P[0],P[1]);walk(s.finish);step(90)
+    cross(P[0],P[1]);walk(s.finish);check(!s.leaving&&s.doorReady,'wait at final door');tick(0,false,true);step(90)
     check(game.state==='modal'&&data.finished&&data.active===-1,'ending')
     return ['OK',z,'dawn',s.hp,data.lastEnding,data.fireflies.length,data.scenes.length]
    }catch(e){return ['FAIL',z,at,stage,e.message,Math.round(dx()),Math.round(b.bottom),s.hp,s.cp]}
@@ -730,6 +795,7 @@ async function run(){
   assert.deepEqual([data.cleared.length,data.memories,data.finished,data.scenes.length,data.facts.length,data.lastEnding],[gather?12:15,gather?0:7,true,gather?story.scenes.filter(c=>!c.stage_id.startsWith('M')).length:10,5,gather?'END.SEA':'END.FIRST'])
   const restored=createJourney(host,story,routes)
   assert.deepEqual([...restored.data.cleared].sort(),[...data.cleared].sort())
+  assert.deepEqual(restored.data.armorSeen.slice().sort(),[4,8])
   assert.equal(restored.data.lastEnding,data.lastEnding)
  }
  assert.deepEqual([...heroFrames].sort(),[26,27,28,29,30,31,32,33])

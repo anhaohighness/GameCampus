@@ -148,10 +148,14 @@ export class Passage extends Stage {
             land.width=w;land.height=88
             return {x:x-w/2,y,w,land,enabled:false}
         })
+        const exit=this.tiles[this.tiles.length-1]
+        this.add.image(exit.x+exit.w/2,exit.y+4,'portal').setOrigin(.5,1).setDisplaySize(136,132).setDepth(5)
         this.lights=this.add.graphics().setDepth(6)
         this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
     }
-    get target(){return this.tiles[this.index+1]}
+    get atExit(){return this.index===this.tiles.length-1}
+    get target(){return this.tiles[this.index+Number(!this.atExit)]}
+    doorReady=false
     get rising(){return this.target.y<this.tiles[this.index].y}
     private focus(y:number){
         return Math.min(this.extent-720,Math.max(0,y-(this.rising?492:247)))
@@ -160,7 +164,7 @@ export class Passage extends Stage {
         const a=this.tiles[this.index]
         b.reset(a.x+a.w/2,a.y-24)
         b.setAllowGravity(true)
-        this.face=Math.sign(this.target.x-a.x)
+        this.doorReady=false;this.face=Math.sign(this.target.x-a.x)||1
         this.cam.scrollY=this.focus(a.y)
         this.crack=this.jumpCD=this.flap=0;this.buffer=0;this.grace=.1;this.extra=true
         this.refresh()
@@ -203,6 +207,7 @@ export class Passage extends Stage {
             }
             g.fillStyle(0x831424).fillCircle(sx,ay+26,8)
         }
+        if(this.atExit||to===this.tiles[this.tiles.length-1])return
         const r=14+(reduced?0:2*Math.sin(t*5))
         g.fillStyle(0xffca62,.18).fillCircle(tx,ty,r*2)
         g.lineStyle(2,0xffecac).strokeCircle(tx,ty,r)
@@ -213,11 +218,11 @@ export class Passage extends Stage {
             g.fillStyle(0xffedaf,.35+.6*u).fillCircle(ax+(tx-ax)*u,ay+(ty-ay)*u-4*arc*u*(1-u),2+2*u)
         }
     }
-    private fragile(){return this.index>0&&(this.index+this.pattern)%4===0}
-    private saw(){return this.index>0&&(this.index+this.pattern)%4===1}
+    private fragile(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===0}
+    private saw(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===1}
     private bladeX(){const a=this.tiles[this.index];return a.x+a.w/2+65*Math.sin(3*this.age)}
-    private cache(){return this.index>0&&(this.index+this.pattern)%4===2&&!this.reward.has(this.index)}
-    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any){
+    private cache(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===2&&!this.reward.has(this.index)}
+    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any,enter=false){
         const dt=1/60
         this.age+=dt;tickBody(this,dt)
         const here=this.tiles[this.index]
@@ -235,15 +240,21 @@ export class Passage extends Stage {
         if(this.saw()&&Math.abs(this.bladeX()-b.center.x)<23&&Math.abs(here.y-b.bottom)<27){
             this.weak=.65;b.velocity.x*=.68
         }
-        if(b.support===this.target){
+        if(!this.atExit&&b.support===this.target){
             this.crack=0;chime()
-            if(++this.index===this.tiles.length-1)return true
+            this.index++
             this.refresh()
         }
         if(b.bottom>Math.max(this.tiles[this.index].y,this.target.y)+128){
             this.reset(b)
             return false
         }
+        if(this.atExit&&b.support===this.target){
+            const x=this.target.x+this.target.w/2
+            b.center.x=Math.max(x-68,Math.min(x+68,b.center.x))
+        }
+        this.doorReady=this.atExit&&b.support===this.target&&Math.abs(b.center.x-this.target.x-this.target.w/2)<74
+        if(this.doorReady&&enter)return true
         this.grace-=dt
         if(b.blocked.down){this.grace=.1;this.extra=true}
         b.sustain(hold)

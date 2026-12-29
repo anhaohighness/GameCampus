@@ -36,7 +36,9 @@ export function animate(img,k,face,phase,t,x,y,width,height,angle=0){
 export function scatter(stage,img,sourceX,k=-1,reduced=false){
  const dir=Math.sign(img.x-sourceX)||(img.flipX?-1:1),x=img.x,y=img.y
  const ghost=stage.add.image(x,y,img.texture).setDepth(10).setFlipX(img.flipX).setDisplaySize(img.displayWidth,img.displayHeight)
- if(k>=0)animate(ghost,k,img.flipX?1:-1,'hurt',0,x,y,fauna[k][5],fauna[k][6])
+ if(img.texture==='knights'){
+  knightPose(ghost,k,5,img.flipX?1:-1,x,y+img.displayHeight/2-fauna[k][4]*1.5)
+ }else if(k>=0)animate(ghost,k,img.flipX?1:-1,'hurt',0,x,y,fauna[k][5],fauna[k][6])
  ghost.setTint(0xffb69c).setAngle(dir*(reduced?0:16))
  stage.tweens.add({targets:ghost,x:x+dir*(reduced?0:56),y:y-(reduced?0:33),alpha:0,delay:65,duration:245,ease:true,onComplete:()=>ghost.destroy()})
  for(let i=0;i<(reduced?2:7);i++){
@@ -51,25 +53,39 @@ export function grade(tier:number,speed:number,knight=false){
  return {knight,maxHp,hp:maxHp,power:7+tier*3+(knight?5:0),speed:speed*(1+tier*.08),size:knight?1.5:1}
 }
 
-// The helmet follows the head and the pauldron follows the turned shoulder.
-function armor(m,g){
- const x=m.img.x,y=m.img.y,f=m.face,w=m.img.displayWidth,h=m.img.displayHeight
- const cx=x+f*w*.23,cy=y-h*.15
- g.fillStyle(0x293953).fillEllipse(cx,cy,60,40)
- g.fillStyle(0x8db4ca).fillEllipse(cx,cy-4,56,32)
- g.fillStyle(0xbf3753).fillTriangle(cx-7,cy-18,cx-f*31,cy-32,cx+8,cy-17)
- g.lineStyle(5,0xffd575).lineBetween(cx-29,cy-4,cx+29,cy-4)
- for(let j=-1;j<=1;j++)g.lineStyle(4,0x152b43).lineBetween(cx+j*9,cy,cx+j*9,cy+10)
- const sx=x-f*w*.12
- g.fillStyle(0x344971).fillTriangle(sx-22,y-8,sx+22,y-8,sx,y+30)
- g.lineStyle(3,0xffd575).lineBetween(sx-22,y-8,sx,y+30).lineBetween(sx,y+30,sx+22,y-8)
- g.fillStyle(0x89fff9).fillCircle(sx,y+5,6)
+// Each knight has its own six complete drawings: guard, stride, windup,
+// charge/slam, roll/stone magic and hurt. All source poses look left.
+export const knightFrames=[
+ [16,12,337,324],[379,18,336,318],[742,55,333,280],[1090,10,350,323],
+ [41,377,287,304],[374,365,340,307],[726,350,338,343],[1095,350,342,337],
+ [9,705,345,358],[358,742,365,320],[724,741,363,317],[1090,718,358,347]
+]
+export const knightBase=90
+function knightPose(img,k,pose,face,x,y,angle=0){
+ const i=(k===4?0:6)+pose
+ const [, ,rw,rh]=knightFrames[i]
+ const foot=y+fauna[k][4]*1.5
+ const w=(k===4?[120,123,124,135,104,125]:[132,131,143,157,146,145])[pose],h=w*rh/rw
+ img.pose=knightBase+i
+ img.setPosition(x,foot-h/2).setDisplaySize(w,h).setAngle(angle).setFlipX(face>0)
+}
+function animateKnight(m,t,angle){
+ const k=m.kind,phase=m.phase,u=1-Math.max(0,m.timer/m.span)
+ let pose=Math.floor((t+m.i)*(phase==='return'?6:2.6))%2
+ if(phase==='hurt')pose=5
+ else if(phase==='mark')pose=2
+ else if(phase==='strike')pose=k===4?(u<.12?3:4):(u<.32?2:3)
+ else if(phase==='chain')pose=k===4?2:4
+ else if(phase==='follow')pose=k===4?3:4
+ else if(phase==='rest')pose=0
+ knightPose(m.img,k,pose,m.face,m.px,m.py,k===4&&pose===3?0:angle)
 }
 export function resetEnemy(m){
  m.hp=m.maxHp;m.touchLock=0
  Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],wounded:false})
  m.img.clearTint().setPosition(m.x,m.y).setAngle(0).setFlipX(false)
- m.img.pose=16+m.kind
+ if(m.knight)knightPose(m.img,m.kind,0,m.face,m.x,m.y)
+ else m.img.pose=16+m.kind
  m.aura?.setPosition(m.x,m.y)
 }
 function enter(m,name,span){
@@ -228,11 +244,8 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
   }
   m.bolts=m.bolts.filter(p=>p.life>0)
   if(k===5)g.lineStyle(2,0xbbecff,.64).lineBetween(m.x,0,m.px,m.py)
-  animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
-  if(m.knight){
-   m.img.setDisplaySize(m.img.displayWidth*m.size,m.img.displayHeight*m.size)
-   armor(m,g)
-  }
+  if(m.knight)animateKnight(m,t,angle)
+  else animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
   if(m.hp<m.maxHp||m.knight){
    const y=m.img.y-m.img.displayHeight/2-13
    for(let i=0;i<6;i++)g.fillStyle(i<m.hp/m.maxHp*6?0xffc560:0x344971).fillCircle(m.px-20+i*8,y,3)

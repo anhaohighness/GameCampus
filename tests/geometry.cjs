@@ -81,14 +81,15 @@ async function run(){
    // Check from rest using the same acceleration, braking and jump as Journey.
    body.reset(launch,l.y-24);body.step(width,ledges)
    assert.equal(body.support,l,id+' unsupported recovery launch')
-   body.setVelocityY(-715)
+   body.leap(false)
    for(let frame=0;frame<80;frame++){
     const move=(goal-body.center.x)*dir>28
     const dv=(move?3100:2130)/60
     const delta=(move?365*dir:0)-body.velocity.x
     body.setVelocityX(body.velocity.x+Math.max(-dv,Math.min(dv,delta)))
-    if(frame===22&&l.y-dest.y>130&&id!=='C1-01')body.setVelocityY(-580)
+    if(frame===22&&l.y-dest.y>130&&id!=='C1-01')body.leap(true)
     body.step(width,ledges)
+    body.sustain(true)
     if(body.support)break
    }
    if(body.support!==dest)issues.push(id+' unreachable return '+l.x+' -> '+l.to)

@@ -105,7 +105,7 @@ function resume(){ui('play')}
 function pause(){
  if(state!=='play')return
  const s=level
- dialog(tr('暂歇','Paused'),s.area?s.area.name+' · '+s.area.plan.hint[en?1:0]:s.passage?tr('跟随金光换层，失足回到上一落点','Follow the lights. Miss a jump to retry the last landing.'):s.oriented(hintFor(s)),[
+ dialog(tr('暂歇','Paused'),s.area?s.area.name+' · '+s.area.plan.hint[en?1:0]:s.passage?tr('跟随金光换层，在门前按交互键进入','Follow the lights. Miss a jump to retry the last landing.'):s.oriented(hintFor(s)),[
  [tr('继续旅程','Resume'),resume],
  [tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],
  s.hunt&&data.visit?[tr('返回岔路','Return to fork'),()=>{resume();s.hunt=null;s.cp=data.checkpoint;s.resetAtLamp()}]:
@@ -180,6 +180,7 @@ function campaignRestore(){
  const candles=campaignPlan(z).steps.flatMap((row,i)=>row[3]==='lamp'?[i]:[])
  d.checkpoint=d.duel?0:candles[idx]||0
  d.feather=d.cleared.includes('C1-03')||!!d.wingEarned
+ d.armorSeen=[4,8].filter(k=>Array.isArray(d.armorSeen)&&d.armorSeen.includes(k))
  d.seen=fauna.map((_,i)=>i).filter(i=>Array.isArray(d.seen)&&d.seen.includes(i))
  if(!d.melodies||typeof d.melodies!=='object'||Array.isArray(d.melodies))d.melodies={}
  if(!d.explored||typeof d.explored!=='object'||Array.isArray(d.explored))d.explored={}
@@ -915,18 +916,17 @@ function bestiary(selected=data.seen[0]??0,back=toHome){
   [[tr('上一页','Previous'),turn(-1)],[tr('返回','Back'),back],[tr('下一页','Next'),turn(1)]],
   tr('已相遇  ','Encountered  ')+data.seen.length+' / '+fauna.length,back)
  menu.selected=selected
- menu.fieldGuide=fauna.map((f,i)=>({name:data.seen.includes(i)?f[en?1:0]:'?',action:()=>bestiary(i,back)}))
+ menu.fieldGuide=fauna.map((f,i)=>({armored:data.armorSeen.includes(i),name:data.seen.includes(i)?f[en?1:0]:'?',action:()=>bestiary(i,back)}))
 }
 function populate(s){
  s.pack=[];s.creatures=s.add.graphics().setDepth(9)
  if(s.trial||s.stag)return
  const list=s.c.plan.enemies||[]
- const sentry=s.c.tier?[...list].reverse().find(([i,k])=>[0,4,8].includes(k)&&!s.c.plan.notes?.keys.some(([type,j])=>type==='guard'&&j===i))?.[0]:-1
+ const sentry=s.c.tier?[...list].reverse().find(([i,k])=>[4,8].includes(k)&&!s.c.plan.notes?.keys.some(([type,j])=>type==='guard'&&j===i))?.[0]:-1
  for(const [i,kind,speed] of list){
   const stats=grade(s.c.tier,speed,i===sentry)
   const l=s.c.path[i],f=fauna[kind],x=l.x+l.w*.63,y=l.y-f[4]*stats.size
-  const img=s.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
-  img.pose=16+kind
+  const img=s.add.image(x,y,stats.knight?'knights':'fauna').setDepth(8).setDisplaySize(f[5],f[6])
   s.pack.push({i,l,kind,x,y,px:x,py:y,...stats,img,aura:glow(s,x,y,132,f[7],.42).setDepth(6)})
  }
  resetPack(s)
@@ -978,6 +978,7 @@ function creatures(s,t,dt){
    if(!k&&!s.z)s.tip(pulseKey()+tr(' 轻按两斩，或蓄至金色一击击倒',' · Tap twice up close or hold until gold.'),2700)
   }
   if(m.knight&&!m.warned&&d<390){
+   if(!data.armorSeen.includes(k)){data.armorSeen.push(k);save()}
    m.warned=true;s.tip(tr('重甲骑士 · 踩头只会弹开，越过或绕到背后','Armored · Bounce over it or strike from behind'),2300)
   }
   const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,m.power)}
@@ -1804,6 +1805,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   let o:any={l,x:mid,y,tag}
   if(tag==='lamp'){
    o.img=this.add.image(mid,y+3,'lamp').setOrigin(.5,1).setDisplaySize(98,128)
+   o.door=l.i===this.c.plan.explore?.start||this.c.plan.course?.turns.some(t=>t.lamp===l.i)
    o.aura=glow(this,mid,y-67,163).setDepth(6)
    o.lit=l.i<=this.cp
   }else if(tag==='end'){
@@ -1878,7 +1880,12 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
    this.cp=this.c.path.filter(l=>l.i<n.i&&l.tag==='lamp').pop()?.i||0
    this.resetAtLamp();this.tip(noteName(n.kind),3900)
   }else{
-   if(data.returnSave){toHome();return}
+   if(data.returnSave){
+    finishVisit()
+    if(data.active===0)start()
+    else{level=null;tune(0);campaignMap(toHome)}
+    return
+   }
    const hp=this.hp,wing=this.hasWing
    data.visit=null
    this.cp=data.checkpoint=a.plan.end
@@ -1900,6 +1907,11 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const p=this.c.plan.explore
   const pending=p&&this.cp<p.start&&!this.hunt
   this.nextArea=pending?p:null
+  this.doorReady=false
+  for(const o of this.objects)if(o.door){
+   const active=!this.hunt&&(o.l.i===this.nextArea?.start||o.l.i===this.nextTurn?.lamp)
+   o.img.setTexture(active?'portal':'lamp').setDisplaySize(active?144:98,active?140:128)
+  }
   this.sectionLeft=prev?this.c.path[prev.lamp].x:0
   this.sectionRight=end?end.x+end.w:this.c.width
   if(p&&this.cp>=p.end&&!this.hunt)this.sectionLeft=Math.max(this.sectionLeft,this.c.path[p.end].x)
@@ -1915,7 +1927,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const id=[4,6,2,3][this.c.region]
   this.passage=new Passage(turn,this.c.bg,id,surfaces[id][3])
   const step=data.passStep
-  if(Number.isInteger(step)&&step>0&&step<turn.path.length-1)this.passage.index=step
+  if(Number.isInteger(step)&&step>0&&step<turn.path.length)this.passage.index=step
   this.passage.reset(this.b)
   this.cam.fadeIn(230)
   this.casting=false
@@ -1925,7 +1937,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const p=this.passage
   const dir=Number(!!held.right)-Number(!!held.left)||stickAxis
   const index=p.index
-  const done=p.step(this.b,dir,pressed.jump,data.feather,data.reduced,()=>fx(620+p.index*48,920+p.index*48,.19),held.jump,this)
+  const done=p.step(this.b,dir,pressed.jump,data.feather,data.reduced,()=>fx(620+p.index*48,920+p.index*48,.19),held.jump,this,pressed.pulse)
   this.cam.fade=Math.max(0,this.cam.fade-1/14)
   pressed={}
   if(!done){
@@ -1946,7 +1958,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  resetAtLamp(){
   const p=this.c.path[this.cp],x=this.cp?p.x+p.w/2:135
   this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
-  this.routeCue=null
+  this.routeCue=null;this.doorReady=false
   this.setSection()
   Object.assign(this,{stun:0,flap:0,control:0,weak:0,recovery:0,jumpCD:0,coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
   this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this);resetRooms(this)
@@ -2035,34 +2047,13 @@ move(dt,t){
    if(o.gone||dx>1100)continue
    if(o.tag==='lamp'){
     o.aura.alpha=(o.lit?.83:.33)+Math.sin(t*3)*.11
-    if(this.nextArea?.start===o.l.i){
-     if(onLedge(this,o.l)&&x>=o.l.x+o.l.w/2-48){
-      this.cp=data.checkpoint=o.l.i;o.lit=true;markLantern(this)
-      this.enterArea();bell();return
-     }
-     continue
-    }
-    if(this.nextTurn?.lamp===o.l.i){
-     if(!this.hunt&&onLedge(this,o.l)&&x>=o.l.x+o.l.w/2-48){
-      this.cp=data.checkpoint=o.l.i;o.lit=true;markLantern(this)
-      data.pendingPass=data.lantern;data.passStep=0;save();bell()
-      this.enterPass(this.nextTurn)
-      return
-     }
-     continue
-    }
+    if(this.nextArea?.start===o.l.i||this.nextTurn?.lamp===o.l.i)continue
     if(!this.hunt&&!o.lit&&dx<86&&dy>-136&&dy<9&&(!preview||onLedge(this,o.l)&&o.l.i>this.cp)){
      this.cp=data.checkpoint=o.l.i;o.lit=true;if(campaign)markLantern(this);save();bell()
      burst(this,o.x,o.y-69,23);this.tip(persistent?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
     }
    }else if(o.tag==='end'){
     o.aura.alpha=.43+Math.sin(t*2)*.21
-    if((!this.melody||this.melody.open)&&!this.bird?.life&&!this.stag?.life&&dx<64&&dy>-187&&dy<4){
-     this.leaving=1.06;bell()
-     burst(this,x,y,50,0xb8ffed,205)
-     this.tweens.add({targets:this.hero,y:o.y-103,alpha:0,scale:0,duration:810})
-     this.cam.flash(670,162,250,236)
-    }
    }else if(o.tag==='thorn'){
     if(dx<73&&dy>-58&&dy<6){hurt(this);break}
    }else{
@@ -2147,6 +2138,32 @@ move(dt,t){
   }
   if(preview)for(const label of this.walls.values())label.visible=false
   blockSeal(this)
+  this.doorReady=false
+  const floor=this.b.support
+  if(floor&&!this.hunt&&!this.attached&&!this.dying&&this.stun<=0){
+   const exit=floor.tag==='end'&&(!this.melody||this.melody.open)&&!this.bird?.life&&!this.stag?.life
+   const fork=this.nextArea?.start===floor.i&&!!this.nextArea
+   const turn=this.nextTurn?.lamp===floor.i&&!!this.nextTurn
+   if((fork||turn||exit)&&Math.abs(this.b.center.x-floor.x-floor.w/2)<=74){
+    this.doorReady=true
+    if(pressed.pulse){
+     if(exit){
+      this.leaving=1.06;bell();clearKeys()
+      burst(this,this.b.center.x,this.b.center.y,50,0xb8ffed,205)
+      this.tweens.add({targets:this.hero,y:floor.y-103,alpha:0,scale:0,duration:810})
+      this.cam.flash(670,162,250,236)
+      return
+     }
+     this.cp=data.checkpoint=floor.i;markLantern(this);bell()
+     if(fork)this.enterArea()
+     else{
+      data.pendingPass=data.lantern;data.passStep=0;save()
+      this.enterPass(this.nextTurn)
+     }
+     return
+    }
+   }
+  }
   combat(this,t,dt)
   if(this.z&&!this.trial&&!this.dying)echoes(this,t,dt)
   if(!this.dying)creatures(this,t,dt)
@@ -2176,7 +2193,7 @@ function language(){
 }
 function start(){enterStory(data.active===0?data.stage:'C1-01',data.active===0?data.checkpoint:0,!!data.duel)}
 function controls(){
- dialog(tr('操作指南','Controls'),touch?tr('拖动左侧摇杆移动，按羽翼起跳。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to leap. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，空格跳跃，Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Space jumps or glides. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
+ dialog(tr('操作指南','Controls'),touch?tr('拖动左侧摇杆移动，轻触羽翼小跳，长按高跳。靠近门点进门。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to hop, hold for height. Tap Enter at doors. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，轻点空格小跳，长按高跳。门前按 F 进入。Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Tap Space to hop, hold for height or glide. F enters doors. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
  [[tr('返回','Return'),toHome]],profileTitle(),toHome)
 }
 return {

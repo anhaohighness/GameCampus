@@ -1,4 +1,4 @@
-import { sheets } from './Fauna'
+import { sheets, knightFrames, knightBase } from './Fauna'
 import { Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, Rect, Size } from 'cc'
 import { Actor, Ink, Stage } from './Stage'
 export function node(parent:Node,name:string) {
@@ -92,8 +92,11 @@ export class Forest {
                 [31,333,252,287],[320,305,276,278],[621,324,304,261],[952,312,280,261],
                 [15,661,266,252],[316,624,275,274],[647,666,271,248],[966,673,265,240],
                 [9,964,280,264],[327,954,274,278],[642,950,273,278],[952,959,278,269]
-            ])
+            ]),
+            ...makePoses(art.get('knights')!,knightFrames)
         ]
+        art.set('knight4',this.poses[knightBase])
+        art.set('knight8',this.poses[knightBase+6])
         this.poses.slice(16,26).forEach((frame,i)=>art.set('species'+i,frame))
         for(let i=0;i<20;i++){
             this.layers[i]=node(root,'Depth '+i)
@@ -103,7 +106,7 @@ export class Forest {
     private template(key:string){
         if(key==='blade'||/^m[0-5]$/.test(key))return 'Traveler'
         if(key.startsWith('ledge'))return 'Terrain'
-        if(['bat','tide','weaver','sentry','guardians','fauna'].includes(key))return 'Creature'
+        if(['bat','tide','weaver','sentry','guardians','fauna','knights'].includes(key))return 'Creature'
         if(['lamp','portal','disc','gem','thorns'].includes(key))return 'Device'
         if(key==='sparkle'||key==='glow')return 'Spark'
         return ''

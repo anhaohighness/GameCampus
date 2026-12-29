@@ -239,10 +239,14 @@ export class Interface {
                     this.box(g,x,y,178,148,hot?0x194452:0x0b263b,.97,14,hot?gold:0x34526a)
                     this.text(this.layer,String(i+1).padStart(2,'0'),x-65,y-55,34,28,15,mint)
                     if(a.name!=='?'){
-                        const frame=this.art.get('species'+i)!
-                        const scale=Math.min(122/frame.rect.width,90/frame.rect.height)
-                        this.pic(this.layer,'species'+i,x,y-13,frame.rect.width*scale,frame.rect.height*scale)
-                        this.text(this.layer,a.name,x,y+48,172,34,19,hot?gold:cream)
+                        const variants=a.armored?['species'+i,'knight'+i]:['species'+i]
+                        variants.forEach((key,v)=>{
+                            const frame=this.art.get(key)!
+                            const scale=Math.min((a.armored?v?89:63:122)/frame.rect.width,90/frame.rect.height)
+                            this.pic(this.layer,key,x+(a.armored?v?33:-48:0),y-12,frame.rect.width*scale,frame.rect.height*scale)
+                        })
+                        const name=a.name+(a.armored?tr(' · 重甲',' · Knight'):'')
+                        this.text(this.layer,name,x,y+48,172,34,19,hot||a.armored?gold:cream)
                     }else this.text(this.layer,'?',x,y,100,88,39,0x538093)
                     this.hits.push({x,y,w:178,h:148,action:a.action,title:a.name})
                 })
@@ -297,7 +301,7 @@ export class Interface {
     }
     padVisible(key:string,s:any){
         if(s.area)return key==='hook'&&!!s.area.plan.hook||key==='jump'||key==='pulse'||key==='dash'&&s.area.tier>0
-        if(s.passage)return key==='jump'
+        if(s.passage)return key==='jump'||key==='pulse'&&s.passage.doorReady
         return key==='dash'?canDash(s):key==='wing'?!!s.hasWing&&!s.flying:key==='hook'?!!s.rings?.length:true
     }
     private diamond(g:Graphics,x:number,y:number,r:number,c:number,alpha=1){
@@ -402,7 +406,7 @@ export class Interface {
         if(s.area)route=s.area.name
         else if(p){
             const names={rise:tr('攀枝','Climb'),spire:tr('登塔','Spire'),fall:tr('跳落','Drop'),well:tr('探井','Well'),crest:tr('越岭','Ridge'),loop:tr('回环','Loop')}
-            route=names[p.turn.kind]+'   '+(p.rising?tr('向上跳','Jump up'):tr('向下落','Drop down'))+'   '+p.index+' / '+(p.tiles.length-1)
+            route=p.atExit?tr('换层出口','Exit door'):names[p.turn.kind]+'   '+(p.rising?tr('向上跳','Jump up'):tr('向下落','Drop down'))+'   '+p.index+' / '+(p.tiles.length-1)
         }else if(course){
             const loop=s.loops.find(l=>!l.open&&(l.next||l.hub===s.b.support))
             const dir=loop&&loop.next===0?-s.axis:s.axis
@@ -411,7 +415,8 @@ export class Interface {
         }
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)
         this.readout('route',route,640,48,232,18,gold)
-        const hint=s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
+        const enter=s.area?s.area.doorReady:p?p.doorReady:s.doorReady
+        const hint=enter?(s.area?s.area.hint:(j.touch?'':'F  ')+tr('进门','Enter door')):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
         const hintY=s.area?(notes?155:104):s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
@@ -427,7 +432,7 @@ export class Interface {
                     g.fillColor=tint(j.keys[key]?0x437776:navy,.73);g.circle(x-640,360-y,r);g.fill()
                     g.strokeColor=tint(col,.9);g.lineWidth=ready?4:2;g.circle(x-640,360-y,r);g.stroke()
                 }
-                const names={wing:tr('星翎','Wing'),jump:tr('跳跃','Jump'),hook:tr('牵丝','Tether'),dash:tr('冲刺','Dash'),pulse:s.stag?tr('弹反','Parry'):tr('扇刃','Blade')}
+                const names={wing:tr('星翎','Wing'),jump:tr('跳跃','Jump'),hook:tr('牵丝','Tether'),dash:tr('冲刺','Dash'),pulse:enter?tr('进门','Enter'):s.stag?tr('弹反','Parry'):tr('扇刃','Blade')}
                 this.readout(key,visible?names[key]:'',x,y,2*r-4,20)
             }
         }

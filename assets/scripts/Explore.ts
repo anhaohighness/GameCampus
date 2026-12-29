@@ -20,6 +20,10 @@ export class Explore extends Stage {
             land.width=w;land.height=90
             return {x:cx-w/2,cx,w,y,i,land,role,enabled:true}
         })
+        const exit=this.tiles.find(l=>l.role==='exit')
+        // Keep the lift controls in the centre and the door on the outer edge.
+        this.door=this.add.image(exit.cx+plan.out*(exit.w/2-52),exit.y+4,'portal')
+            .setOrigin(.5,1).setDepth(5).setDisplaySize(115,112)
         this.width=Math.max(...this.tiles.map(l=>l.x+l.w))+90
         this.height=Math.max(...this.tiles.map(l=>l.y))+200
         this.ink=this.add.graphics().setDepth(6)
@@ -45,7 +49,7 @@ export class Explore extends Stage {
         b.reset(l.cx,l.y-24);b.setAllowGravity(true)
         this.face=l.cx>this.width/2?-1:1
         this.grace=.1;this.buffer=this.dash=0;this.extra=this.ready=true
-        this.riding=null;this.lock=0
+        this.doorReady=false;this.riding=null;this.lock=0
         this.focus(true);this.paint()
     }
     say(msg:string){
@@ -144,12 +148,12 @@ export class Explore extends Stage {
         }
     }
     interact(l:any,press:boolean){
-        this.hint=''
+        this.hint='';this.doorReady=false
         if(!l)return
         const {tr,record,save,bell}=this.ctx
         const x=this.s.b.center.x,p=this.plan
         const [bottom,top]=p.lift
-        const use=(zh,en)=>{this.hint=this.ctx.button+'  '+tr(zh,en);return press}
+        const use=(zh,en)=>{this.hint=(this.doorReady&&this.ctx.button!=='F'?'':this.ctx.button+'  ')+tr(zh,en);return press}
         const right=p.out>0
         if(p.cellRoom&&l.i===0&&use(tr(...p.hint)+' · 返回',tr(...p.hint)+' · Back')){this.action={leave:true};return}
         if(p.cell&&l.i===p.cache){
@@ -160,11 +164,17 @@ export class Explore extends Stage {
             }
             return
         }
-        if(l.role==='exit'&&this.unlocked&&(right?x>l.cx+110:x<l.cx-110)){
-            this.action={leave:true,reward:p.cellRoom&&!record.found};return
+        if(l.role==='exit'&&this.unlocked&&Math.abs(x-this.door.x)<=60){
+            this.doorReady=true
+            const back=!p.cellRoom&&this.ctx.data.returnSave
+            if(use(back?(back.active===0?'进门 · 恢复主线进度':'进门 · 战役地图'):p.cellRoom?'进门 · 返回岔路':'进门 · 回到主路',
+                back?(back.active===0?'Enter · Resume journey':'Enter · Campaign map'):p.cellRoom?'Enter · Return to fork':'Enter · Back to trail')){
+                this.action={leave:true,reward:p.cellRoom&&!record.found}
+            }
+            return
         }
         if(p.seals&&l.i===0){
-            this.hint=this.unlocked?(right?tr('向右出发 →','Go right →'):tr('← 向左出发','← Go left')):tr(...p.hint)+'  '+this.run.keys.length+'/'+p.seals
+            this.hint=this.unlocked?(right?tr('走到右侧门前','Reach the right door'):tr('走到左侧门前','Reach the left door')):tr(...p.hint)+'  '+this.run.keys.length+'/'+p.seals
             return
         }
         if(l.role==='dew'&&!this.run.dew){
@@ -197,7 +207,7 @@ export class Explore extends Stage {
             }else if(record.open&&use('乘梯往返','Ride lift'))this.ride(l.i===bottom?top:bottom)
             else if(l.i===top&&!record.open)this.hint=tr(...p.hint)
         }
-        if(!this.hint&&l.role==='exit')this.hint=right?tr('向右继续 →','Continue →'):tr('← 向左继续','← Continue')
+        if(!this.hint&&l.role==='exit')this.hint=right?tr('走到右侧门前','Reach the right door'):tr('走到左侧门前','Reach the left door')
     }
     fight(dt:number){
         const s=this.s,b=s.b,g=this.ink,x=b.center.x,y=b.center.y
@@ -246,6 +256,10 @@ export class Explore extends Stage {
             const l=b.support
             if(l){
                 this.land(l)
+                // Let a player walking toward the exit stop and read the prompt.
+                if(l.role==='exit'&&this.unlocked&&this.plan.out*(b.center.x-this.door.x)>20){
+                    b.center.x=this.door.x+20*this.plan.out;b.velocity.x=0
+                }
                 this.grace=.11;this.extra=this.ready=true
             }else this.grace-=dt
             if(b.bottom>this.height){this.reset();return}
@@ -343,12 +357,10 @@ export class Explore extends Stage {
                 g.fillStyle(col,.64).fillCircle(u+14,h-12,3)
             }
             if(k==='root')this.root(g,u,l.y)
-            if(k==='exit'&&this.unlocked){
-                const pulse=data.reduced?0:Math.sin(this.age*3)*5
-                g.fillStyle(0xffdf85,.16).fillCircle(u+p.out*90,h,26+pulse)
-                for(let i=0;i<3;i++)g.fillStyle(0xffedb5,.62-i*.16).fillCircle(u+p.out*(54-i*13)+pulse,h,3)
-                const e=u+p.out*90
-                g.lineStyle(5,0xffe49e).lineBetween(e-12*p.out,h-14,e,h).lineBetween(e,h,e-12*p.out,h+14)
+            if(k==='exit'){
+                this.door.alpha=this.unlocked?1:.38
+                this.door.setTint(this.unlocked?0xffffff:0x738296)
+                if(this.doorReady)g.fillStyle(0x82fff0,.34).fillEllipse(this.door.x,l.y-4,90,12)
             }
             if(k==='dew'&&!this.run.dew)g.fillStyle(0xff8d89).fillCircle(u,h,13).fillStyle(0xffffff).fillRect(u-2,h-8,4,16).fillRect(u-8,h-2,16,4)
             if(!p.cellRoom&&(l===a||l===d||p.floors?.includes(l.i)||k==='seal'||k.startsWith('note'))){
