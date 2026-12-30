@@ -49,6 +49,7 @@ export class Explore extends Stage {
         b.reset(l.cx,l.y-24);b.setAllowGravity(true)
         this.face=l.cx>this.width/2?-1:1
         this.charge=this.slash=this.recovery=this.swing=0;this.grace=.1;this.buffer=this.dash=0;this.extra=this.ready=true
+        this.tethered=false;this.tetherAge=0
         this.doorReady=false;this.riding=null;this.lock=0
         this.focus(true);this.paint()
     }
@@ -101,6 +102,7 @@ export class Explore extends Stage {
         if(p.hook&&held.hook){
             const [u,h]=p.hook
             if(y>h+80&&Math.abs(x-u)<365&&Math.hypot(b.center.y-h,x-u)<482&&(this.tetherAge||0)<2.6){
+                this.tethered=true
                 this.tetherAge=(this.tetherAge||0)+1/60
                 b.velocity.x=this.face*540
                 b.velocity.y=Math.max(-520,(h+98-y)*3)
@@ -280,6 +282,7 @@ export class Explore extends Stage {
     }
     step(dir:number,held:any,pressed:any){
         const dt=1/60,b=this.s.b
+        this.tethered=false
         this.age+=dt;this.time-=dt;this.lock-=dt;this.slash-=dt;this.dash-=dt
         this.advance(1000/60)
         tickBody(this,dt);this.cool=Math.max(0,(this.cool||0)-dt)

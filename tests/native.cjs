@@ -694,7 +694,19 @@ async function run(){
    for(let i=0;i<80&&dir*(edge-b.center.x)>0;i++)tick(dir)
    if(p.crossing){
     game.key('hook',true)
-    for(let i=0;i<51;i++)tick()
+    for(let i=0;i<51;i++){
+     tick()
+     if(i===11||i===43){
+      assert(p.tethered)
+      const before=[b.center.x,b.center.y,p.lineReady,p.index]
+      game.pause();game.menu.cancel()
+      for(let f=0;f<65;f++)tick()
+      assert(s.awaitHook&&p.tethered,id+' paused thread')
+      assert.deepEqual([b.center.x,b.center.y,p.lineReady,p.index],before)
+      game.key('hook',true)
+     }
+    }
+    assert(!s.awaitHook&&!p.tethered,id+' preserves time limit')
     game.key('hook',false)
    }
    for(let i=0;i<110&&p.index<k;i++)tick(dir*(d.x+d.w/2-b.center.x)>25?dir:0,i<15&&d.y<a.y)
@@ -882,6 +894,11 @@ async function run(){
      act('hook',true)
      for(let k=0;k<28&&!s.attached;k++)tick(1)
      check(s.attached===r,'failed catch')
+     const left=s.holdLeft,angle=s.angle
+     game.pause();game.menu.cancel()
+     for(let f=0;f<10;f++)game.step()
+     check(s.awaitHook&&s.attached===r&&s.holdLeft===left&&s.angle===angle,'paused swing')
+     game.key('hook',true)
      for(let n=0;n<90&&s.angle<(opt.angle||.55);n++)tick(1)
      check(r.lit,'ring locked')
      act('hook',false);tick(1)

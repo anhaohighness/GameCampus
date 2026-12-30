@@ -120,7 +120,11 @@ function launch(i,cp,keepZone,practice=false){
  const scene=new Trail()
  scene.create({i:0,cp:trial?0:cp,z,trial})
 }
-function resume(){ui('play')}
+function resume(){
+ ui('play')
+ // Keep the existing arc and remaining time. A cleared input is not an intentional launch.
+ level.awaitHook=!!(level.attached||level.passage?.tethered||level.area?.tethered)
+}
 function pause(){
  if(state!=='play')return
  const s=level
@@ -2080,6 +2084,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  }
  revive(manual=false){
   if(this.openingDoor)return
+  this.awaitHook=false
   if(this.area){this.area.reset();return}
   if(this.passage){this.passage.reset(this.b);return}
   if(this.dying||this.leaving)return
@@ -2332,6 +2337,7 @@ return {
  quit:()=>!host.ios&&state!=='stopped'&&dialog(tr('退出游戏？','Quit Game?'),bookTitle(),[[tr('取消','Cancel'),toHome],[tr('确认退出','Quit'),()=>{if(state!=='modal')return;save();ui('stopped');host.quit?.()}]],profileTitle(),toHome),
  key(k,on){
   if(state!=='play')return
+  if(level.awaitHook&&k!=='hook'&&on&&k!=='left'&&k!=='right')return
   if(on&&!held[k])pressed[k]=true
   held[k]=on
  },
@@ -2339,6 +2345,10 @@ return {
  step(){
   if(state!=='play')return
   const s=level
+  if(s.awaitHook){
+   if(!held.hook)return
+   s.awaitHook=false
+  }
   if(s.openingDoor){s.doorStep();return}
   if(s.area){s.areaStep();return}
   if(s.passage){s.travel();return}

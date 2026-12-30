@@ -425,7 +425,8 @@ export class Interface {
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)
         this.readout('route',route,640,48,232,18,gold)
         const enter=s.area?s.area.doorReady:p?p.doorReady:s.doorReady
-        const hint=s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?this.passageCue(p,tr):j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
+        const regrip=j.touch?tr('按住牵丝继续摆荡','Hold Tether to resume'):tr('重新按住 E 或右肩键继续摆荡','Hold E or R1 again to resume')
+        const hint=s.awaitHook?regrip:s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?this.passageCue(p,tr):j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
         const hintY=s.area?(notes?155:104):s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
@@ -437,7 +438,7 @@ export class Interface {
             g.fillColor=tint(mint,.61);g.circle(sx+65*j.stick[0],sy-65*j.stick[1],36);g.fill()
             for(const [key,[x,y,r]] of Object.entries(touchLayout(j.data))){
                 const visible=this.padVisible(key,s)
-                const ready=key==='pulse'?blade.chargeReady:key==='hook'?s.hookReady:key==='dash'?slots.some(a=>a.kind==='dash'&&a.ready):false
+                const ready=key==='pulse'?blade.chargeReady:key==='hook'?s.awaitHook||s.hookReady:key==='dash'?slots.some(a=>a.kind==='dash'&&a.ready):false
                 if(visible){
                     const col=ready?gold:mint
                     g.fillColor=tint(j.keys[key]?0x437776:navy,.73);g.circle(x-640,360-y,r);g.fill()

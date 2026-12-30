@@ -204,6 +204,7 @@ export class Passage extends Stage {
     private decoy?:Actor
     get crossing(){return this.turn.bridges.includes(this.index)}
     get mode(){return this.turn.mode}
+    get tethered(){return this.lineTime>0}
     get lineReady(){return this.lineTime>.69}
     private center(i:number){return this.tiles[i].x+this.tiles[i].w/2}
     private pivot(){return {x:(this.center(this.index)+this.center(this.index+1))/2,y:this.tiles[this.index].y-240}}
