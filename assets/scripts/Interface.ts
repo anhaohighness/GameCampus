@@ -1,3 +1,4 @@
+import { spatialNext, stickOrigin, touchLayout } from './Controls'
 import { Node, Graphics, Label, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
 import { canDash, travelBadges, travelGifts } from './Stage'
 import { node,label,tint,sprite } from './Forest'
@@ -19,7 +20,7 @@ export class Interface {
     private player:Node
     private clock=0
     private reveal=0
-    readonly pad={jump:[1160,589,58],pulse:[1020,616,56],hook:[1100,454,46],dash:[950,492,44],wing:[1192,347,42]}
+    stickCenter:{x:number,y:number}|null=null
     private classic=false
     constructor(root:Node,private art:Map<string,SpriteFrame>,private faces:Map<string,TTFFont>){
         this.base=node(root,'Frontispiece')
@@ -202,6 +203,7 @@ export class Interface {
                 g.ellipse(525,306,280-i*7,178-i*5);g.fill()
                 g.ellipse(485,-328,330-i*8,135-i*4);g.fill()
             }
+            this.text(this.layer,'v0.2.9.5',313,669,304,32,17,0xbdd6d9)
             this.seal(313,71)
             this.heading(tr('舞星','Dancing Star'),313,168,j.en?49:113,556)
             const roman=this.text(this.layer,tr('T H E   D A N C I N G   S T A R','H O M E W A R D'),313,252,495,46,19,0xffe4aa)
@@ -211,7 +213,7 @@ export class Interface {
             this.button(tr('战役地图','Campaign'),313,405,304,52,j.map)
             this.button(tr('操作指南','Controls'),313,470,304,52,j.controls)
             this.button(tr('设置','Options'),313,535,304,52,j.settings)
-            this.button(tr('退出游戏','Quit'),313,600,304,52,j.quit)
+            if(j.canQuit)this.button(tr('退出游戏','Quit'),313,600,304,52,j.quit)
             this.button(tr('林野图鉴','Field Guide'),1107,121,254,51,j.bestiary)
             this.button(tr('EN','中文'),1190,53,92,46,j.language)
             this.button(tr('配乐　·　雨眠之地','Music · Where the Rain Sleeps'),1081,670,350,44,j.credits)
@@ -285,7 +287,8 @@ export class Interface {
     }
     navigate(k:string){
         if(k==='enter')this.hits[this.cursor]?.action()
-        else this.mark(this.cursor+(k==='next'?1:-1))
+        else if(k==='next'||k==='previous')this.mark(this.cursor+(k==='next'?1:-1))
+        else this.mark(spatialNext(this.hits,this.cursor,k))
     }
     select(x:number,y:number,click:boolean){
         const i=this.hits.findIndex(h=>Math.abs(x-h.x)<=h.w/2&&Math.abs(y-h.y)<=h.h/2)
@@ -421,10 +424,12 @@ export class Interface {
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
         if(j.touch){
-            g.fillColor=tint(navy,.55);g.circle(-485,-213,91);g.fill()
-            g.strokeColor=tint(mint,.68);g.lineWidth=2;g.circle(-485,-213,92);g.stroke()
-            g.fillColor=tint(mint,.61);g.circle(-485+65*j.stick[0],-213-65*j.stick[1],36);g.fill()
-            for(const [key,[x,y,r]] of Object.entries(this.pad)){
+            const origin=this.stickCenter||stickOrigin(j.data)
+            const sx=origin.x-640,sy=360-origin.y
+            g.fillColor=tint(navy,.55);g.circle(sx,sy,91);g.fill()
+            g.strokeColor=tint(mint,.68);g.lineWidth=2;g.circle(sx,sy,92);g.stroke()
+            g.fillColor=tint(mint,.61);g.circle(sx+65*j.stick[0],sy-65*j.stick[1],36);g.fill()
+            for(const [key,[x,y,r]] of Object.entries(touchLayout(j.data))){
                 const visible=this.padVisible(key,s)
                 const ready=key==='pulse'?s.casting&&s.chargeReady:key==='hook'?s.hookReady:key==='dash'?s.canDash:false
                 if(visible){

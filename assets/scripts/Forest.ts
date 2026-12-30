@@ -181,7 +181,7 @@ export class Forest {
         const c=s.cam
         const push=settings.shake&&!settings.reduced&&c.waveTime?
             c.waveGain*Math.sin(Math.PI*(1-c.waveTime/480)**.65):0
-        const zoom=(tilt?1.035:1)+push
+        const zoom=1+(tilt?Math.max(Math.abs(tilt.x)/640,Math.abs(tilt.y)/360)*1.08:0)+push
         const focusX=push*s.axis*Math.max(-580,Math.min(580,c.waveX-c.scrollX-640))
         const focusY=push*Math.max(-310,Math.min(310,c.waveY-c.scrollY-360))
         this.root.setScale(s.axis*zoom,zoom,1)

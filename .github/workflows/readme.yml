@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
-          version=$(node -p "require('./package.json').version")
+          version=$(node -p "require('./package.json').gameVersion")
           if [ "$(jq -r .tag_name "$RUNNER_TEMP/release.json")" != "v$version" ]; then
             echo "Waiting for the matching release or main update."
             exit 0

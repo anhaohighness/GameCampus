@@ -305,6 +305,58 @@ async function run(){
  const saveKey='dancingstar-native-v3'
  mem.set('lumentide1','old')
  mem.set('lumentide-phase1-preview1','preview')
+ {
+  const control=await import(moduleURL(compile('Controls')))
+  const {axis,stickOrigin,touchLayout,actionAt,padDirection,spatialNext,cameraOffset}=control
+  for(const leftHand of [false,true])for(const largeButtons of [false,true]){
+   const settings={leftHand,largeButtons,floating:true}
+   const layout=touchLayout(settings)
+   for(const [name,[x,y,r]] of Object.entries(layout)){
+    assert(x-r>0&&x+r<1280&&y-r>0&&y+r<720)
+    assert.equal(actionAt(layout,x,y,()=>true),name)
+    assert.equal(actionAt(layout,x,y,k=>k!==name),'')
+    assert.equal(actionAt(layout,x+r-1,y,()=>true),name)
+   }
+   assert.equal(stickOrigin(settings).x,leftHand?1125:155)
+   assert.deepEqual(stickOrigin(settings,leftHand?1270:10,690),{x:leftHand?1184:96,y:624})
+  }
+  assert.deepEqual(axis(.1,-.08,.18),{x:0,y:0})
+  assert.deepEqual(axis(2,0,.18),{x:1,y:0})
+  assert.equal(padDirection(0,-.9,''),'down')
+  assert.equal(padDirection(0,-.5,'down'),'down')
+  assert.equal(padDirection(0,0,'down'),'')
+  const hits=[{x:10,y:20},{x:200,y:20},{x:10,y:90},{x:200,y:90}]
+  assert.equal(spatialNext(hits,0,'right'),1)
+  assert.equal(spatialNext(hits,1,'down'),3)
+  assert.equal(spatialNext(hits,3,'left'),2)
+  const still={x:0,y:0}
+  assert.deepEqual(cameraOffset(still,1,NaN,.1,1),still)
+  let tilt=still
+  for(let i=0;i<90;i++)tilt=cameraOffset(tilt,200,-200,1/60,1)
+  assert(tilt.x>16&&tilt.x<=17&&tilt.y>=-9&&tilt.y<0)
+  for(let i=0;i<120;i++)tilt=cameraOffset(tilt,0,0,1/60,0)
+  assert.deepEqual(tilt,still)
+  const saves=new Map(),mobile={touch:true,read:k=>saves.get(k),write:(k,v)=>saves.set(k,v)}
+  const g=createJourney(mobile,story,routes)
+  g.settings();g.menu.buttons[6][1]()
+  for(let i=0;i<5;i++)g.menu.buttons[i][1]()
+  const loaded=createJourney(mobile,story,routes)
+  assert(loaded.data.leftHand&&loaded.data.largeButtons&&loaded.data.floating)
+  assert.equal(loaded.data.tiltLevel,2)
+  assert.equal(loaded.data.deadZone,2)
+  saves.set(saveKey+'-backup',saves.get(saveKey))
+  saves.set(saveKey,JSON.stringify({cleared:[],fireflies:42}))
+  assert.equal(createJourney(mobile,story,routes).data.tiltLevel,2)
+  const ios=createJourney({...mobile,ios:true},story,routes)
+  ios.quit();assert.equal(ios.state,'home')
+  let ends=0
+  const windows=createJourney({...mobile,quit:()=>ends++},story,routes)
+  windows.quit()
+  const close=windows.menu.buttons[1][1]
+  close();close()
+  assert.equal(ends,1)
+  console.log('OK touch layouts, stick drift, D-pad, motion damping, input settings, malformed save fallback and quit')
+ }
  const checkGame=createJourney(host,story,routes)
  checkGame.credits()
  assert.equal(checkGame.menu.kind,'credits')

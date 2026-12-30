@@ -1,5 +1,6 @@
 import { VERSION, Graphics, Node, _decorator, Component, Prefab, resources, TTFFont, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
-import { createJourney } from './Journey'
+import { actionAt, axis, cameraOffset, padDirection, stickOrigin, touchLayout } from './Controls'
+import { createJourney, validProgress } from './Journey'
 import { node, label, tint, Forest } from './Forest'
 import { Interface } from './Interface'
 
@@ -92,6 +93,9 @@ export class DancingStar extends Component {
 
     private current=-1
     private hidden=false
+    private quitting=false
+    private padDir=''
+    private activePad:any=null
     private menu:any
     private downKeys=new Set<KeyCode>()
     private prevPad:Record<string,boolean>={}
@@ -148,18 +152,18 @@ export class DancingStar extends Component {
                 this.forest=new Forest(node(this.node,'Forest'),art,prefabs)
                 this.panel=new Interface(node(this.node,'Interface'),art,faces)
                 this.j=createJourney({
-                    touch:sys.isMobile,
+                    touch:sys.isMobile,ios:sys.os===sys.OS.IOS,
                     read:(key:string)=>sys.localStorage.getItem(key),
                     write:(key:string,text:string)=>{
                         const previous=sys.localStorage.getItem(key)
                         if(previous){
                             try{
-                                if(Array.isArray(JSON.parse(previous)?.cleared))sys.localStorage.setItem(key+'-backup',previous)
+                                if(previous!==text&&validProgress(JSON.parse(previous)))sys.localStorage.setItem(key+'-backup',previous)
                             }catch{ /* Leave the last valid backup in place. */ }
                         }
                         sys.localStorage.setItem(key,text)
                     },
-                    quit:()=>{this.stopBattle();this.song.stop();if(sys.os!==sys.OS.IOS)game.end()},
+                    quit:()=>this.requestQuit(),
                     roar:(row:number)=>{
                         const clip=this.clips.get('roar'+row)
                         if(clip&&this.j&&!this.j.data.muted)this.fx.playOneShot(clip,this.j.data.volume*.76)
@@ -181,6 +185,14 @@ export class DancingStar extends Component {
             })
         })
     }
+    private requestQuit(){
+        if(this.quitting||sys.os===sys.OS.IOS)return
+        this.quitting=true
+        this.bind(false);this.motion(false);this.reset()
+        this.stopBattle();this.song.stop();this.fx.stop()
+        // Let the current input, rendering and audio callbacks unwind before native teardown.
+        this.scheduleOnce(()=>game.end(),.2)
+    }
     private sensor:any
     private tilt={x:0,y:0}
     private motion(on:boolean){
@@ -196,7 +208,8 @@ export class DancingStar extends Component {
         if(!on)this.tilt={x:0,y:0}
     }
     private leanCamera(dt:number){
-        const run=sys.isMobile&&this.j.state==='play'&&!this.j.data.reduced
+        const strength=[0,.65,1][this.j.data.tiltLevel]||0
+        const run=sys.isMobile&&this.j.state==='play'&&!this.j.data.reduced&&strength>0
         if(!run&&this.sensor)this.motion(false)
         if(run&&!this.sensor)this.motion(true)
         let rx=0,ry=0
@@ -204,32 +217,28 @@ export class DancingStar extends Component {
             try{
                 const m=this.sensor.getDeviceMotionValue()
                 const sign=this.sensor.getDeviceOrientation?.()===90?-1:1
-                // JSB rates are degrees/s. Reject jitter and saturate abrupt rotations.
-                const rate=(v:number)=>Number.isFinite(v)&&Math.abs(v)>2?Math.tanh(v/36)*sign:0
-                rx=rate(m[6]);ry=rate(m[7])
+                rx=m[6]*sign;ry=m[7]*sign
             }catch{this.motion(false)}
         }
-        const k=1-Math.exp(-Math.min(.1,dt)*5)
-        this.tilt.x+=(rx*17-this.tilt.x)*k
-        this.tilt.y+=(ry*9-this.tilt.y)*k
-        return run?this.tilt:null
+        this.tilt=cameraOffset(this.tilt,rx,ry,dt,strength)
+        return run&&this.sensor?this.tilt:null
     }
     private bind(on:boolean){
         const op=on?'on':'off'
         const E=Input.EventType
         for(const [key,fn] of [[E.KEY_DOWN,this.down],[E.KEY_UP,this.up],[E.MOUSE_DOWN,this.click],[E.MOUSE_MOVE,this.hover],
-            [E.TOUCH_START,this.begin],[E.TOUCH_MOVE,this.move],[E.TOUCH_END,this.end],[E.TOUCH_CANCEL,this.cancel],[E.GAMEPAD_INPUT,this.gamepad]] as any[]){
+            [E.TOUCH_START,this.begin],[E.TOUCH_MOVE,this.move],[E.TOUCH_END,this.end],[E.TOUCH_CANCEL,this.cancel],[E.GAMEPAD_INPUT,this.gamepad],[E.GAMEPAD_CHANGE,this.padChanged]] as any[]){
             if(key)(input as any)[op](key,fn,this)
         }
         game[op](Game.EVENT_HIDE,this.hide,this)
         game[op](Game.EVENT_SHOW,this.show,this)
     }
-    onDestroy(){this.motion(false);this.bind(false)}
+    onDestroy(){this.motion(false);if(!this.quitting)this.bind(false)}
     private hide(){this.motion(false);this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause();if(this.battle){this.pausedBand=true;for(const src of this.band)src.pause()}}
     private show(){this.hidden=false;this.current=-1}
     private reset(){
         for(const k of this.held.values())this.j.key(k,false)
-        this.held.clear();this.stickId=-1;this.j.joystick(0,0)
+        this.held.clear();this.stickId=-1;this.panel.stickCenter=null;this.padDir='';this.j.joystick(0,0)
     }
     private press(id:string,k:string){
         if(!k||this.held.has(id))return
@@ -281,29 +290,49 @@ export class DancingStar extends Component {
         const id=e.getID(),{x,y}=this.point(e)
         if(this.j.state!=='play'){this.panel.select(x,y,true);return}
         if(x>1136&&y<96){this.j.pause();return}
-        if(x<370&&y>347&&this.stickId===-1){this.stickId=id;this.move(e);return}
-        for(const [k,[u,v,r]] of Object.entries(this.panel.pad)){
-            if(!this.panel.padVisible(k,this.j.level))continue
-            if(Math.hypot(x-u,y-v)<r+9){this.press('t'+id,k);return}
+        const settings=this.j.data
+        const side=settings.leftHand?1280-x:x
+        if(side>=0&&side<370&&y>347&&y<=720&&this.stickId===-1){
+            this.stickId=id
+            this.panel.stickCenter=stickOrigin(settings,x,y)
+            if(settings.floating)this.j.joystick(0,0)
+            else this.move(e)
+            return
         }
+        const key=actionAt(touchLayout(settings),x,y,k=>this.panel.padVisible(k,this.j.level))
+        if(key)this.press('t'+id,key)
     }
     private move(e:EventTouch){
-        if(this.stickId!==e.getID())return
-        const p=this.point(e),x=p.x-155,y=p.y-573,h=Math.hypot(x,y)
-        const scale=h<=10?0:Math.min(1,(h-10)/61)/h
-        this.j.joystick(x*scale,y*scale)
+        const origin=this.panel.stickCenter
+        if(this.stickId!==e.getID()||!origin)return
+        const p=this.point(e),stick=axis((p.x-origin.x)/71,(p.y-origin.y)/71,10/71)
+        this.j.joystick(stick.x,stick.y)
     }
     private end(e:EventTouch){
-        if(this.stickId===e.getID()){this.stickId=-1;this.j.joystick(0,0)}
+        if(this.stickId===e.getID()){this.stickId=-1;this.panel.stickCenter=null;this.j.joystick(0,0)}
         this.release('t'+e.getID())
     }
     private cancel(e:EventTouch){
         if(this.held.get('t'+e.getID())==='pulse'&&this.j.level)this.j.level.casting=false
         this.end(e)
     }
+    private padChanged(e:any){
+        if(e.gamepad.connected||this.activePad!==e.gamepad)return
+        this.activePad=null;this.prevPad={};this.padDir=''
+        if(this.j.state==='play'){
+            this.j.pause()
+            this.reset()
+        }
+    }
     private gamepad(e:any){
-        const p=e.gamepad,axis=p.leftStick?.getValue()||{x:0,y:0}
+        const p=e.gamepad
+        if(this.hidden||p.connected===false)return
+        const a=p.leftStick?.getValue()||{x:0,y:0},d=p.dpad?.getValue()||{x:0,y:0}
+        const stick=axis(a.x,a.y,[.1,.18,.28][this.j.data.deadZone])
+        const x=d.x||stick.x,y=d.y||stick.y
+        this.activePad=p
         const pad={jump:p.buttonSouth,pulse:p.buttonWest,dash:p.buttonEast,wing:p.buttonNorth,hook:p.buttonR1,pause:p.buttonStart}
+        const screenBefore=this.j.menu||this.j.state
         const play=this.j.state==='play'
         for(const [k,b] of Object.entries(pad)){
             const on=b?.getValue()>.4
@@ -313,13 +342,15 @@ export class DancingStar extends Component {
             else if(k==='pause'||!play&&k==='dash')this.back()
             else if(play)this.press('p'+k,k)
             else if(k==='jump')this.panel.navigate('enter')
+            if((this.j.menu||this.j.state)!==screenBefore)return
         }
-        const y=p.dpad?.getValue()?.y||axis.y
-        if(!play&&Math.abs(y)>.6&&!this.prevPad.axis)this.panel.navigate(y<0?'next':'previous')
-        this.prevPad.axis=Math.abs(y)>.6
-        if(play)this.j.joystick(Math.abs(axis.x)>.18?axis.x:0,Math.abs(axis.y)>.18?-axis.y:0)
+        const direction=padDirection(x,y,this.padDir)
+        if(!play&&direction&&direction!==this.padDir)this.panel.navigate(direction)
+        this.padDir=direction
+        if(play&&this.stickId===-1)this.j.joystick(x,-y)
     }
     update(dt:number){
+        if(this.quitting)return
         if(this.splash){this.opening(dt);return}
         const j=this.j
         if(!j||this.hidden)return

@@ -8,17 +8,17 @@
 
 <!-- downloads -->
 
-**星归 · v2.9.4**　[更新日志](https://github.com/anhaohighness/GameCampus/releases/tag/v2.9.4) · [历史](https://github.com/anhaohighness/GameCampus/releases)
+**星归 · v0.2.9.5**　[更新日志](https://github.com/anhaohighness/GameCampus/releases/tag/v0.2.9.5) · [历史](https://github.com/anhaohighness/GameCampus/releases)
 
-[![下载 Windows x64 安装包 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Windows-x64.exe)
-[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Android-arm64.apk)
-[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-iOS-Creator.zip)
+[![下载 Windows x64 安装包 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-Windows-x64.exe)
+[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-Android-arm64.apk)
+[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-iOS-Creator.zip)
 
-[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Windows-x64.zip)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/SHA256SUMS.txt)
+[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-Windows-x64.zip)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/SHA256SUMS.txt)
 
 <!-- /downloads -->
 
-Android 测试版 · iOS 工程需编译
+接续 v2.9.4，现采用四段版本号　·　Android 测试版　·　iOS 工程需编译
 
 </div>
 
@@ -27,9 +27,9 @@ Android 测试版 · iOS 工程需编译
 
 <!-- install -->
 
-- **Windows x64**　[EXE 安装包](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Windows-x64.exe) 需要 .NET Framework 4.8，当前未签名。首次启动可[选择目录](docs/native/choose-location.png)，按住 Shift 打开安装包可重选。便携版请完整解压后运行 DancingStar.exe。
-- **Android 8.0 及以上**　[ARM64 测试包](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Android-arm64.apk) 使用调试签名，构建号 14。
-- **iPhone / iPad**　[Creator 工程](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-iOS-Creator.zip) 需在 Mac 上用 Creator 导出，再用 Xcode 编译签名。暂未提供 IPA。
+- **Windows x64**　[EXE 安装包](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-Windows-x64.exe) 需要 .NET Framework 4.8，当前未签名。首次启动可[选择目录](docs/native/choose-location.png)，按住 Shift 打开安装包可重选。便携版请完整解压后运行 DancingStar.exe。
+- **Android 8.0 及以上**　[ARM64 测试包](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-Android-arm64.apk) 使用调试签名，构建号 15。
+- **iPhone / iPad**　[Creator 工程](https://github.com/anhaohighness/GameCampus/releases/download/v0.2.9.5/DancingStar-0.2.9.5-iOS-Creator.zip) 需在 Mac 上用 Creator 导出，再用 Xcode 编译签名。暂未提供 IPA。
 
 <!-- /install -->
 
@@ -39,7 +39,7 @@ Android 测试版 · iOS 工程需编译
 
 <!-- notes -->
 
-**[v2.9.4 版本更新](https://github.com/anhaohighness/GameCampus/releases/tag/v2.9.4)**　四位守关者新增 64 张动作原画与独立咆哮，舞星新增 16 张动作原画。15 个探索区加入六阶战斗，通关后可从战役地图任选 43 段换层挑战。
+**[v0.2.9.5 版本更新](https://github.com/anhaohighness/GameCampus/releases/tag/v0.2.9.5)**　新增左手布局、浮动摇杆、大按键与体感镜头强度。手柄支持方向键移动、菜单导航和断开暂停。改进存档恢复与退出流程，主界面可查看版本号。
 
 <!-- /notes -->
 
@@ -83,7 +83,15 @@ Android 测试版 · iOS 工程需编译
 </details>
 
 <details>
-<summary><b>操作指南</b>　键盘、触屏与能力解锁</summary>
+<summary><b>操作指南</b>　键盘、触屏、手柄与能力解锁</summary>
+
+从 **设置 → 操控设置** 更换触屏布局、调节体感镜头或设置手柄死区。主界面左下方可核对版本。原生版沿用已有的存档键。
+
+**触屏**　打开「左手按键」后，技能键在左、摇杆在右。打开浮动摇杆后，在摇杆一侧的下半屏按下再拖动。大按键可独立开启。体感镜头可选关、轻、强，开启「减少动态效果」会停用体感。
+
+**手柄**　左摇杆和方向键均可移动角色、选择菜单项。右侧四键中，下键跳跃或确认，左键扇刃或进门，右键冲刺或返回，上键使用星翎。右肩键牵丝，开始键暂停。摇杆漂移时可把死区从 18% 调至 28%。
+
+[操控设置](docs/native/input-295.png)　·　[左手布局](docs/native/left-295.png)（Windows 原生测试副本模拟触控）
 
 第一章先用长按跳跃攀上树冠，击败烬羽后取得轻羽。第二章学会冲刺，第三章借风滑翔。遇见烬羽时，等红线锁定再横移，趁它收翼落地蓄力反击。
 

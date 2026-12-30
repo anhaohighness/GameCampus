@@ -6,11 +6,18 @@ import { Motion } from './Motion'
 import { createEncounter, encounters } from './Encounter'
 import { Stage, woodDoor, drawFracture, Passage, gait, tickBody, flurry } from './Stage'
 
+export function validProgress(value:any){
+ return value&&Array.isArray(value.cleared)&&value.cleared.every(id=>typeof id==='string')&&
+  ['fireflies','scenes','seen','armorSeen'].every(key=>value[key]==null||Array.isArray(value[key]))&&
+  (value.returnSave==null||typeof value.returnSave==='object'&&!Array.isArray(value.returnSave)&&typeof value.returnSave.stage==='string')
+}
+
 export function createJourney(host, story, routes) {
 const campaign=true,preview=true,revision='homeward-2'
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),rand=(a,b)=>a+(b-a)*Math.random()
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1)
-const data:any={zone:0,memories:0,active:-1,checkpoint:0,seeds:[0,0,0],muted:false,heartbeat:true,volume:.8,reduced:false,quality:2,shake:true}
+const data:any={zone:0,memories:0,active:-1,checkpoint:0,seeds:[0,0,0],muted:false,heartbeat:true,volume:.8,reduced:false,quality:2,shake:true,
+ leftHand:false,floating:false,largeButtons:false,tiltLevel:1,deadZone:1}
 let persistent=true
 const saveKey='dancingstar-native-v3'
 for(const key of [saveKey,saveKey+'-backup','lumentide-campaign-v2']){
@@ -18,8 +25,10 @@ for(const key of [saveKey,saveKey+'-backup','lumentide-campaign-v2']){
   const raw=host.read(key)
   if(!raw)continue
   const snapshot=JSON.parse(raw)
-  if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||!Array.isArray(snapshot.cleared))continue
+  if(!validProgress(snapshot))continue
   Object.assign(data,snapshot)
+  for(const key of ['leftHand','floating','largeButtons'])data[key]=data[key]===true
+  for(const key of ['tiltLevel','deadZone'])if(![0,1,2].includes(data[key]))data[key]=1
   if(!Number.isFinite(data.volume))data.volume=.8
   data.volume=clamp(data.volume,0,1)
   if(![0,1,2].includes(data.quality))data.quality=2
@@ -127,6 +136,32 @@ function pause(){
  [tr('设置','Options'),()=>options(()=>{resume();pause()})],
  [tr('返回主界面','Main Menu'),toHome]],stageTitle(s.c.stageID),resume)
 }
+function inputOptions(cancel,selected=0){
+ const buttons=[]
+ const add=(name,key,choices=null)=>{
+  const index=buttons.length
+  const value=choices?choices[data[key]]:data[key]?tr('开','On'):tr('关','Off')
+  buttons.push([name+'   '+value,()=>{
+   data[key]=choices?(data[key]+1)%choices.length:!data[key]
+   save();inputOptions(cancel,index)
+  }])
+ }
+ if(touch){
+  add(tr('左手按键','Left-handed'),'leftHand')
+  add(tr('浮动摇杆','Floating stick'),'floating')
+  add(tr('大按键','Larger buttons'),'largeButtons')
+  add(tr('体感镜头','Motion camera'),'tiltLevel',[tr('关','Off'),tr('轻','Low'),tr('强','High')])
+ }
+ add(tr('手柄死区','Stick dead zone'),'deadZone',['10%','18%','28%'])
+ buttons.push([tr('手柄指南','Gamepad guide'),()=>padGuide(()=>inputOptions(cancel,buttons.length-2))])
+ buttons.push([tr('返回','Back'),cancel])
+ dialog(tr('操控设置','Input'),touch?'':tr('摇杆漂移时可调高手柄死区。','Raise the dead zone if your stick drifts.'),buttons,
+  touch&&data.reduced?tr('减少动态效果已关闭体感镜头','Motion camera disabled by Reduced motion'):profileTitle(),cancel)
+ menu.selected=selected
+}
+function padGuide(cancel){
+ dialog(tr('手柄指南','Gamepad'),tr('左摇杆或方向键移动和选项。下键跳跃或确认，左键扇刃、弹反或进门，右键冲刺或返回，上键星翎。右肩键牵丝，开始键暂停。','Move and navigate with the stick or D-pad. South jumps or confirms, West attacks or enters, East dashes or backs out, North uses Wings. R1 tethers. Start pauses.'),[[tr('返回','Return'),cancel]],profileTitle(),cancel)
+}
 function options(cancel){
  const toggle=(k)=>()=>{data[k]=!data[k];save();options(cancel)}
  const flag=k=>data[k]?tr('开','On'):tr('关','Off')
@@ -137,6 +172,7 @@ function options(cancel){
  [tr('减少动态效果','Reduced motion')+'   '+flag('reduced'),toggle('reduced')],
  [tr('粒子密度','Particles')+'   '+[tr('低','Low'),tr('中','Mid'),tr('高','High')][data.quality],()=>{data.quality=(data.quality+1)%3;save();options(cancel)}],
  [tr('濒危心跳','Heartbeat')+'   '+flag('heartbeat'),toggle('heartbeat')],
+ [tr('操控设置','Input'),()=>inputOptions(()=>{options(cancel);menu.selected=6})],
  [tr('返回','Back'),cancel]],profileTitle(),cancel)
 }
 function campaignMap(cancel){
@@ -2286,16 +2322,16 @@ function language(){
 }
 function start(){enterStory(data.active===0?data.stage:'C1-01',data.active===0?data.checkpoint:0,!!data.duel)}
 function controls(){
- dialog(tr('操作指南','Controls'),touch?tr('拖动左侧摇杆移动，轻触羽翼小跳，长按高跳。靠近门点进门。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to hop, hold for height. Tap Enter at doors. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，轻点空格小跳，长按高跳。门前按 F 进入。Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Tap Space to hop, hold for height or glide. F enters doors. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
+ dialog(tr('操作指南','Controls'),touch?tr('拖动摇杆移动，轻触羽翼小跳，长按高跳。靠近门点进门。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to hop, hold for height. Tap Enter at doors. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，轻点空格小跳，长按高跳。门前按 F 进入。Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Tap Space to hop, hold for height or glide. F enters doors. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
  [[tr('返回','Return'),toHome]],profileTitle(),toHome)
 }
 return {
  get level(){return level},get state(){return state},get menu(){return menu},
- get track(){return track},get en(){return en},get touch(){return touch},
+ get track(){return track},get en(){return en},get touch(){return touch},get canQuit(){return !host.ios},
  get keys(){return held},get stick(){return [stickAxis,stickY]},
  data,hud,tr,language,credits,controls,bestiary:()=>bestiary(),start,save,pause,toHome,stageTitle,
  map:()=>campaignMap(toHome),settings:()=>options(toHome),
- quit:()=>dialog(tr('退出游戏？','Quit Game?'),bookTitle(),[[tr('取消','Cancel'),toHome],[tr('确认退出','Quit'),()=>{save();ui('stopped');host.quit?.()}]],profileTitle(),toHome),
+ quit:()=>!host.ios&&state!=='stopped'&&dialog(tr('退出游戏？','Quit Game?'),bookTitle(),[[tr('取消','Cancel'),toHome],[tr('确认退出','Quit'),()=>{if(state!=='modal')return;save();ui('stopped');host.quit?.()}]],profileTitle(),toHome),
  key(k,on){
   if(state!=='play')return
   if(on&&!held[k])pressed[k]=true

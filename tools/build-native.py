@@ -4,6 +4,7 @@ from datetime import datetime
 import json
 import os
 import plistlib
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -44,21 +45,30 @@ def configuration(target):
 
 def check_versions():
     app = read_json("package.json")
-    version = app["version"]
+    version = app["gameVersion"]
+    if not re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){3}", version) or max(map(int, version.split("."))) > 65534:
+        raise SystemExit("Expected a four-part game version")
+    marketing, revision = version.rsplit(".", 1)
+    if app["version"] != f"{marketing}-{revision}":
+        raise SystemExit("Mismatched package version")
+    if f"'v{version}'" not in (ROOT / "assets/scripts/Interface.ts").read_text(encoding="utf-8"):
+        raise SystemExit("Mismatched home screen version")
     number = read_json("tools/native.json")["buildNumber"]
     native = ROOT / "native/engine"
     rc = (native / "win64/game.rc").read_text(encoding="utf-8")
     cmake = (native / "win64/CMakeLists.txt").read_text(encoding="utf-8")
     gradle = (native / "android/app/build.gradle").read_text(encoding="utf-8")
     ios = plistlib.loads((native / "ios/Info.plist").read_bytes())
-    win = f"{version}.{number}".replace(".", ",")
+    win = version.replace(".", ",")
+    if any(f'VALUE "{key}", "{version}"' not in rc for key in ("FileVersion", "ProductVersion")):
+        raise SystemExit("Mismatched Windows version strings")
     if any(f"{key} {win}" not in rc for key in ("FILEVERSION", "PRODUCTVERSION")):
         raise SystemExit("Mismatched Windows version resource")
-    if f'{app["name"]} {version} - Cocos {app["creator"]["version"]}' not in cmake:
+    if f'{app["name"]} v{version} - Cocos {app["creator"]["version"]}' not in cmake:
         raise SystemExit("Mismatched Windows title")
     if f'versionName "{version}"' not in gradle or f"versionCode {number}" not in [line.strip() for line in gradle.splitlines()]:
         raise SystemExit("Mismatched Android version")
-    if ios["CFBundleShortVersionString"] != version or ios["CFBundleVersion"] != str(number):
+    if ios["CFBundleShortVersionString"] != marketing or ios["DancingStarGameVersion"] != version or ios["CFBundleVersion"] != str(number):
         raise SystemExit("Mismatched iOS version")
 
 
@@ -100,12 +110,11 @@ def export(target, config):
 def windows_player(archive):
     """Bundle the same portable ZIP into a per-user Windows launcher."""
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-    version = read_json("package.json")["version"]
-    build = read_json("tools/native.json")["buildNumber"]
+    version = read_json("package.json")["gameVersion"]
     output = archive.with_suffix(".exe")
     with tempfile.TemporaryDirectory() as temp:
         metadata = Path(temp) / "Version.cs"
-        metadata.write_text(f'[assembly: System.Reflection.AssemblyVersion("{version}.{build}")]\n'
+        metadata.write_text(f'[assembly: System.Reflection.AssemblyVersion("{version}")]\n'
                             '[assembly: System.Reflection.AssemblyTitle("DancingStar")]\n', encoding="utf-8")
         subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64",
                         "/codepage:65001", "/optimize+", "/reference:System.IO.Compression.dll",
@@ -134,7 +143,7 @@ def package_windows(base, name):
     shutil.copytree(base / "data", folder / "Resources")
     shutil.copy2(ROOT / "LICENSE", folder / "LICENSE.txt")
     shutil.copy2(ROOT / "licenses.txt", folder / "Original-credits.txt")
-    version = read_json("package.json")["version"]
+    version = read_json("package.json")["gameVersion"]
     archive = out / f"{name}-{version}-Windows-x64.zip"
     with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
         for path in sorted(folder.rglob("*")):
