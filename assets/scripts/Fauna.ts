@@ -50,6 +50,14 @@ export function scatter(stage,img,sourceX,k=-1,reduced=false){
 
 // Ranks change the counterplay. Gold leaders accelerate allies, violet
 // mutants retaliate on stagger, green scouts close their openings early.
+export const rankTips={
+ normal:['普通','Common','',''],
+ swift:['迅捷','Scout','迅捷 · 先避开第一扑','Scout · Dodge early'],
+ elite:['精英','Elite','精英 · 硬直短，打完就撤','Elite · Short stagger. Cut and retreat'],
+ knight:['重甲','Knight','重甲 · 蓝盾挡快斩，蓄力或绕背','Knight · Charge or flank the blue guard'],
+ mutant:['异化','Mutant','异化 · 受击后会反射飞弹','Mutant · Dodge the return shot'],
+ lord:['领主','Leader','领主 · 打断它让同伴减速','Leader · Stagger to stop rally']
+}
 const ranks={
  normal:[1,0,1,0],elite:[2.5,2,1.06,0xff8e58],swift:[1.5,0,1.22,0x79ffb2],
  knight:[6,5,1,0x90e9ff],lord:[10,6,.93,0xffd05c],mutant:[4,3,1,0xcd88ff]
@@ -61,14 +69,28 @@ export function ranked(tier,speed,rank='normal'){
  return {...base,rank,badge,hp,maxHp:hp,power:7+tier*3+extra,
   size:rank==='lord'?1.32:base.size,speed:base.speed*pace,baseSpeed:base.speed*pace}
 }
-export function coordinate(pack){
+function detects(k,d,dy){
+ return d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(dy)<275
+}
+// Reserve the first tell in pack order only for an enemy already in range.
+// A second attacker may start after the first 320 ms of the first warning.
+export function coordinate(pack,center?:{x:number,y:number}){
  for(const m of pack){
   if(m.dead||m.gone)continue
-  const near=pack.filter(n=>n!==m&&!n.dead&&!n.gone&&Math.hypot(n.px-m.px,n.py-m.py)<470)
-  m.rally=near.some(n=>n.rank==='lord'&&n.phase!=='hurt')
+  m.wait=false;m.rally=false;m.leading=false
   m.baseSpeed??=m.speed
-  m.speed=m.baseSpeed*(m.rally?1.13:1)
-  m.wait=near.some(n=>['mark','read','chain'].includes(n.phase)&&n.span-n.timer<.32)
+  m.speed=m.baseSpeed
+ }
+ for(const m of pack){
+  if(m.dead||m.gone)continue
+  for(const n of pack){
+   if(n===m||n.dead||n.gone||(n.px-m.px)**2+(n.py-m.py)**2>=470**2)continue
+   if(n.rank==='lord'&&n.phase!=='hurt')m.rally=true
+   if(n.leading||(['mark','read','chain'].includes(n.phase)&&n.span-n.timer<.32))m.wait=true
+  }
+  if(m.rally)m.speed*=1.13
+  if(center&&!m.wait&&m.phase==='watch')
+   m.leading=detects(m.kind,Math.hypot(m.px-center.x,m.py-center.y),center.y-m.py)
  }
 }
 export function grade(tier:number,speed:number,knight=false){
@@ -316,7 +338,7 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
    m.face=facing(x-m.px,m.face)
    m.py=m.y+(f[4]>100?14*Math.sin(t*3+m.i):0)
    squash=.03*Math.sin(t*4+m.i)
-   if(!m.wait&&d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
+   if(!m.wait&&detects(k,d,y-m.py)){
     const move=selectMove(m,b)
     if(move){
      m.x0=m.px;m.y0=m.py

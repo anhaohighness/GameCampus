@@ -1,11 +1,14 @@
-import { spatialNext, stickOrigin, touchLayout } from './Controls'
-import { Node, Graphics, Label, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
+import { coverScale, spatialNext, stickOrigin, touchLayout } from './Controls'
+import { screen, view, Node, Graphics, Label, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
 import { bladeStatus, canDash, travelBadges, travelGifts } from './Stage'
 import { node,label,tint,sprite } from './Forest'
 type Hit={x:number,y:number,w:number,h:number,action:()=>void,title:string}
 const gold=0xffdf99,cream=0xfff4d8,mint=0x97f3dd,navy=0x06182c
 export class Interface {
     private base:Node
+    private titleForest:Node
+    private backdrop:Node
+    private cover=0
     private layer:Node
     private status:Node
     private fx:Graphics
@@ -24,7 +27,7 @@ export class Interface {
     private classic=false
     constructor(root:Node,private art:Map<string,SpriteFrame>,private faces:Map<string,TTFFont>){
         this.base=node(root,'Frontispiece')
-        this.pic(this.base,'forest',640,360,1280,720)
+        this.titleForest=this.pic(this.base,'forest',640,360,1280,720)
         this.pic(this.base,'p1',1040,620,770,246)
         this.pic(this.base,'glow',894,516,340,340,0xffb149,.48)
         this.player=this.pic(this.base,'m0',890,540,180,180)
@@ -33,6 +36,8 @@ export class Interface {
         this.fx=node(root,'Fireflies').addComponent(Graphics)
         this.status=node(root,'Travel')
         this.bars=node(this.status,'Meters').addComponent(Graphics)
+        this.backdrop=this.pic(root,'veil',640,360,1280,720)
+        this.backdrop.active=false
         this.layer=node(root,'Pages')
         this.focus=node(root,'Selection').addComponent(Graphics)
     }
@@ -88,7 +93,6 @@ export class Interface {
     }
     private page(j:any){
         const m=j.menu,credit=m.kind==='credits',arrival=m.kind==='arrival',story=m.kind==='story'
-        this.pic(this.layer,'veil',640,360,1280,722)
         this.seal(640,credit?124:arrival?78:91)
         if(credit){
             this.heading(j.en?m.title:'舞星',640,195,j.en?48:77)
@@ -203,7 +207,7 @@ export class Interface {
                 g.ellipse(525,306,280-i*7,178-i*5);g.fill()
                 g.ellipse(485,-328,330-i*8,135-i*4);g.fill()
             }
-            this.text(this.layer,'v0.2.9.8',313,669,304,32,17,0xbdd6d9)
+            this.text(this.layer,'v0.2.9.9',313,669,304,32,17,0xbdd6d9)
             this.seal(313,71)
             this.heading(tr('舞星','Dancing Star'),313,168,j.en?49:113,556)
             const roman=this.text(this.layer,tr('T H E   D A N C I N G   S T A R','H O M E W A R D'),313,252,495,46,19,0xffe4aa)
@@ -222,7 +226,6 @@ export class Interface {
         }else if(m&&this.classic){
             this.page(j)
         }else if(m){
-            this.box(g,640,360,1380,820,0x020e21,.60)
             const wide=m.cards||m.portrait||m.fieldGuide||m.chart
             this.box(g,640,360,wide?1110:800,wide?642:606,0x06182c,.965,24,0xbb9d66)
             this.text(this.layer,m.title,640,wide?94:130,744,60,34,gold)
@@ -252,7 +255,8 @@ export class Interface {
                     }else this.text(this.layer,'?',x,y,100,88,39,0x538093)
                     this.hits.push({x,y,w:178,h:148,action:a.action,title:a.name})
                 })
-                this.text(this.layer,m.body,640,540,990,65,22,cream)
+                this.text(this.layer,m.body,640,m.details?518:540,990,45,21,cream)
+                if(m.details)this.text(this.layer,m.details,640,560,990,36,19,mint)
             }else if(m.portrait){
                 this.pic(this.layer,m.portrait,640,351,640,360)
                 this.text(this.layer,m.body,640,561,970,49,21)
@@ -458,9 +462,20 @@ export class Interface {
         if(changed){
             this.last=j.menu||j.state;this.lastLang=j.en;this.pages(j)
         }
+        // Keep the veil stationary while the title and buttons slide in.
+        this.backdrop.active=!!j.menu
+        if(this.backdrop.active||!j.level){
+            const win=screen.windowSize,visible=view.getVisibleSize()
+            const zoom=Math.max(coverScale(win.width,win.height),visible.width/1280,visible.height/720)
+            if(this.cover!==zoom){
+                this.cover=zoom
+                this.backdrop.setScale(zoom,zoom,1)
+                this.titleForest.setScale(zoom,zoom,1)
+            }
+        }
         this.reveal=Math.min(1,this.reveal+dt*7)
         this.layer.setPosition(0,j.data.reduced?0:-10*(1-this.reveal)**2)
-        this.base.active=!j.level
+        this.base.active=!j.level&&!this.backdrop.active
         this.status.active=j.state==='play'
         this.fx.clear()
         if(this.base.active&&!j.data.reduced){

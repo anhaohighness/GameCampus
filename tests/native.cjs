@@ -98,6 +98,36 @@ async function checkFauna(){
   s.stun=.1;assert.equal(play(0,0,true),-65)
  }
  const {ranked,coordinate,knightBase,knightFrames,grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const {pulseFrames}=await import(moduleURL(compile('Encounter')))
+ assert.equal(new Set(pulseFrames.map(a=>a.join(','))).size,4)
+ for(const beats of pulseFrames){
+  assert.equal(beats.length,5)
+  assert.equal(beats.reduce((a,b)=>a+b),261)
+  assert(Math.min(...beats)>=45)
+ }
+ const mainRanks=new Set()
+ let pairs=0
+ for(const c of Object.values(routes))for(const [i,k,speed,rank='normal',partner] of c.enemies){
+  mainRanks.add(rank)
+  assert(ranked(c.tier,speed,rank).hp>0)
+  if(rank==='knight')assert([4,8].includes(k))
+  if(c.notes?.keys.some(([type,j])=>type==='guard'&&j===i))assert(rank==='normal'&&partner==null)
+  if(rank==='lord')assert(partner!=null)
+  if(partner==null)continue
+  assert(fauna[partner]&&partner!==k&&c.steps[i][1]>=480)
+  const group=[k,partner].map((kind,n)=>({kind,...ranked(c.tier,speed,n?'normal':rank),
+   px:c.steps[i][1]*(n?.28:.72),py:500-fauna[kind][4],phase:'watch'}))
+  const center={x:c.steps[i][1]*.5,y:460}
+  coordinate(group,center)
+  assert(!group[0].wait&&group[1].wait)
+  assert.equal(group[1].rally,rank==='lord')
+  Object.assign(group[0],{phase:'mark',timer:.6,span:1})
+  coordinate(group,center);assert(!group[1].wait)
+  group[0].phase='hurt';coordinate(group,center);assert(!group[1].rally)
+  pairs++
+ }
+ assert.equal(mainRanks.size,6);assert.equal(pairs,15)
+ console.log('OK 15 staggered pairs, 6 ranks and 4 distinct boss rhythms')
  const classes=new Set(),allKinds=new Set()
  for(const c of Object.values(routes)){
   assert(c.explore.foes.length>0)
@@ -308,6 +338,11 @@ async function run(){
  mem.set('lumentide-phase1-preview1','preview')
  {
   const control=await import(moduleURL(compile('Controls')))
+  for(const [w,h] of [[960,540],[3084,1872],[1280,1024],[1600,900],[2560,1080],[2340,1080],[1080,2340]]){
+   const zoom=control.coverScale(w,h),fit=Math.min(w/1280,h/720)
+   assert(1280*zoom*fit>w&&720*zoom*fit>h)
+  }
+  assert(Number.isFinite(control.coverScale(0,0)))
   const {axis,stickOrigin,touchLayout,actionAt,padDirection,spatialNext,cameraOffset}=control
   for(const leftHand of [false,true])for(const largeButtons of [false,true]){
    const settings={leftHand,largeButtons,floating:true}
@@ -461,6 +496,17 @@ async function run(){
   failed.data.volume=.9;failed.save()
   assert.equal(failed.saveStatus,'failed')
   console.log('OK 15 invalid lamps, 43 out-of-bound steps and return tickets, storage outage and write failures')
+ }
+ {
+  const loadGuide=record=>createJourney({read:()=>JSON.stringify({cleared:[],seen:[4],armorSeen:[4],...record}),write:()=>{}},story,routes)
+  const old=loadGuide({})
+  old.bestiary()
+  assert.equal(old.menu.details,'击败 0  ·  重甲')
+  const copy=loadGuide({defeats:[-1,null,'bad',2,12],ranksSeen:[0,null,[],[],['lord','lord','bad']]})
+  copy.bestiary()
+  assert.equal(copy.menu.details,'击败 12  ·  重甲  ·  领主')
+  assert.deepEqual(copy.data.defeats.slice(0,5),[0,0,0,2,12])
+  copy.menu.fieldGuide[0].action();assert(!copy.menu.details)
  }
  const checkGame=createJourney(host,story,routes)
  checkGame.credits()
@@ -1263,6 +1309,9 @@ async function run(){
   const restored=createJourney(host,story,routes)
   assert.deepEqual([...restored.data.cleared].sort(),[...data.cleared].sort())
   assert.deepEqual(restored.data.armorSeen.slice().sort(),[4,8])
+  assert.deepEqual(restored.data.defeats,data.defeats)
+  assert(data.defeats.some(n=>n>0))
+  for(const k of data.seen)assert.deepEqual([...restored.data.ranksSeen[k]].sort(),[...data.ranksSeen[k]].sort())
   assert.equal(restored.data.lastEnding,data.lastEnding)
  }
  assert.deepEqual([...heroFrames].sort(),[26,27,28,29,30,31,32,33])

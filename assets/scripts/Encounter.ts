@@ -36,6 +36,14 @@ export const encounters={
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
 const red=0xff6653,gold=0xffd477,cyan=0x7af6fc,white=0xfff9dc
 const mix=(a,b,t)=>a+(b-a)*clamp(t,0,1)
+// Five pulses in 261 simulation frames. All four patterns keep the same
+// recovery but telegraph their own rhythm, even with reduced motion.
+export const pulseFrames=[
+ [60,56,52,48,45], // fire accelerates
+ [49,59,49,59,45], // tide answers in pairs
+ [53,48,60,52,48], // frost holds the centre
+ [47,47,61,59,47]  // moon opens with two quick rays
+]
 const hue=[0xff833e,0x64effe,0xb0cfff,0xffda82]
 
 // The second health bar opens with a signature. During later rounds the
@@ -563,12 +571,15 @@ export function createEncounter(s,h){
  // Each pulse commits its position on the first warning frame.
  // Two vertical patterns and two traveling patterns have distinct safe lanes.
  function barrage(t){
-  const beat=.87,index=Math.floor(t/beat),u=t/beat-index
+  const rhythm=pulseFrames[row]
+  let frame=Math.round(t*60),index=0
+  while(index<rhythm.length&&frame>=rhythm[index])frame-=rhythm[index++]
+  if(index===rhythm.length){a.pose=0;return}
+  const u=frame/rhythm[index]
   const col=hue[row]
   a.pose=u<.68?1:2
   cue(['炎柱 · 看准落点横移','回浪 · 换边跳过','霜牢 · 从夹缝穿过','月光 · 连跳或冲刺'][row],
       ['Fire pillars · Sidestep','Tide · Jump the return','Frost · Thread the gap','Moonlight · Jump or dash'][row])
-  if(index>=5)return
   if(a.boltsSent===index){
    a.boltsSent++;a.lockX=b.center.x
    if(row===1||moon){

@@ -57,3 +57,11 @@ export function cameraOffset(old:{x:number,y:number},rx:number,ry:number,dt:numb
     const y=old.y+(rate(ry)*9*strength-old.y)*k
     return {x:Math.abs(x)<.01?0:x,y:Math.abs(y)<.01?0:y}
 }
+
+// SHOW_ALL keeps buttons in design coordinates. Extend only the background
+// beyond that rectangle when the native camera exposes more of the canvas.
+export function coverScale(w:number,h:number){
+    if(!(w>0&&h>0))return 1.01
+    const ratio=w*720/(h*1280)
+    return Math.max(ratio,1/ratio)*1.01
+}

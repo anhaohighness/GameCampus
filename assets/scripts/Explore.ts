@@ -1,4 +1,4 @@
-import { ranked, coordinate, braced, stagger, fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
+import { rankTips, ranked, coordinate, braced, stagger, fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
 import { Stage, woodDoor, gait, tickBody, flurry } from './Stage'
 
 // Rooms use the same Motion body and one-way surfaces as the main trail.
@@ -216,7 +216,7 @@ export class Explore extends Stage {
     }
     fight(dt:number,bounce=false){
         const s=this.s,b=s.b,g=this.ink,x=b.center.x,y=b.center.y
-        coordinate(this.enemies)
+        coordinate(this.enemies,b.center)
         for(const m of this.enemies){
             if(m.dead)continue
             const {l,img,kind}=m
@@ -224,16 +224,10 @@ export class Explore extends Stage {
                 if(m.phase!=='watch'){const hp=m.hp;resetEnemy(m);m.hp=hp}
                 continue
             }
-            this.ctx.observe(s,kind)
-            if(m.knight&&!this.ctx.data.armorSeen.includes(kind)){
-                this.ctx.data.armorSeen.push(kind);this.ctx.save()
-            }
+            this.ctx.observe(s,kind,m.rank)
             if(m.badge&&!m.warned&&Math.abs(x-m.px)<355){
                 m.warned=true
-                const cues={elite:['精英 · 受击后迅速恢复','Elite · Short stagger'],knight:['重甲 · 绕到身后蓄力','Guard · Charge from behind'],
-                    swift:['迅捷 · 尽早闪避','Scout · Dodge early'],lord:['领主 · 打断它让同伴减速','Leader · Stagger to stop rally'],
-                    mutant:['异化 · 留意反击飞弹','Mutant · Dodge the return shot']}
-                const words=cues[m.rank];this.say(this.ctx.tr(words[0],words[1]))
+                const words=rankTips[m.rank];this.say(this.ctx.tr(words[2],words[3]))
             }
             const dx=m.px-x,dy=m.py-y,near=Math.hypot(dx,dy)<46*m.size
             const strike=this.slash>0&&m.lastSwing!==this.swing&&dx*this.face>=-30&&Math.abs(dx)<(this.heavy?204:126)&&Math.abs(dy)<99
@@ -258,9 +252,11 @@ export class Explore extends Stage {
                     if(!m.hp){
                         scatter(this,img,x,kind,this.ctx.data.reduced)
                         m.dead=true;img.visible=false;m.bolts=[]
+                        this.ctx.recordDefeat(s,m)
                         if(m.knight||m.rank==='lord'){
                             s.hp=s.maxHP;this.weak=this.stun=this.cool=this.jumpCD=0
-                            this.say(this.ctx.tr('铠甲碎裂 · 生命已回满','Armor broken · Full health'))
+                            this.say(m.knight?this.ctx.tr('铠甲碎裂 · 生命已回满','Armor broken · Full health'):
+                                this.ctx.tr('号令解除 · 生命已回满','Rally broken · Full health'))
                         }
                         continue
                     }

@@ -1,4 +1,4 @@
-import { braced, grade, fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
+import { braced, ranked, rankTips, coordinate, fauna, facing, scatter, resetEnemy, stagger, stepEnemy } from './Fauna'
 // Homeward simulation. Only the presentation adapter imports cc.
 // Positions use campaign pixels. Input, timers and combat advance at 60 Hz.
 import { Explore } from './Explore'
@@ -259,6 +259,12 @@ function campaignRestore(){
  d.checkpoint=d.duel?0:candles[idx]||0
  d.feather=d.cleared.includes('C1-03')||!!d.wingEarned
  d.armorSeen=[4,8].filter(k=>Array.isArray(d.armorSeen)&&d.armorSeen.includes(k))
+ d.defeats=fauna.map((_,k)=>{
+  const n=d.defeats?.[k]
+  return Number.isSafeInteger(n)&&n>=0?Math.min(n,999999):0
+ })
+ d.ranksSeen=fauna.map((_,k)=>Object.keys(rankTips).filter(r=>
+  (r==='knight'&&d.armorSeen.includes(k))||(Array.isArray(d.ranksSeen?.[k])&&d.ranksSeen[k].includes(r))))
  d.seen=fauna.map((_,i)=>i).filter(i=>Array.isArray(d.seen)&&d.seen.includes(i))
  if(!d.melodies||typeof d.melodies!=='object'||Array.isArray(d.melodies))d.melodies={}
  if(!d.explored||typeof d.explored!=='object'||Array.isArray(d.explored))d.explored={}
@@ -978,6 +984,10 @@ function bestiary(selected=data.seen[0]??0,back=toHome){
  dialog(tr('林野图鉴','Field Guide'),visible?fauna[selected][en?3:2]:tr('还未相遇，走近它就能记录。','Come closer to a creature to record it.'),
   [[tr('上一页','Previous'),turn(-1)],[tr('返回','Back'),back],[tr('下一页','Next'),turn(1)]],
   tr('已相遇  ','Encountered  ')+data.seen.length+' / '+fauna.length,back)
+ if(visible){
+  const ranks=data.ranksSeen[selected].map(r=>rankTips[r][en?1:0])
+  menu.details=[tr('击败 ','Defeated ')+data.defeats[selected],...ranks].join('  ·  ')
+ }
  menu.selected=selected
  menu.fieldGuide=fauna.map((f,i)=>({armored:data.armorSeen.includes(i),name:data.seen.includes(i)?f[en?1:0]:'?',action:()=>bestiary(i,back)}))
 }
@@ -985,12 +995,17 @@ function populate(s){
  s.pack=[];s.creatures=s.add.graphics().setDepth(9)
  if(s.trial||s.stag)return
  const list=s.c.plan.enemies||[]
- const sentry=s.c.tier?[...list].reverse().find(([i,k])=>[4,8].includes(k)&&!s.c.plan.notes?.keys.some(([type,j])=>type==='guard'&&j===i))?.[0]:-1
- for(const [i,kind,speed] of list){
-  const stats=grade(s.c.tier,speed,i===sentry)
-  const l=s.c.path[i],f=fauna[kind],x=l.x+l.w*.63,y=l.y-f[4]*stats.size
-  const img=s.add.image(x,y,stats.knight?'knights':'fauna').setDepth(8).setDisplaySize(f[5],f[6])
-  s.pack.push({i,l,kind,x,y,px:x,py:y,...stats,img,aura:glow(s,x,y,132,f[7],.42).setDepth(6)})
+ // Each entry is [platform, species, speed, optional rank, optional partner species].
+ for(const [i,main,speed,rank='normal',partner] of list){
+  const l=s.c.path[i],paired=partner!=null
+  const spawn=(kind,role,offset)=>{
+   const stats=ranked(s.c.tier,speed,role)
+   const f=fauna[kind],x=l.x+l.w*offset,y=l.y-f[4]*stats.size
+   const img=s.add.image(x,y,stats.knight?'knights':'fauna').setDepth(8).setDisplaySize(f[5],f[6])
+   s.pack.push({i,l,kind,x,y,px:x,py:y,...stats,img,aura:glow(s,x,y,132,f[7],.42).setDepth(6)})
+  }
+  spawn(main,rank,paired?.72:.63)
+  if(paired)spawn(partner,'normal',.28)
  }
  resetPack(s)
 }
@@ -998,7 +1013,7 @@ function recruit(s,kind,px,floor){
  const f=fauna[kind],x=clamp(px,120,1630),y=floor-f[4]
  const img=s.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
  const m={i:s.pack.length,kind,x,y,px:x,py:y,img,l:{x:x-174,w:348,y:floor},
-  ...grade(s.c.tier,.82),summoned:true,aura:glow(s,x,y,132,f[7],.42).setDepth(6)}
+  ...ranked(s.c.tier,.82),summoned:true,aura:glow(s,x,y,132,f[7],.42).setDepth(6)}
  resetEnemy(m);s.pack.push(m)
 }
 function resetPack(s){
@@ -1007,7 +1022,11 @@ function resetPack(s){
 function defeat(s,m){
  scatter(s,m.img,s.b.center.x,m.kind,data.reduced)
  m.gone=true;m.img.visible=m.aura.visible=false;m.bolts=[]
- if(m.knight){
+ recordDefeat(s,m)
+ if(m.rank==='lord'){
+  drop(s,m.px,m.py,0,true)
+  labelPop(s,m.px,m.py-50,tr('号令解除','Rally broken'),'#fff68c')
+ }else if(m.knight){
   drop(s,m.px,m.py,Math.random()<.55?0:3,true)
   labelPop(s,m.px,m.py-50,tr('破甲','Armor broken'),'#fff68c')
  }else drop(s,m.px,m.py,m.summoned?0:m.kind===1||m.kind===9?3:0)
@@ -1033,28 +1052,40 @@ function hitEnemy(s,m,power){
  burst(s,m.px,m.py,11,m.knight?0xbbefff:0xffc17a)
  fx(523,212)
 }
-function observe(s,k){
- if(data.seen.includes(k))return
- data.seen.push(k);save()
- s.discovery=tr('图鉴新增  ·  ','Recorded  ·  ')+fauna[k][en?1:0];s.found=2.5
+function observe(s,k,rank='normal',persist=true){
+ const first=!data.seen.includes(k),roles=data.ranksSeen[k]
+ if(!first&&roles.includes(rank))return
+ if(first){
+  data.seen.push(k)
+  s.discovery=tr('图鉴新增  ·  ','Recorded  ·  ')+fauna[k][en?1:0];s.found=2.5
+ }
+ if(!roles.includes(rank))roles.push(rank)
+ if(rank==='knight'&&!data.armorSeen.includes(k))data.armorSeen.push(k)
+ if(persist)save()
+}
+function recordDefeat(s,m){
+ observe(s,m.kind,m.rank,false)
+ data.defeats[m.kind]=Math.min(999999,data.defeats[m.kind]+1)
+ save()
 }
 function creatures(s,t,dt){
  const b=s.b,x=b.center.x,y=b.center.y,g=s.creatures
  g.clear()
+ coordinate(s.pack,b.center)
  for(const m of s.pack){
   if(m.gone)continue
   if(Math.abs(x-m.x)>1450){
-   if(m.phase!=='watch')resetEnemy(m)
+   if(m.phase!=='watch'){const hp=m.hp;resetEnemy(m);m.hp=hp}
    continue
   }
   const k=m.kind,d=Math.hypot(m.px-x,m.py-y)
-  if(d<390&&m.px>s.cam.scrollX&&m.px<s.cam.scrollX+1280&&!data.seen.includes(k)){
-   observe(s,k)
-   if(!k&&!s.z)s.tip(pulseKey()+tr(' 轻按两斩，或蓄至金色一击击倒',' · Tap twice up close or hold until gold.'),2700)
-  }
-  if(m.knight&&!m.warned&&d<390){
-   if(!data.armorSeen.includes(k)){data.armorSeen.push(k);save()}
-   m.warned=true;s.tip(tr('重甲骑士 · 蓝盾挡快斩，蓄力或绕背','Blue guard · Charge or flank'),2300)
+  if(d<390&&m.px>s.cam.scrollX&&m.px<s.cam.scrollX+1280){
+   const first=!data.seen.includes(k)
+   observe(s,k,m.rank)
+   if(m.badge&&!m.warned){
+    m.warned=true
+    s.tip(rankTips[m.rank][en?3:2],2300)
+   }else if(first&&!k&&!s.z)s.tip(pulseKey()+tr(' 轻按两斩，或蓄至金色一击击倒',' · Tap twice up close or hold until gold.'),2700)
   }
   const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,m.power)}
   const contact=stepEnemy(m,b,g,t,dt,damage)
@@ -1963,7 +1994,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const inside=run.inside&&p.cell
   const stats=inside?(record.inner??={seen:[]}):record
   const trip=inside?run.inside:run
-  this.area=new Explore(inside?p.cell:p,this,{record:stats,run:trip,tr,data,save,bell,observe,fx,note:noteName,button:pulseKey()})
+  this.area=new Explore(inside?p.cell:p,this,{record:stats,run:trip,tr,data,save,bell,observe,recordDefeat,fx,note:noteName,button:pulseKey()})
   this.area.land(this.area.tiles[trip.at])
   this.casting=false;this.attached=null;this.cam.fadeIn(190)
   clearKeys();save()
