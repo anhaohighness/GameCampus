@@ -135,6 +135,14 @@ export function createEncounter(s,h){
   for(const [i,l] of platforms.entries())move(i,l.base,i>=wings|| (moon?i>=2:row===0||i<2))
   for(const wind of s.winds)wind.active=false
   if(moon&&a.life)begin('intro',1.65)
+  if(s.drill?.tier){
+   a.tier=s.drill.tier;a.phase='shift'
+   a.rebuild=Math.floor(max*.25)
+   a.life=a.tier===1?a.rebuild:Math.floor(max*.48)
+   p.visible=a.aura.visible=true
+   h.tune(moon||row===2?2:3)
+   begin('shift',a.tier===2?1.3:2.12)
+  }
  }
  function begin(mode,span){
   a.mode=mode;a.serial++;a.span=span;a.clock=0;a.fired=false;a.second=false

@@ -8,6 +8,57 @@ const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base6
 function compile(name){
  return stripTypeScriptTypes(read(name+'.ts')).replace(/from '\.\/(Motion|Stage|Encounter|Explore|Fauna|Progress)'/g,(_,k)=>"from '"+moduleURL(compile(k))+"'")
 }
+function fightBird(game,tick,status){
+ const s=game.level,{b,z,bird:a}=s,dx=()=>b.center.x,check=assert
+ const modes=new Set()
+ for(let n=0;n<14200&&a.life;n++){
+  const m=a.mode,t=a.clock
+  modes.add(m)
+  if(a.phase==='shift')check(!a.shots.length,'uncleared shift')
+  let go=0,jump=false,f=false
+  const toward=target=>Math.abs(target-dx())<23?0:Math.sign(target-dx())
+  if(m==='rest'){
+   const target=a.tx+(a.tx>914?-113:113)
+   go=toward(target)
+   if(!go&&Math.sign(a.tx-dx())!==s.face)go=Math.sign(a.tx-dx())
+   f=s.rest<=0&&(s.casting?!s.chargeReady||Math.abs(dx()-a.img.x)>175||Math.abs(dx()-a.img.x)<64||b.bottom<465||t<.32:!game.keys.pulse)
+  }else if(m==='wildfire')go=toward(a.special.x)
+  else if(m==='undertow')jump=!a.special.upper&&t>1.18&&t<1.48
+  else if(m==='prism'){
+   const target=a.special.x+(a.special.x<895?110:-110)
+   go=toward(target)
+   if(!go&&Math.sign(a.special.x-dx())!==s.face)go=Math.sign(a.special.x-dx())
+   f=!a.special.answered&&s.rest<=0&&t<1.24&&(s.casting?!s.chargeReady||Math.abs(target-dx())>32:!game.keys.pulse)
+  }else if(m==='dive')go=toward(a.target+(a.target<895?138:-138))
+  else if(m==='fall')go=toward(a.first+(a.first<895?-123:123))
+  else if(m==='jet'||m==='anchor')go=toward(a.target+(a.target<895?155:-155))
+  else if(m==='sweep')jump=t>1.32&&t<1.38
+  else if(m==='summon'&&t>1.82)go=toward(a.to+(a.to<895?172:-172))
+  else if(m==='roam')go=toward(z===2&&a.tier===1?683:885)
+  if(m==='barrage'&&a.row===0)go=toward(a.lockX+(a.lockX<895?122:-122))
+  if(['slam','shuttle','embers'].includes(m)||m==='barrage'&&a.row===1){
+   const bolt=a.shots.find(q=>((dx()-q.x)*Math.sign(q.vx))>0&&Math.abs(dx()-q.x)<169)
+   jump=!!bolt
+   if(m==='slam'&&t>a.span-.74)go=toward(a.start+(a.start>900?-233:233))
+  }
+  status(m+' hp '+a.life+' boss '+Math.round(a.img.x)+' t '+t.toFixed(1))
+  tick(go,jump,f)
+ }
+ return modes
+}
+function fightStag(game,tick,status){
+ const s=game.level,b=s.b,dx=()=>b.center.x
+for(let n=0;n<16600&&s.stag.life;n++){
+  const shot=s.stag.shots.find(p=>!p.back&&(p.x-dx())*p.vx<=0)
+  const owl=s.pack.find(m=>m.summoned&&!m.gone)
+  const target=owl?owl.px-35:315
+  const evade=s.stag.mode==='eclipse'&&s.stag.clock>.91&&s.stag.clock<1.24||shot&&!shot.gold&&Math.abs(shot.x-dx())<151
+  const parry=shot?.gold&&!shot.upper&&Math.abs(shot.x-dx())<257
+  const fight=owl&&Math.abs(owl.px-dx())<65
+  status(s.stag.mode+' life '+s.stag.life+' allies '+s.pack.filter(m=>!m.gone).length)
+  tick(Math.abs(dx()-target)>21?Math.sign(target-dx()):0,evade||fight&&b.blocked.down,parry||fight&&!s.rest&&n%4===0)
+}
+}
 const source=compile('Journey')
 const paths={
  'C1-01':[[1,2,3,2,1,0],[4,5,6,5,4,0]],
@@ -507,6 +558,93 @@ async function run(){
   assert.equal(copy.menu.details,'击败 12  ·  重甲  ·  领主')
   assert.deepEqual(copy.data.defeats.slice(0,5),[0,0,0,2,12])
   copy.menu.fieldGuide[0].action();assert(!copy.menu.details)
+ }
+ {
+  for(const stage of ['C1-04','C3-03']){
+   const lantern=routes[stage].checkpoints[0]
+   const memory=new Map([[saveKey,JSON.stringify({stage,active:0,cleared:Object.keys(routes),lantern})]])
+   const g=createJourney({read:k=>memory.get(k),write:(k,v)=>memory.set(k,v)},story,routes)
+   g.start();g.save()
+   assert.equal(g.level.cp,0)
+   assert.equal(JSON.parse(memory.get(saveKey)).lantern,lantern)
+  }
+  const locked=createJourney({read:()=>null,write:()=>{}},story,routes)
+  locked.map();locked.menu.buttons[2][1]()
+  assert(!locked.menu.buttons.some(([t])=>t==='守卫练习'))
+  const ids=['C1-03','C2-02','C2-04','C3-04']
+  const begin={stage:'C1-04',active:0,cleared:Object.keys(routes),lantern:routes['C1-04'].checkpoints[0]}
+  const slots=new Map([[saveKey,JSON.stringify(begin)]])
+  const io={read:k=>slots.get(k),write:(k,v)=>slots.set(k,v)}
+  const game=createJourney(io,story,routes)
+  game.start()
+  const suspended=game.level
+  game.pause()
+  const choose=n=>game.menu.buttons[n][1]()
+  const tick=(dir,jump,pulse)=>{
+   game.key('left',dir<0);game.key('right',dir>0);game.key('jump',!!jump);game.key('pulse',!!pulse);game.step()
+  }
+  for(const [row,id] of ids.entries())for(let tier=0;tier<=2;tier++){
+   if(!tier){
+    choose(3)
+    if(row%2===0){
+     game.menu.cards.find(a=>a.id===id).action();choose(3)
+    }else{
+     choose(2);for(let i=0;i<row;i++)choose(1)
+     assert.equal(game.menu.buttons[2][0],'守卫练习');choose(2)
+    }
+   }
+   choose(tier)
+   const s=game.level,a=s.bird||s.stag
+   assert.equal(s.c.stageID,id)
+   assert.equal(a.tier,tier)
+   if(tier===2)assert.equal(a.life,Math.floor(a.max*.48))
+   for(let i=0;i<150;i++)tick(0)
+   assert.equal(a.phase,'fight')
+   if(tier===2)assert.equal(a.mode,'barrage')
+   if(tier===1)assert(a.special&&a.life===a.max)
+   game.pause()
+   const elapsed=s.drill.frames
+   for(let i=0;i<120;i++)game.step()
+   assert.equal(s.drill.frames,elapsed)
+   game.save()
+   const copy=createJourney(io,story,routes)
+   assert.equal(copy.data.stage,begin.stage);assert.equal(copy.data.lantern,begin.lantern)
+   assert(!copy.data.duel)
+   choose(1)
+   const live=game.level
+   assert.equal(live.drill.frames,0)
+   if(row===3)fightStag(game,tick,()=>{})
+   else fightBird(game,tick,()=>{})
+   assert(live.trialWon,id+' practice '+tier+' '+(live.bird||live.stag).life+' falls '+live.falls)
+   for(let i=0;i<84;i++)game.step()
+   assert.equal(game.state,'modal')
+   assert.equal(game.data.practiceBest[id+'-'+tier],live.drill.frames)
+   assert.equal(game.menu.title,'新的最佳用时')
+   choose(1)
+   assert.equal(game.level,suspended)
+   if(tier===2){
+    game.menu.cancel()
+    game.menu.cancel()
+    assert(game.menu.cards)
+    game.menu.cancel()
+    assert.equal(game.state,'play')
+    game.pause()
+   }
+  }
+  choose(3);game.menu.cards.find(a=>a.id==='C1-03').action();choose(3);choose(2)
+  game.level.assisted=true
+  const record=game.data.practiceBest['C1-03-2']
+  fightBird(game,tick,()=>{})
+  for(let i=0;i<85;i++)game.step()
+  assert.equal(game.menu.title,'辅助练习完成')
+  assert.equal(game.data.practiceBest['C1-03-2'],record)
+  const restored=createJourney(io,story,routes)
+  assert.equal(Object.keys(restored.data.practiceBest).length,12)
+  assert.deepEqual(restored.data.cleared,begin.cleared)
+  assert(!restored.data.defeats.some(Boolean))
+  assert.equal(restored.data.lantern,begin.lantern)
+  console.log('OK 12 guardian practice runs, campaign isolation, pause, restart, records')
+  if(process.argv.includes('--practice'))return
  }
  const checkGame=createJourney(host,story,routes)
  checkGame.credits()
@@ -1219,40 +1357,7 @@ async function run(){
      walk(805)
      const a=s.bird
      check(game.track===(z===9?2:3),'battle BGM')
-     const modes=new Set()
-     for(let n=0;n<14200&&a.life;n++){
-      const m=a.mode,t=a.clock
-      modes.add(m)
-      if(a.phase==='shift')check(!a.shots.length,'uncleared shift')
-      let go=0,jump=false,f=false
-      const toward=target=>Math.abs(target-dx())<23?0:Math.sign(target-dx())
-      if(m==='rest'){
-       const target=a.tx+(a.tx>914?-113:113)
-       go=toward(target)
-       if(!go&&Math.sign(a.tx-dx())!==s.face)go=Math.sign(a.tx-dx())
-       f=s.rest<=0&&(s.casting?!s.chargeReady||Math.abs(dx()-a.img.x)>175||Math.abs(dx()-a.img.x)<64||b.bottom<465||t<.32:!game.keys.pulse)
-      }else if(m==='wildfire')go=toward(a.special.x)
-      else if(m==='undertow')jump=!a.special.upper&&t>1.18&&t<1.48
-      else if(m==='prism'){
-       const target=a.special.x+(a.special.x<895?110:-110)
-       go=toward(target)
-       if(!go&&Math.sign(a.special.x-dx())!==s.face)go=Math.sign(a.special.x-dx())
-       f=!a.special.answered&&s.rest<=0&&t<1.24&&(s.casting?!s.chargeReady||Math.abs(target-dx())>32:!game.keys.pulse)
-      }else if(m==='dive')go=toward(a.target+(a.target<895?138:-138))
-      else if(m==='fall')go=toward(a.first+(a.first<895?-123:123))
-      else if(m==='jet'||m==='anchor')go=toward(a.target+(a.target<895?155:-155))
-      else if(m==='sweep')jump=t>1.32&&t<1.38
-      else if(m==='summon'&&t>1.82)go=toward(a.to+(a.to<895?172:-172))
-      else if(m==='roam')go=toward(z===2&&a.tier===1?683:885)
-      if(m==='barrage'&&a.row===0)go=toward(a.lockX+(a.lockX<895?122:-122))
-      if(['slam','shuttle','embers'].includes(m)||m==='barrage'&&a.row===1){
-       const bolt=a.shots.find(q=>((dx()-q.x)*Math.sign(q.vx))>0&&Math.abs(dx()-q.x)<169)
-       jump=!!bolt
-       if(m==='slam'&&t>a.span-.74)go=toward(a.start+(a.start>900?-233:233))
-      }
-      stage=m+' hp '+a.life+' boss '+Math.round(a.img.x)+' t '+t.toFixed(1)
-      tick(go,jump,f)
-     }
+     const modes=fightBird(game,tick,message=>stage=message)
      check(!a.life&&s.trialWon&&a.tier===2&&data.feather,'duel hp '+a.life)
      check(modes.has('barrage')&&modes.has('summon')&&modes.has('shift')&&modes.has(['sweep','anchor','shuttle'][a.row]),'missing act')
      check(game.track===s.c.theme.music,'battle exit')
@@ -1260,16 +1365,7 @@ async function run(){
      return ['OK',z,'victory',s.hp]
     }
     check(s.stag&&game.track===2,'moon BGM')
-    for(let n=0;n<16600&&s.stag.life;n++){
-      const shot=s.stag.shots.find(p=>!p.back&&(p.x-dx())*p.vx<=0)
-      const owl=s.pack.find(m=>m.summoned&&!m.gone)
-      const target=owl?owl.px-35:315
-      const evade=s.stag.mode==='eclipse'&&s.stag.clock>.91&&s.stag.clock<1.24||shot&&!shot.gold&&Math.abs(shot.x-dx())<151
-      const parry=shot?.gold&&!shot.upper&&Math.abs(shot.x-dx())<257
-      const fight=owl&&Math.abs(owl.px-dx())<65
-      stage=s.stag.mode+' life '+s.stag.life+' allies '+s.pack.filter(m=>!m.gone).length
-      tick(Math.abs(dx()-target)>21?Math.sign(target-dx()):0,evade||fight&&b.blocked.down,parry||fight&&!s.rest&&n%4===0)
-    }
+    fightStag(game,tick,message=>stage=message)
     check(!s.stag.life&&s.sunrise,'keeper')
     cross(P[0],P[1]);walk(s.finish);check(!s.leaving&&s.doorReady,'wait at final door');tick(0,false,true);step(90)
     check(game.state==='modal'&&data.finished&&data.active===-1,'ending')

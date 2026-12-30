@@ -264,11 +264,12 @@ export class Interface {
                 const tall=m.buttons.length>4
                 this.text(this.layer,m.body,640,tall?248:302,700,tall?85:168,23)
             }
-            const cols=m.cards?4:wide?3:m.buttons.length===1?1:2
+            const four=m.cards||m.portrait&&m.buttons.length===4
+            const cols=four?4:wide?3:m.buttons.length===1?1:2
             const rows=Math.ceil(m.buttons.length/cols)
             m.buttons.forEach(([t,fn]:any,i:number)=>{
                 const count=Math.min(cols,m.buttons.length-Math.floor(i/cols)*cols)
-                this.button(t,640+(i%cols-(count-1)/2)*(m.cards?263:328),wide?624:546-(rows-1-Math.floor(i/cols))*74,m.cards?244:305,55,fn,i===0&&!wide)
+                this.button(t,640+(i%cols-(count-1)/2)*(four?263:328),wide?624:546-(rows-1-Math.floor(i/cols))*74,four?244:305,55,fn,i===0&&!wide)
             })
         }
         this.mark(m?.selected??0)
@@ -390,7 +391,7 @@ export class Interface {
         this.readout('pause',tr('暂 停','Pause'),1194,54,104)
         this.box(g,1016,54,219,51)
         const memories=(d.memories&1)+((d.memories>>1)&1)+((d.memories>>2)&1)
-        this.readout('count',tr('萤火 ','Glow ')+d.fireflies.length+'/9   '+tr('记忆 ','Echo ')+memories+'/3',1016,54,207,18,gold)
+        this.readout('count',s.drill?tr('练习  ','Practice  ')+(s.drill.frames/60).toFixed(1)+' s':tr('萤火 ','Glow ')+d.fireflies.length+'/9   '+tr('记忆 ','Echo ')+memories+'/3',1016,54,207,18,gold)
         const boss=s.bird||s.stag
         const alive=boss?.life&&boss.phase!=='sleep'&&boss.phase!=='intro'
         if(alive){

@@ -125,8 +125,43 @@ function chooseTrail(id,back){
   [tr('回访岔路','Visit fork'),()=>visit()],
   [tr('换层挑战','Crossings'),challenge],
   [tr('从头重玩','Replay'),()=>enterStory(id)],
+  ...(encounters[id]?[[tr('守卫练习','Practice guardian'),()=>practiceMenu(id,()=>chooseTrail(id,back))]]:[]),
   [tr('返回','Back'),cancel]
  ],c.explore.name[en?1:0],cancel)
+}
+// Drills own a temporary scene. The campaign level, its checkpoint and any
+// active visit remain untouched, even if the OS saves during the fight.
+const drillNames=[['完整对战','Full battle'],['第二阶段','Second form'],['狂暴光潮','Enrage']]
+function drillTime(frames){return (frames/60).toFixed(2)+tr(' 秒',' s')}
+function drillName(id){return encounters[id].row===3?tr('守月之鹿','Moon Keeper'):wardens[storyBook[id][0]][en?1:0]}
+function practiceMenu(id,back){
+ if(!encounters[id]||!data.cleared.includes(id))return
+ const previous=level,score=track,labels={...hud}
+ const pick=()=>{
+  level=previous;tune(score);Object.assign(hud,labels)
+  dialog(drillName(id),tr('随时重试，不改变主线进度。仅记录无辅助最佳用时。','Retry freely. Campaign progress stays put. Only unassisted wins set records.'),[
+   ...drillNames.map((name,tier)=>{
+    const key=id+'-'+tier,best=data.practiceBest[key]
+    const launchDrill=()=>{
+     const trial=encounters[id].row!==3
+     const scene=new Trail()
+     scene.drill={id,tier,key,frames:0,hits:0,pick,retry:launchDrill}
+     scene.create({i:0,cp:0,z:storyBook[id][0],trial})
+    }
+    return [name[en?1:0]+(best?'  ·  '+drillTime(best):''),launchDrill]
+   }),[tr('返回','Back'),back]
+  ],tr('守卫练习','Guardian practice'),back)
+ }
+ pick()
+}
+function practiceResult(s){
+ const {frames,hits,key,id,tier,retry,pick}=s.drill
+ const record=!s.assisted&&frames>0&&(!data.practiceBest[key]||frames<data.practiceBest[key])
+ if(record){data.practiceBest[key]=frames;save()}
+ const title=s.assisted?tr('辅助练习完成','Assisted win'):record?tr('新的最佳用时','Personal best'):tr('练习完成','Practice complete')
+ dialog(title,drillTime(frames)+'   ·   '+(hits?tr('受击 ','Hits taken ')+hits:tr('无伤','No hits')),[
+  [tr('再战一次','Retry'),retry],[tr('选择阶段','Choose phase'),pick]
+ ],drillName(id)+'   ·   '+drillNames[tier][en?1:0],pick)
 }
 function regionMap(s){
  const back=()=>{resume();pause()}
@@ -156,6 +191,13 @@ function resume(){
 function pause(){
  if(state!=='play')return
  const s=level
+ if(s.drill){
+  const d=s.drill
+  return dialog(drillName(d.id),drillTime(d.frames)+tr('  ·  受击 ','  ·  Hits taken ')+d.hits,[
+   [tr('继续练习','Resume'),resume],[tr('重新开始','Retry'),d.retry],
+   [tr('选择阶段','Choose phase'),d.pick],[tr('设置','Options'),()=>options(()=>{resume();pause()})]
+  ],drillNames[d.tier][en?1:0],resume)
+ }
  dialog(tr('暂歇','Paused'),s.area?s.area.name+' · '+s.area.plan.hint[en?1:0]:s.passage?tr('跟随金光换层，在门前按交互键进入','Follow the lights. Miss a jump to retry the last landing.'):s.oriented(hintFor(s)),[
  [tr('继续旅程','Resume'),resume],
  [tr('回到灯旁','Return to Lantern'),()=>{resume();s.revive(true)}],
@@ -219,7 +261,7 @@ const storyBook=Object.fromEntries(Object.entries(routes).map(([id,c]:[string,an
 function stageRoute(z,arena){
  const id=idFor(z),region=storyBook[id][1]
  const theme=regions[region],plan=campaignPlan(z)
- const moon=z===guardian&&(!campaign||data.duel)
+ const moon=z===guardian&&(!campaign||data.duel||!!level?.drill)
  let c:any
  if(arena||moon)c=arena?prologue():moonArena()
  else{
@@ -259,6 +301,12 @@ function campaignRestore(){
  d.checkpoint=d.duel?0:candles[idx]||0
  d.feather=d.cleared.includes('C1-03')||!!d.wingEarned
  d.armorSeen=[4,8].filter(k=>Array.isArray(d.armorSeen)&&d.armorSeen.includes(k))
+ const times={}
+ for(const id of Object.keys(encounters))for(let i=0;i<drillNames.length;i++){
+  const key=id+'-'+i,value=d.practiceBest?.[key]
+  if(Number.isSafeInteger(value)&&value>0&&value<60*60*24*60)times[key]=value
+ }
+ d.practiceBest=times
  d.defeats=fauna.map((_,k)=>{
   const n=d.defeats?.[k]
   return Number.isSafeInteger(n)&&n>=0?Math.min(n,999999):0
@@ -1053,6 +1101,7 @@ function hitEnemy(s,m,power){
  fx(523,212)
 }
 function observe(s,k,rank='normal',persist=true){
+ if(s.drill)return
  const first=!data.seen.includes(k),roles=data.ranksSeen[k]
  if(!first&&roles.includes(rank))return
  if(first){
@@ -1064,6 +1113,7 @@ function observe(s,k,rank='normal',persist=true){
  if(persist)save()
 }
 function recordDefeat(s,m){
+ if(s.drill)return
  observe(s,m.kind,m.rank,false)
  data.defeats[m.kind]=Math.min(999999,data.defeats[m.kind]+1)
  save()
@@ -1143,13 +1193,14 @@ function setupArena(s){
  s.arena=createEncounter(s,{data,roar:row=>host.roar?.(row),recruit,labelPop,hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
   name:s.stag?tr('守月之鹿','Moon Keeper'):wardens[s.z][en?1:0],
   finish:(p,row)=>{
-   if(!row&&!data.feather){
+   if(!s.drill&&!row&&!data.feather){
     data.feather=data.wingEarned=true;save();bell()
     labelPop(s,s.b.center.x,s.b.center.y-40,tr('轻羽觉醒 · 二段跳','Double jump unlocked'),'#ffeda5')
    }
    p.visible=(s.bird||s.stag).aura.visible=false
    tune(s.c.theme.music);hud.clue=''
    s.cam.flash(440,252,225,160);bell()
+   if(s.drill){s.b.stop();s.immune=3;return}
    s.tip(tr('守卫已退 · 前往月门','The moon gate is open'),4100)
   }
  })
@@ -1173,6 +1224,7 @@ function labelPop(s,x,y,msg,col){
 }
 function hurt(s,amount=20){
  if(s.dying||s.immune>0||s.leaving)return
+ if(s.drill)s.drill.hits++
  if(s.assisted)amount=Math.ceil(amount*.64)
  s.hp=Math.max(0,s.hp-amount);s.immune=1.3
  s.stun=.14;s.weak=2.6;s.casting=false;s.buffer=0;s.dashing=0
@@ -1856,6 +1908,8 @@ function folio(page,backToMap){
  dialog(name,tr(hint,english),
   [[tr('上一页','Previous'),()=>folio((page+3)%4,backToMap)],[tr('下一页','Next'),next],[tr('返回选关','Return'),backToMap]],
   tr('守卫图鉴','Guardians')+'   ✦   '+(page+1)+' / 4',backToMap)
+ const id=idFor(z)
+ if(data.cleared.includes(id))menu.buttons.splice(2,0,[tr('守卫练习','Practice'),()=>practiceMenu(id,()=>folio(page,backToMap))])
  menu.portrait=key
 }
 
@@ -1914,7 +1968,7 @@ this.b=new Motion()
   this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
   this.light=glow(this,0,0,128,0xffb133,.53).setDepth(8)
   this.shadow=this.add.ellipse(0,0,60,9,0x021721,.49).setDepth(7)
-  makeMechanisms(this);populate(this);setupMelody(this);setupFight(this);setupArena(this);this.firefly=null;this.finale=this.sunrise=false;if(campaign)placeFirefly(this);this.resetAtLamp()
+  makeMechanisms(this);populate(this);setupMelody(this);setupFight(this);setupArena(this);this.firefly=null;this.finale=this.sunrise=false;if(campaign&&!this.drill)placeFirefly(this);this.resetAtLamp()
   ui('play')
 hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.renderHero(0)
@@ -2133,7 +2187,11 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  resetAtLamp(){
   this.clearDebris()
   const p=this.c.path[this.cp],x=this.cp?p.x+p.w/2:135
-  this.b.reset(x,p.y-25);this.b.setAllowGravity(true)
+  if(this.drill){this.drill.frames=this.drill.hits=0;this.trialWon=false}
+  // Enter on the stable section, clear of the moving moon bridge seams.
+  if(this.drill)this.b.reset(this.trial?700:315,this.trial?448:522)
+  else this.b.reset(x,p.y-25)
+  this.b.setAllowGravity(true)
   this.routeCue=null;this.doorReady=false
   this.setSection()
   Object.assign(this,{stun:0,flap:0,control:0,weak:0,recovery:0,jumpCD:0,coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
@@ -2142,7 +2200,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.hero.visible=true;this.light.visible=true;this.lastStride=null;this.reaction=0;this.hero.actionFrame=-1
  }
  revive(manual=false){
-  if(this.openingDoor)return
+  if(this.openingDoor||this.drill&&this.trialWon)return
   this.awaitHook=false
   if(this.area){this.area.reset();return}
   if(this.passage){this.passage.reset(this.b);return}
@@ -2383,7 +2441,12 @@ function language(){
  if(level)level.tip(hintFor(level))
 }
 if(readBlocked)loadWarning()
-function start(){enterStory(data.active===0?data.stage:'C1-01',data.active===0?data.checkpoint:0,!!data.duel)}
+function start(){
+ // Index zero is a real lamp on C1-04 and C3-03. Resume the validated
+ // session directly rather than treating a zero checkpoint as a new run.
+ if(data.active===0)launch(0,data.checkpoint,true,!!data.duel)
+ else enterStory('C1-01')
+}
 function controls(){
  dialog(tr('操作指南','Controls'),touch?tr('拖动摇杆移动，轻触羽翼小跳，长按高跳。靠近门点进门。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to hop, hold for height. Tap Enter at doors. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，轻点空格小跳，长按高跳。门前按 F 进入。Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Tap Space to hop, hold for height or glide. F enters doors. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
  [[tr('返回','Return'),toHome]],profileTitle(),toHome)
@@ -2406,6 +2469,15 @@ return {
  step(){
   if(state!=='play')return
   const s=level
+  if(s.drill){
+   const boss=s.bird||s.stag
+   if(s.trialWon){
+    s.advance(1000/60);s.arena.step(1/60)
+    if(!boss.departure)practiceResult(s)
+    return
+   }
+   if(!s.dying&&boss.phase==='fight')s.drill.frames++
+  }
   if(s.awaitHook){
    if(!held.hook)return
    s.awaitHook=false
