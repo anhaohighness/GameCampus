@@ -200,6 +200,10 @@ export class Passage extends Stage {
     private lineTime=0
     private launchX=0
     private loose=false
+    feedback=''
+    feedbackTime=0
+    healed=0
+    private bladeContact=false
     private beast?:Actor
     private decoy?:Actor
     get crossing(){return this.turn.bridges.includes(this.index)}
@@ -230,6 +234,18 @@ export class Passage extends Stage {
         const r=Math.hypot(dx,216)*(1-u)+246*u
         b.reset(pivot.x+Math.sin(angle)*r,pivot.y+Math.cos(angle)*r)
         return true
+    }
+    // The final two jumps in the tide basin descend over 300 px.
+    // Start below both landings so a correct descent stays above the surface.
+    private waterline(){return Math.max(this.tiles[this.index].y,this.target.y)+175-this.dwell*88}
+    private hunterX=0
+    private approach(){
+        const d=Math.sign(this.center(this.index+1)-this.center(this.index))
+        return {x:this.hunterX,y:this.tiles[this.index].y-38,d}
+    }
+    private respond(event:string,reduced:boolean){
+        this.feedback=event;this.feedbackTime=event==='dew'?.8:1.15
+        if(!reduced&&event!=='dew')this.cam.shake(95,.003)
     }
     private mechanics(b:any,reduced:boolean){
         const m=this.mode,g=this.lights,x=this.center(this.index),y=this.tiles[this.index].y
@@ -269,14 +285,20 @@ export class Passage extends Stage {
             }
         }
         if(m==='flood'&&this.index){
-            const water=y+175-this.dwell*88
+            const water=this.waterline()
             g.fillStyle(0x237cb5,.65).fillRect(0,water,1280,720)
             for(let j=0;j<32;j++)g.fillStyle(0x74f5fd,.75).fillEllipse(20+j*40,water+4*Math.sin(j+t*4),43,9)
         }
         if(m==='pursuit'&&this.beast){
-            const d=Math.sign(z-x)
-            this.beast.setPosition(x-d*(590-this.dwell*333),y-38+Math.sin(t*8)*13).setFlipX(d>0)
+            const hunter=this.approach()
+            this.beast.setPosition(hunter.x,hunter.y+Math.sin(t*8)*5).setFlipX(hunter.d>0)
             this.beast.pose=this.dwell>1.2?2:1
+            this.beast.actionFrame=this.dwell<1.2?1:this.dwell<1.46?8:10
+            if(this.dwell>1.1){
+                const jaw=hunter.x+hunter.d*72
+                g.lineStyle(3,0xff8359).strokeCircle(jaw,hunter.y,21)
+                g.lineBetween(jaw-hunter.d*8,hunter.y-7,jaw+hunter.d*8,hunter.y).lineBetween(jaw+hunter.d*8,hunter.y,jaw-hunter.d*8,hunter.y+7)
+            }
         }
         if(m==='gust'||m==='shaft'){
             const up=m==='gust',mid=(x+z)/2,dy=up?-1:1
@@ -327,6 +349,7 @@ export class Passage extends Stage {
     }
     reset(b:any){
         this.clearDebris()
+        this.feedback='';this.feedbackTime=this.weak=0;this.bladeContact=false
         this.dwell=this.lineTime=0;this.loose=false
         const a=this.tiles[this.index]
         b.reset(a.x+a.w/2,a.y-24)
@@ -338,6 +361,7 @@ export class Passage extends Stage {
         this.paint(b,true)
     }
     private refresh(){
+        if(this.beast&&!this.atExit)this.hunterX=this.center(this.index)-this.approach().d*590
         this.tiles.forEach((l,i)=>{
             const ahead=i-this.index
             l.land.setAngle(0).clearTint()
@@ -354,6 +378,11 @@ export class Passage extends Stage {
         gait(this,this.hero,b,t,1/60,this.face,reduced)
         const g=this.lights.clear(),a=this.tiles[this.index]
         this.mechanics(b,reduced)
+        if(this.feedbackTime>.55){
+            const dew=this.feedback==='dew',color=dew?0x70ffbf:0xff825a
+            const k=Math.min(1,(this.feedbackTime-.55)*3)
+            g.lineStyle(3,color,.86*k).strokeCircle(x,y,reduced?39:39+(1-k)*18)
+        }
         const tx=to.x+to.w/2,ty=to.y-50,ax=a.x+a.w/2,ay=a.y-48
         if(this.fragile()&&a.enabled)drawFracture(g,a,Math.min(1,this.crack*2))
         if(!this.atExit&&this.index+1<this.tiles.length-1&&this.mode==='collapse')drawFracture(g,to,0)
@@ -388,6 +417,7 @@ export class Passage extends Stage {
     step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any,enter=false,hook=false){
         const dt=1/60
         this.age+=dt;this.advance(1000/60);tickBody(this,dt)
+        this.feedbackTime=Math.max(0,this.feedbackTime-dt)
         const here=this.tiles[this.index]
         const m=this.mode
         if(!this.atExit){
@@ -408,9 +438,16 @@ export class Passage extends Stage {
             if(m==='gust'&&b.velocity.y<0&&Math.abs(b.center.x-(this.center(this.index)+this.center(this.index+1))/2)<65)
                 b.velocity.y-=dt*(320+Math.sin(this.age*4)*150)
             if(m==='shaft'&&hold&&b.velocity.y>305)b.setVelocityY(305)
-            if((m==='flood'&&this.dwell>1.6&&b.bottom>here.y+175-this.dwell*88)||
-               (m==='pursuit'&&this.dwell>1.78&&Math.abs(b.bottom-here.y)<85)){
-                this.reset(b);return false
+            if(this.index&&m==='flood'&&b.bottom>=this.waterline()){
+                this.reset(b);this.respond('flood',reduced);return false
+            }
+            if(this.index&&m==='pursuit'){
+                const delta=b.center.x-this.hunterX
+                this.hunterX+=Math.sign(delta)*Math.min(Math.abs(delta),333*dt)
+                const h=this.approach()
+                if(Math.abs(b.center.x-h.x)<91&&Math.abs(b.center.y-h.y)<69){
+                    this.reset(b);this.respond('pursuit',reduced);return false
+                }
             }
         }
         if(this.fragile()&&b.support===here&&!this.crack)this.crack=.001
@@ -422,18 +459,26 @@ export class Passage extends Stage {
         b.step(1280,this.tiles)
         if(this.cache()&&Math.hypot(here.x+here.w/2-b.center.x,here.y-48-b.center.y)<50){
             this.reward.add(this.index);chime()
-            if(owner)owner.hp=Math.min(owner.maxHP,owner.hp+12)
+            if(owner&&owner.hp<owner.maxHP){
+                const gain=Math.min(12,owner.maxHP-owner.hp)
+                owner.hp+=gain;this.respond('dew',reduced);this.healed=gain
+            }
         }
-        if(this.saw()&&Math.abs(this.bladeX()-b.center.x)<23&&Math.abs(here.y-b.bottom)<27){
+        const touching=this.saw()&&Math.abs(this.bladeX()-b.center.x)<23&&Math.abs(here.y-b.bottom)<27
+        if(touching&&!this.bladeContact&&!this.weak){
             this.weak=.65;b.velocity.x*=.68
+            this.respond('thorn',reduced)
         }
+        this.bladeContact=touching
         if(!this.atExit&&b.support===this.target){
             this.dwell=this.lineTime=0;this.loose=false;this.crack=0;chime()
             this.index++
             this.refresh()
         }
         if(b.bottom>Math.max(this.tiles[this.index].y,this.target.y)+128){
+            const broken=this.fragile()&&!here.enabled
             this.reset(b)
+            if(broken)this.respond('collapse',reduced)
             return false
         }
         if(this.atExit&&b.support===this.target){

@@ -495,6 +495,13 @@ export class Interface {
     private passageCue(p:any,tr:any){
         if(p.atExit)return ''
         if(p.crossing)return p.lineReady?tr('松开牵丝','Release thread'):tr('站稳后按住牵丝，星环变青再放','Hold tether on the ledge. Release on cyan.')
+        if(p.feedbackTime>0){
+            if(p.feedback==='dew')return tr('露心  +','Dew  +')+p.healed
+            if(p.feedback==='thorn')return tr('擦伤 · 跃过橙色刺轮','Grazed · Jump the orange saw')
+            if(p.feedback==='pursuit')return tr('被追上了 · 看到红圈就起跳','Caught · Jump when the red ring appears')
+            if(p.feedback==='flood')return tr('被水淹没 · 别停在低处','Flooded · Keep climbing')
+            if(p.feedback==='collapse')return tr('裂台已碎 · 落地后立即起跳','Broken ledge · Jump as you land')
+        }
         if(p.index)return ''
         const cues={
             gust:['借风跃起','Ride the gust'],gear:['看准齿轮上的落点','Land on the moving gear'],

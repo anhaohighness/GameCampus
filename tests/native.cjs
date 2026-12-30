@@ -308,6 +308,37 @@ async function run(){
  await checkFauna()
  const {bladeStatus}=await import(moduleURL(compile('Stage')))
  const {Motion}=await import(moduleURL(compile('Motion')))
+ const {Passage}=await import(moduleURL(compile('Stage')))
+ for(const direction of [-1,1])for(const reduced of [false,true]){
+  for(const mode of ['pursuit','thorn','flood','collapse']){
+   const p=new Passage({mode,lamp:1,bridges:[],rest:3,path:[[640-direction*320,500],[640,500],[640+direction*320,410]]},'forest',4,.385,0)
+   const b=new Motion()
+   p.index=1;p.reset(b)
+   const step=()=>p.step(b,0,false,true,reduced,()=>{})
+   if(mode==='pursuit'){
+    const start=p.beast.x
+    assert.equal(start,640-direction*590)
+    for(let n=0;n<80;n++)step()
+    assert(Math.abs(p.beast.x-start-direction*444)<.001)
+    assert(!p.feedback)
+    // Clear its jaws vertically, then test contact at the same horizontal position.
+    b.reset(640-direction*66,350);step()
+    assert(!p.feedback)
+    b.reset(640-direction*66,476);step()
+    assert.equal(p.beast.x,start)
+   }else{
+    for(let n=0;n<135&&!p.feedback;n++)step()
+   }
+   assert.equal(p.feedback,mode);assert.equal(p.index,1)
+   if(reduced)assert.equal(p.cam.rumble,0)
+   else assert(p.cam.rumble>0)
+   if(mode==='thorn'){
+    const wait=p.feedbackTime
+    step();assert(p.feedbackTime<wait&&p.weak>0)
+   }
+  }
+ }
+ console.log('OK left/right pursuit, saw, flood and broken landing feedback with reduced motion on/off')
  const height=frames=>{
   const b=new Motion();b.reset(100,500);b.leap(false)
   let top=500
