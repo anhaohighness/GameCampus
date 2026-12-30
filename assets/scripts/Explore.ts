@@ -1,4 +1,4 @@
-import { grade, fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
+import { ranked, coordinate, braced, stagger, fauna, resetEnemy, stepEnemy, scatter } from './Fauna'
 import { Stage, woodDoor, gait, tickBody, flurry } from './Stage'
 
 // Rooms use the same Motion body and one-way surfaces as the main trail.
@@ -27,10 +27,11 @@ export class Explore extends Stage {
         this.height=Math.max(...this.tiles.map(l=>l.y))+200
         this.ink=this.add.graphics().setDepth(6)
         this.hero=this.add.image(0,0,'m0').setOrigin(.5,.835).setDepth(10)
-        for(const [i,kind] of plan.foes||[]){
-            const l=this.tiles[i],f=fauna[kind],x=l.cx,y=l.y-f[4]
-            const img=this.add.image(x,y,'fauna').setDepth(8).setDisplaySize(f[5],f[6])
-            this.enemies.push({i,img,kind,l,x,y,...grade(s.c.tier,.91)})
+        for(const [i,kind,rank] of plan.foes||[]){
+            const stats=ranked(s.c.tier,.91,rank)
+            const l=this.tiles[i],f=fauna[kind],x=l.cx,y=l.y-f[4]*stats.size
+            const img=this.add.image(x,y,stats.knight?'knights':'fauna').setDepth(8).setDisplaySize(f[5],f[6])
+            this.enemies.push({i,img,kind,l,x,y,...stats})
         }
         if(!this.tiles[run.at])run.at=0
         this.reset()
@@ -47,7 +48,7 @@ export class Explore extends Stage {
         const b=this.s.b,l=this.tiles[this.run.at]
         b.reset(l.cx,l.y-24);b.setAllowGravity(true)
         this.face=l.cx>this.width/2?-1:1
-        this.grace=.1;this.buffer=this.dash=0;this.extra=this.ready=true
+        this.charge=this.slash=this.recovery=this.swing=0;this.grace=.1;this.buffer=this.dash=0;this.extra=this.ready=true
         this.doorReady=false;this.riding=null;this.lock=0
         this.focus(true);this.paint()
     }
@@ -208,19 +209,58 @@ export class Explore extends Stage {
         }
         if(!this.hint&&l.role==='exit')this.hint=right?tr('走到右侧门前','Reach the right door'):tr('走到左侧门前','Reach the left door')
     }
-    fight(dt:number){
+    fight(dt:number,bounce=false){
         const s=this.s,b=s.b,g=this.ink,x=b.center.x,y=b.center.y
+        coordinate(this.enemies)
         for(const m of this.enemies){
             if(m.dead)continue
             const {l,img,kind}=m
             if(Math.abs(x-l.cx)>680||Math.abs(y-l.y)>440){
-                if(m.phase!=='watch')resetEnemy(m)
+                if(m.phase!=='watch'){const hp=m.hp;resetEnemy(m);m.hp=hp}
                 continue
             }
             this.ctx.observe(s,kind)
-            if(this.slash>0&&Math.abs(m.px-x)<155&&Math.abs(m.py-y)<99){
-                scatter(this,img,x,kind,this.ctx.data.reduced)
-                m.dead=true;img.visible=false;m.bolts=[];this.ctx.fx(680,300);this.cam.shake(90,.003);continue
+            if(m.knight&&!this.ctx.data.armorSeen.includes(kind)){
+                this.ctx.data.armorSeen.push(kind);this.ctx.save()
+            }
+            if(m.badge&&!m.warned&&Math.abs(x-m.px)<355){
+                m.warned=true
+                const cues={elite:['精英 · 受击后迅速恢复','Elite · Short stagger'],knight:['重甲 · 绕到身后蓄力','Guard · Charge from behind'],
+                    swift:['迅捷 · 尽早闪避','Scout · Dodge early'],lord:['领主 · 打断它让同伴减速','Leader · Stagger to stop rally'],
+                    mutant:['异化 · 留意反击飞弹','Mutant · Dodge the return shot']}
+                const words=cues[m.rank];this.say(this.ctx.tr(words[0],words[1]))
+            }
+            const dx=m.px-x,dy=m.py-y,near=Math.hypot(dx,dy)<46*m.size
+            const strike=this.slash>0&&m.lastSwing!==this.swing&&dx*this.face>=-30&&Math.abs(dx)<(this.heavy?204:126)&&Math.abs(dy)<99
+            const impact=near&&!m.touchLock&&(this.dash>0||b.velocity.y>50&&dy>12)
+            const counter=this.slash>0&&!this.heavy&&m.lastSwing!==this.swing&&m.bolts.some(p=>
+                (p.x-x)*this.face>0&&p.vx*this.face<0&&Math.hypot(p.x-x,p.y-y)<120)
+            if(strike||impact||counter){
+                if(impact){
+                    m.touchLock=.38
+                    if(this.dash<=0&&(bounce||m.knight))b.setVelocityY(-480)
+                }
+                if(strike||counter)m.lastSwing=this.swing
+                const rear=dx*m.face>0
+                if(m.knight&&!counter&&(!strike||!rear&&!this.heavy&&braced(m))){
+                    m.guardFlash=.18;this.ctx.fx(1070,384)
+                }else{
+                    const bonus=m.phase==='rest'&&m.timer>.18
+                    const power=counter?10:strike?this.heavy?(rear&&m.knight?29:15)+(bonus?6:0):5+(bonus?4:0):12
+                    m.hp=Math.max(0,m.hp-power)
+                    if(this.heavy&&strike)this.recovery=Math.max(this.recovery,1.48)
+                    this.ctx.fx(523,212);this.cam.shake(90,.003)
+                    if(!m.hp){
+                        scatter(this,img,x,kind,this.ctx.data.reduced)
+                        m.dead=true;img.visible=false;m.bolts=[]
+                        if(m.knight||m.rank==='lord'){
+                            s.hp=s.maxHP;this.weak=this.stun=this.cool=this.jumpCD=0
+                            this.say(this.ctx.tr('铠甲碎裂 · 生命已回满','Armor broken · Full health'))
+                        }
+                        continue
+                    }
+                    stagger(m,x)
+                }
             }
             const contact=stepEnemy(m,b,g,this.age,dt,()=>this.hit(m.power),shot=>
                 this.tiles.some(t=>t.role==='root'&&Math.abs(shot.x-t.cx)<22&&Math.abs(shot.y-t.y)<80)
@@ -230,7 +270,7 @@ export class Explore extends Stage {
     }
     hit(amount=15){
         if(this.lock>0||this.dash>0)return
-        this.stun=.14;this.weak=2.6;this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-amount)
+        this.charge=0;this.slash=0;this.stun=.14;this.weak=2.6;this.lock=1.2;this.s.hp=Math.max(0,this.s.hp-amount)
         this.cam.shake(120,.004);this.ctx.fx(231,72)
         if(!this.s.hp){
             this.fading=.82;this.hero.visible=false
@@ -247,7 +287,12 @@ export class Explore extends Stage {
             if((this.fading-=dt)<=0){this.s.hp=this.s.maxHP;this.reset();this.hero.visible=true;this.lock=2}
             return
         }
-        if(this.stun>0){b.step(this.width,this.tiles);b.velocity.x*=.8;this.paint();return}
+        if(this.stun>0){
+            b.step(this.width,this.tiles)
+            if(b.support)this.land(b.support)
+            if(pressed.jump&&this.stun<=.1)this.buffer=.12
+            b.velocity.x*=.8;this.paint();return
+        }
         if(this.riding)this.transport()
         else{
             b.step(this.width,this.tiles)
@@ -273,14 +318,19 @@ export class Explore extends Stage {
                 this.buffer=this.grace=0;b.leap(second)
                 this.ctx.fx(360,730,.14,.025)
             }
-            if(pressed.pulse&&!this.riding&&!this.recovery){this.slash=.25;this.recovery=.46;this.ctx.fx(750,260,.12)}
+            if(pressed.pulse&&!this.riding&&!this.recovery)this.charge=dt
+            else if(this.charge&&held.pulse)this.charge+=dt
+            if(this.charge&&!held.pulse){
+                this.heavy=this.charge>=.32;this.charge=0;this.swing++
+                this.slash=.21;this.recovery=this.heavy?.86:.46;this.ctx.fx(750,260,.12)
+            }
             if(this.tier&&pressed.dash&&this.ready&&!this.cool&&!this.recovery&&this.dash<=0){this.ready=false;this.cool=.88;this.dash=.17}
             if(this.dash>0){b.velocity.x=this.face*730;b.velocity.y=0}
             else b.velocity.x+=Math.max(-48,Math.min(48,dir*365-b.velocity.x))
             if(this.tier===2&&held.jump&&b.velocity.y>105)b.velocity.y=105
         }
         this.focus();this.paint()
-        if(!this.riding){this.devices(held,pressed);this.fight(dt)}
+        if(!this.riding){this.devices(held,pressed);this.fight(dt,held.jump)}
     }
     // A raised root marks the exact strip where flower seeds stop.
     private root(g:any,x:number,y:number){
@@ -316,6 +366,10 @@ export class Explore extends Stage {
         this.hero.pose=this.slash>0?26+Math.min(7,Math.floor((.25-this.slash)*32)):-1
         this.hero.setAngle(0)
         if(this.slash<=0||this.stun>0)gait(this,this.hero,b,this.age,1/60,this.face,data.reduced)
+        if(this.charge){
+            this.hero.actionFrame=-1;this.hero.pose=this.charge>=.32?27:26
+            g.lineStyle(2,this.charge>=.32?0xffdd71:0x9deefa).strokeCircle(x,y-35,49)
+        }
         this.hero.setTint(this.lock>0?0xffb49a:0xffffff)
         const a=this.tiles[p.lift[0]],d=this.tiles[p.lift[1]]
         if(p.wind){

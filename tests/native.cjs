@@ -97,7 +97,22 @@ async function checkFauna(){
   s.gliding=true;assert.equal(play(50,100,false),8)
   s.stun=.1;assert.equal(play(0,0,true),-65)
  }
- const {knightBase,knightFrames,grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const {ranked,coordinate,knightBase,knightFrames,grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
+ const classes=new Set(),allKinds=new Set()
+ for(const c of Object.values(routes)){
+  assert(c.explore.foes.length>0)
+  for(const [i,k,rank='normal'] of c.explore.foes){
+   const [x,y,w,role]=c.explore.tiles[i]
+   assert(!role&&!c.explore.lift.includes(i))
+   if(rank==='knight')assert([4,8].includes(k))
+   classes.add(rank);allKinds.add(k)
+  }
+ }
+ assert.equal(classes.size,6);assert.equal(allKinds.size,10)
+ const chief={...ranked(2,1,'lord'),px:0,py:0,phase:'mark',timer:1,span:1}
+ const ally={...ranked(2,1),px:300,py:0}
+ coordinate([chief,ally]);assert(ally.wait&&ally.rally&&ally.speed>ally.baseSpeed)
+ chief.dead=true;coordinate([chief,ally]);assert(!ally.wait&&!ally.rally&&ally.speed===ally.baseSpeed)
  const ranks=[0,1,2].map(tier=>grade(tier,1))
  for(const i of [1,2]){
   const elite=grade(i,1,true)

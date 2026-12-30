@@ -48,6 +48,29 @@ export function scatter(stage,img,sourceX,k=-1,reduced=false){
  }
 }
 
+// Ranks change the counterplay. Gold leaders accelerate allies, violet
+// mutants retaliate on stagger, green scouts close their openings early.
+const ranks={
+ normal:[1,0,1,0],elite:[2.5,2,1.06,0xff8e58],swift:[1.5,0,1.22,0x79ffb2],
+ knight:[6,5,1,0x90e9ff],lord:[10,6,.93,0xffd05c],mutant:[4,3,1,0xcd88ff]
+}
+export function ranked(tier,speed,rank='normal'){
+ const [life,extra,pace,badge]=ranks[rank]
+ const base=grade(tier,speed,rank==='knight')
+ const hp=Math.round((10+tier*4)*life)
+ return {...base,rank,badge,hp,maxHp:hp,power:7+tier*3+extra,
+  size:rank==='lord'?1.32:base.size,speed:base.speed*pace,baseSpeed:base.speed*pace}
+}
+export function coordinate(pack){
+ for(const m of pack){
+  if(m.dead||m.gone)continue
+  const near=pack.filter(n=>n!==m&&!n.dead&&!n.gone&&Math.hypot(n.px-m.px,n.py-m.py)<470)
+  m.rally=near.some(n=>n.rank==='lord'&&n.phase!=='hurt')
+  m.baseSpeed??=m.speed
+  m.speed=m.baseSpeed*(m.rally?1.13:1)
+  m.wait=near.some(n=>['mark','read','chain'].includes(n.phase)&&n.span-n.timer<.32)
+ }
+}
 export function grade(tier:number,speed:number,knight=false){
  const maxHp=(10+tier*4)*(knight?6:1)
  return {knight,maxHp,hp:maxHp,power:7+tier*3+(knight?5:0),speed:speed*(1+tier*.08),size:knight?1.5:1}
@@ -82,7 +105,7 @@ function animateKnight(m,t,angle){
  knightPose(m.img,k,pose,m.face,m.px,m.py,k===4&&pose===3?0:angle)
 }
 export function resetEnemy(m){
- m.hp=m.maxHp;m.touchLock=0
+ m.hp=m.maxHp;m.touchLock=0;m.lastSwing=-1;m.wait=false
  Object.assign(m,{px:m.x,py:m.y,face:-1,phase:'watch',timer:0,span:1,bolts:[],wounded:false,move:'',usedSpecial:false,guardFlash:0})
  m.img.clearTint().setPosition(m.x,m.y).setAngle(0).setFlipX(false)
  if(m.knight)knightPose(m.img,m.kind,0,m.face,m.x,m.y)
@@ -98,7 +121,8 @@ export function braced(m){
 export function stagger(m,sourceX){
  m.move='';m.wounded=true;m.face=facing(sourceX-m.px,m.face)
  m.bolts=[]
- enter(m,'hurt',.38)
+ enter(m,'hurt',m.rank==='elite'?.23:.38)
+ if(m.rank==='mutant')fire(m,m.face>0?-.5:Math.PI+.5,220)
 }
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
 const range=[151,206,405,204,236,277,283,185,238,438]
@@ -292,7 +316,7 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
    m.face=facing(x-m.px,m.face)
    m.py=m.y+(f[4]>100?14*Math.sin(t*3+m.i):0)
    squash=.03*Math.sin(t*4+m.i)
-   if(d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
+   if(!m.wait&&d<([2,9].includes(k)?510:k===5?218:348)&&Math.abs(y-m.py)<275){
     const move=selectMove(m,b)
     if(move){
      m.x0=m.px;m.y0=m.py
@@ -405,7 +429,16 @@ export function stepEnemy(m,b,g,t,dt,damage,blocked?:(p:any)=>boolean){
     g.lineStyle(r,m.guardFlash>0?0xffffff:0x90e9ff,.95).lineBetween(u,v-33,u+10*m.face,v).lineBetween(u+10*m.face,v,u,v+33)
    }
   }
-  else animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(1+squash*.5),f[6]*(1-squash),angle)
+  else animate(m.img,k,m.face,m.phase,t+m.i,m.px,m.py+squash*f[6]/2,f[5]*(m.size||1)*(1+squash*.5),f[6]*(m.size||1)*(1-squash),angle)
+  if(m.badge||m.rally){
+   const v=m.img.y-m.img.displayHeight/2-28
+   const n=m.rank==='lord'?3:m.rally?2:1
+   for(let i=0;i<n;i++){
+    const u=m.px+(i-(n-1)/2)*13
+    g.fillStyle(0x0b1325,.93).fillCircle(u,v,8)
+    g.fillStyle(m.rally?0xffd05c:m.badge).fillTriangle(u-6,v+3,u,v-5,u+6,v+3)
+   }
+  }
   if(m.hp<m.maxHp||m.knight){
    const y=m.img.y-m.img.displayHeight/2-13
    for(let i=0;i<6;i++)g.fillStyle(i<m.hp/m.maxHp*6?0xffc560:0x344971).fillCircle(m.px-20+i*8,y,3)
