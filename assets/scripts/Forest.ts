@@ -68,6 +68,7 @@ export function makePoses(atlas:SpriteFrame,boxes=frames){
     })
 }
 export class Forest {
+    private actions:SpriteFrame[]
     private poses:SpriteFrame[]
     private slices=new Map<string,SpriteFrame[]>()
     private fragment(key:string,index:number){
@@ -107,6 +108,12 @@ export class Forest {
                 [9,964,280,264],[327,954,274,278],[642,950,273,278],[952,959,278,269]
             ]),
             ...makePoses(art.get('knights')!,knightFrames)
+        ]
+        this.actions=[
+            ...makePoses(art.get('ashAct')!,[[36,91,248,187],[342,47,265,231],[654,40,270,239],[955,33,288,246],[55,390,196,185],[352,370,225,206],[642,365,270,211],[952,354,286,222],[20,688,274,184],[331,672,278,199],[629,659,291,212],[954,677,288,198],[40,976,241,224],[337,977,259,217],[644,1016,270,182],[952,1054,283,143]]),
+            ...makePoses(art.get('tideAct')!,[[41,123,242,144],[336,97,263,171],[642,76,271,191],[955,28,268,239],[48,403,228,165],[344,373,246,194],[626,370,287,198],[949,366,283,201],[26,700,259,176],[341,652,242,226],[602,690,315,183],[942,706,294,164],[31,985,256,211],[324,995,279,201],[641,1029,269,160],[963,1051,259,140]]),
+            ...makePoses(art.get('iceAct')!,[[50,93,230,156],[343,71,249,187],[641,65,262,192],[941,50,282,210],[54,398,219,158],[361,378,219,179],[643,369,262,201],[953,350,273,232],[30,712,257,164],[340,685,247,190],[618,685,294,191],[953,703,270,170],[36,986,250,201],[343,1001,251,176],[645,1024,264,147],[952,1050,273,120]]),
+            ...makePoses(art.get('moonAct')!,[[41,72,233,210],[345,39,246,243],[653,33,258,256],[956,13,277,280],[43,365,224,207],[339,345,255,243],[645,336,268,262],[957,325,281,276],[32,641,256,268],[329,645,267,259],[627,651,300,247],[952,660,294,233],[33,957,258,269],[337,969,264,258],[642,983,274,232],[962,1020,268,179]]),
         ]
         art.set('knight4',this.poses[knightBase])
         art.set('knight8',this.poses[knightBase+6])
@@ -195,13 +202,16 @@ export class Forest {
             const ui=n.getComponent(UITransform)!
             if(a.kind==='image'){
                 const sp=n.getComponent(Sprite)!
-                const frame=a.slice>=0?this.fragment(a.texture,a.slice):a.pose>=0?this.poses[a.pose]:this.art.get(a.texture)
+                const frame=a.actionFrame>=0?this.actions[a.actionFrame]:a.slice>=0?this.fragment(a.texture,a.slice):a.pose>=0?this.poses[a.pose]:this.art.get(a.texture)
                 if(!frame){n.active=false;continue}
                 if(sp.spriteFrame!==frame){
                     sp.spriteFrame=frame
                     sp.type=a.slice<0&&a.texture.startsWith('ledge')?Sprite.Type.SLICED:Sprite.Type.SIMPLE
                 }
-                if(ui.width!==a.width||ui.height!==a.height)ui.setContentSize(a.width,a.height)
+                // Keep the body anchor and source aspect ratio as limbs open.
+                const h=a.actionFrame>=0?a.displayWidth*frame.rect.height/frame.rect.width/a.scaleY:a.height
+                if(ui.width!==a.width||ui.height!==h)ui.setContentSize(a.width,h)
+                if(a.actionFrame>=0&&a.oy!==.5)n.setPosition(x-640,360-a.y+c.scrollY*a.scroll+(1-a.oy)*(h-a.height)*a.scaleY)
                 ui.setAnchorPoint(a.ox,1-a.oy)
                 sp.color=tint(a.tint,a.alpha)
                 n.setScale(a.scaleX*(a.flipX?-1:1),a.scaleY*(a.flipY?-1:1),1)

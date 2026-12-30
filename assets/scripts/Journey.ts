@@ -877,7 +877,7 @@ function perform(s,a,row,pose,face){
   p.angle*=.44
  }
  if(row===3)p.oy=.51
- if(row===0&&pose===3)p.oy=1-(473-p.y)/p.displayHeight
+ if(row===0&&pose===3&&a.mode==='rest')p.oy=1-(473-p.y)/p.displayHeight
  else if(row===0)p.oy=.5
  if(data.reduced)p.angle=0
  // Sparks converge before the hit. Short, directional speed lines follow release.
@@ -1031,7 +1031,7 @@ function setupArena(s){
  const row=encounters[s.c.stageID].row
  if(row===1||row===3)for(const x of row===1?[568,1215]:[119,563,1240,1510])
   s.winds.push({left:x-61,right:x+61,high:242,active:false})
- s.arena=createEncounter(s,{data,recruit,labelPop,hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
+ s.arena=createEncounter(s,{data,roar:row=>host.roar?.(row),recruit,labelPop,hurt,impact,burst,tune,perform,tr,fx,observe:k=>observe(s,k),
   name:s.stag?tr('守月之鹿','Moon Keeper'):wardens[s.z][en?1:0],
   finish:(p,row)=>{
    if(!row&&!data.feather){

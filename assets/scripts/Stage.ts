@@ -1,7 +1,7 @@
 // Gameplay records visual state independently from the native renderer. A stage owns
 // its drawables and timers so switching stages also cancels pending effects.
 export class Actor {
-    pose=-1; hinge=0; swingY=0; slice=-1
+    pose=-1; actionFrame=-1; hinge=0; swingY=0; slice=-1
     visible=true; dead=false; alpha=1; depth=0; scroll=1; tint=0xffffff
     ox=.5; oy=.5; flipX=false; flipY=false; angle=0; scaleX=1; scaleY=1
     width=1; height=1; additive=false; text=''; font=18; color='#ffffff'

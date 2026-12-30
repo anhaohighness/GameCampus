@@ -1,3 +1,29 @@
+// Pose is the combat tell. actionFrame selects an independent drawing without
+// affecting collisions, line of sight or the timing of damage.
+const clips={
+ idle:[0,1,1,1,0,0],travel:[1,2,3,2,1,0,0,1],
+ roar:[0,0,1,2,3,3,2,1],strike:[8,9,10,10,11,8],
+ cast:[8,8,9,9,10,10,11,8],summon:[4,5,6,7,7,6,5,4],
+ special:[4,5,6,8,9,9,10,10,11,7,6,8],hurt:[12,13,13,14,0],
+ change:[0,4,4,5,5,6,7,7,7,6,6,7],rage:[4,5,6,7,3,7,3,7],
+ defeat:[12,12,13,13,14,14,14,15,15,15,15,15]
+}
+function drawAction(img,row,seq,progress){
+ const i=seq[Math.max(0,Math.min(seq.length-1,Math.floor(progress*seq.length)))]
+ img.actionFrame=row*16+i
+}
+function guardianAction(a,row,p,u){
+ if(a.phase==='intro')drawAction(p,row,clips.roar,u)
+ else if(a.phase==='shift')drawAction(p,row,a.tier===2?clips.rage:clips.change,u)
+ else if(a.mode==='recoil')drawAction(p,row,clips.hurt,u)
+ else if(a.special)drawAction(p,row,clips.special,u)
+ else if(a.mode==='summon')drawAction(p,row,clips.summon,u)
+ else if(a.mode==='rest')drawAction(p,row,clips.idle,u)
+ else if(a.mode==='roam')drawAction(p,row,clips.travel,u)
+ else if(a.pose===2)drawAction(p,row,clips.strike,a.poseAge/.38)
+ else if(a.pose===1)drawAction(p,row,clips.cast,Math.min(.48,a.poseAge/.96))
+ else p.actionFrame=-1
+}
 import { animate, facing, scatter } from './Fauna'
 // One clock per hostile action. All positions are world coordinates at 60 Hz.
 // The schedule is deterministic so retries can be learned and replayed.
@@ -203,7 +229,7 @@ export function createEncounter(s,h){
    for(const [i,l] of platforms.entries())move(i,l.base,moon&&i>=2&&i<wings)
    const img=s.add.image(p.x,p.y,'guardians').setDepth(8).setOrigin(p.ox,p.oy)
     .setDisplaySize(p.displayWidth,p.displayHeight).setFlipX(p.flipX)
-   img.pose=row*4+3
+   img.pose=row*4+3;drawAction(img,row,clips.defeat,0)
    a.departure={img,elapsed:0,x:p.x,y:p.y,dir:a.facing||1}
    if(!h.data.reduced)s.cam.wave(p.x,p.y,.041)
    h.fx([260,108,480,330][row],65,.65,.046)
@@ -654,8 +680,7 @@ export function createEncounter(s,h){
   const x=p.x,y=p.y
   if(u>=beat&&!a.fired){
    a.fired=true
-   h.fx([164,92,245,123][row],58,.51,.055,0,'triangle')
-   h.fx([416,185,690,370][row],106,.39,.036,.09)
+   h.roar(row)
    if(!quiet){
     s.cam.wave(x,y,shift?.055:.04)
     s.cam.shake(176,.005)
@@ -700,6 +725,7 @@ export function createEncounter(s,h){
     ink.fillStyle(j%3?hue[row]:gold,1-u).fillCircle(x,y,3+j%4)
    }
   }
+  drawAction(ghost,row,clips.defeat,u)
   ghost.alpha=1-fall*fall
   if(u>=1){ghost.destroy();a.departure=null}
  }
@@ -802,6 +828,7 @@ export function createEncounter(s,h){
   const face=a.mode==='sweep'||a.mode==='slam'||a.mode==='shuttle'?a.sign:
    a.mode==='roam'||a.mode==='rest'?facing(b.center.x-p.x,a.dir):a.special?.dir??a.dir
   h.perform(s,a,row,a.pose,face)
+  guardianAction(a,row,p,u)
   const edge=p.x-s.cam.scrollX
   if(edge<51||edge>1229){
    const dir=edge<51?-1:1,x=s.cam.scrollX+640+dir*584,y=261

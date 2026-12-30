@@ -590,7 +590,8 @@ async function run(){
   const game=createJourney(host,story,routes),{data}=game
   game.start()
   let frames=0
-  const shock=new Set(),departed=new Set()
+  const shock=new Set(),departed=new Set(),acts=new Set(),roars=new Set()
+  host.roar=row=>roars.add(row)
   const responses=new Set(),moves=new Set()
   const refilled=new Set(),enraged=new Set(),persisted=new Set(),volleys=new Set()
   const act=(k,on)=>game.key(k,!!on)
@@ -631,6 +632,7 @@ async function run(){
     if(a.texture==='guardians'&&a.visible&&!a.dead){
       assert.ok(Number.isInteger(a.pose)&&a.pose>=0&&a.pose<16)
       poses.add(a.pose)
+      if(a.actionFrame>=0){assert.equal(Math.floor(a.actionFrame/16),Math.floor(a.pose/4));acts.add(a.actionFrame)}
     }
     if(a.kind==='image'&&a.visible&&!a.dead&&!art.has(a.texture))throw Error('Missing texture '+a.texture)
    }
@@ -906,6 +908,9 @@ async function run(){
     times[chapter]+=frames;old[chapter]+=baseline[+gather][z]
    }
   }
+  assert.equal(roars.size,4)
+  for(let i=0;i<4;i++)assert([...acts].filter(id=>Math.floor(id/16)===i).length>=12)
+  console.log('Guardian drawings',acts.size)
   console.log('Guardian signatures', [...moves], 'answers', [...responses])
   assert.deepEqual([...moves].sort(),['eclipse','prism','undertow','wildfire'])
   for(const set of [departed,shock,responses,refilled,enraged,volleys])assert.deepEqual([...set].sort(),[0,1,2,3])
