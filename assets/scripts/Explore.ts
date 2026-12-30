@@ -312,9 +312,10 @@ export class Explore extends Stage {
         const x=b.center.x,y=b.bottom,v=b.velocity
         const frame=this.dash>0?5:!b.blocked.down?v.y>0?4:3:Math.abs(v.x)>24?1+Math.floor(this.age*12)%2:0
         this.hero.setTexture('m'+frame).setDisplaySize(94,94).setPosition(x-this.face*8,y).setFlipX(this.face<0)
+        this.hero.actionFrame=-1
         this.hero.pose=this.slash>0?26+Math.min(7,Math.floor((.25-this.slash)*32)):-1
         this.hero.setAngle(0)
-        if(this.slash<=0||this.stun>0)gait(this,this.hero,b,this.age,1/60,this.face)
+        if(this.slash<=0||this.stun>0)gait(this,this.hero,b,this.age,1/60,this.face,data.reduced)
         this.hero.setTint(this.lock>0?0xffb49a:0xffffff)
         const a=this.tiles[p.lift[0]],d=this.tiles[p.lift[1]]
         if(p.wind){

@@ -81,7 +81,22 @@ function roomControls(game,tick){
  return {go,exit}
 }
 async function checkFauna(){
- const {Stage}=await import(moduleURL(compile('Stage')))
+ const {Stage,gait}=await import(moduleURL(compile('Stage')))
+ {
+  const img=new Stage().add.image(0,0,'m0'),s={},v={x:0,y:0}
+  const b={blocked:{down:true},velocity:v,center:{x:55}}
+  function play(vx,vy,down,face=1){
+   v.x=vx;v.y=vy;b.blocked.down=down;gait(s,img,b,0,1/60,face)
+   return img.actionFrame-64
+  }
+  play(0,0,true);assert.equal(play(60,0,true),0)
+  play(340,0,true);assert.equal(play(280,0,true,-1),5)
+  play(0,770,false);assert.equal(play(0,0,true),7)
+  play(0,360,false);assert.equal(play(0,0,true),6)
+  s.pickup={life:1.9};assert.equal(play(0,0,true),14)
+  s.gliding=true;assert.equal(play(50,100,false),8)
+  s.stun=.1;assert.equal(play(0,0,true),-65)
+ }
  const {knightBase,knightFrames,grade,fauna,sheets,stepEnemy,stagger,scatter,resetEnemy}=await import(moduleURL(compile('Fauna')))
  const ranks=[0,1,2].map(tier=>grade(tier,1))
  for(const i of [1,2]){

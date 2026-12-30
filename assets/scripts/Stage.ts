@@ -246,7 +246,7 @@ export class Passage extends Stage {
         const frame=b.blocked.down?Math.abs(v.x)>26?1+Math.floor(t*12)%2:0:v.y>0?4:3
         this.hero.setTexture('m'+frame).setDisplaySize(92,92).setFlipX(this.face<0)
             .setPosition(x-this.face*8,y+24).setAngle(reduced?0:this.face*v.y/104)
-        gait(this,this.hero,b,t,1/60,this.face)
+        gait(this,this.hero,b,t,1/60,this.face,reduced)
         const g=this.lights.clear(),a=this.tiles[this.index]
         const tx=to.x+to.w/2,ty=to.y-50,ax=a.x+a.w/2,ay=a.y-48
         if(this.fragile()&&a.enabled)drawFracture(g,a,Math.min(1,this.crack*2))
@@ -333,9 +333,9 @@ export class Passage extends Stage {
 }
 
 // Fixed-step pose clock. The standing point and movement body never follow the animation.
-export function gait(scene,img,b,t,dt,face){
+export function gait(scene,img,b,t,dt,face,reduced=false){
     const walking=b.blocked.down&&Math.abs(b.velocity.x)>25
-    scene.idleAge=b.blocked.down&&!walking&&!scene.casting&&!scene.slash&&!scene.weak?(scene.idleAge||0)+dt:0
+    scene.idleAge=b.blocked.down&&!walking&&!scene.casting&&!(scene.slash>0)&&!scene.weak?(scene.idleAge||0)+dt:0
     scene.stride=((scene.stride||0)+Math.abs(b.velocity.x)*dt/26)%4
     let frame=-1
     if(scene.stun>0)frame=scene.stun>.08?8:9
@@ -351,6 +351,43 @@ export function gait(scene,img,b,t,dt,face){
     }
     img.pose=frame<0?-1:74+frame
     if(frame>=0)img.setDisplaySize(frame===6?94:78,frame===6?79:76).setPosition(img.x,img.y-3)
+    const on=b.blocked.down,v=b.velocity
+    const prev=scene.lastStride
+    scene.lastStride={on,vx:v.x,vy:v.y,face}
+    const timer=scene.reaction=Math.max(0,(scene.reaction||0)-dt)
+    if(prev){
+        const speed=Math.abs(prev.vx)
+        if(on&&!prev.on&&prev.vy>180){
+            scene.motionId=prev.vy>688?7:6
+            scene.reaction=scene.motionId===7?.16:.085
+        }else if(on&&prev.on&&speed>130&&face!==prev.face){
+            scene.motionId=5;scene.reaction=.125
+        }else if(speed>280&&Math.abs(v.x)<5&&Math.abs(prev.vy)<120&&
+            (b.center.x<=18||b.center.x>=scene.c?.width-18)){
+            scene.motionId=12;scene.reaction=.15
+        }else if(!timer&&on&&prev.on&&speed>50&&speed>Math.abs(v.x)+12&&speed<345){
+            scene.motionId=4;scene.reaction=.12
+        }else if(on&&prev.on&&speed<26&&Math.abs(v.x)>=26&&!timer){
+            scene.motionId=0;scene.reaction=.15
+        }
+    }
+    let action=-1
+    if(scene.stun>0||scene.flap>0||scene.casting||scene.dashing>0||scene.dash>0)action=-1
+    else if(scene.attached){
+        action=scene.omega*face>1?10:8
+        if(!reduced)img.angle=-scene.angle*29+scene.omega*3
+    }else if(!on&&(scene.gliding||scene.flying||v.y===105)){
+        action=8+[0,1,2,3,2,1][Math.floor(t*9)%6]
+    }else if(scene.pickup?.life>1.58&&on&&!walking){
+        action=scene.pickup.life>1.78?14:15
+    }else if(on&&!walking&&scene.hp>0&&scene.hp<=scene.maxHP*.2){
+        action=13
+        if(!reduced)img.angle=face*(5+Math.sin(t*9)*4)
+    }else if(scene.reaction>0&&(on||scene.motionId===12)&&!scene.weak){
+        action=scene.motionId===0?Math.min(3,Math.floor((.15-scene.reaction)*27)):scene.motionId
+    }
+    img.actionFrame=action<0?-1:64+action
+    if(action>=0)img.setDisplaySize(action===7?88:80,78)
 }
 export function tickBody(s,dt){
     for(const k of ['jumpCD','flap','stun','weak','control','recovery'])s[k]=Math.max(0,(s[k]||0)-dt)

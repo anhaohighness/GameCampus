@@ -2024,7 +2024,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   Object.assign(this,{stun:0,flap:0,control:0,weak:0,recovery:0,jumpCD:0,coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
   this.pulse=0;this.rest=0;resetPack(this);restoreDevices(this);resetFight(this);resetRooms(this)
   if(preview)rewindTrail(this)
-  this.hero.visible=true;this.light.visible=true
+  this.hero.visible=true;this.light.visible=true;this.lastStride=null;this.reaction=0;this.hero.actionFrame=-1
  }
  revive(manual=false){
   if(this.openingDoor)return
@@ -2063,7 +2063,11 @@ move(dt,t){
   if(ground&&b.velocity.y>=0&&this.dashing<=0){
    this.coyote=.105;this.extra=true;this.canDash=true
 
-   if(!this.wasGround)burst(this,b.center.x,b.bottom,6,0x98fff2,35)
+   if(!this.wasGround){
+    const heavy=this.lastStride?.vy>688
+    burst(this,b.center.x,b.bottom,heavy?13:5,heavy?0xffd282:0x98fff2,heavy?78:35)
+    if(heavy&&!data.reduced)this.cam.shake(64,.0016)
+   }
   }
   this.wasGround=ground
   if(pressed.jump)this.buffer=.14
@@ -2079,7 +2083,7 @@ move(dt,t){
   }else{
    if(ground)this.fly=0
    const brake=this.slick?0:surfaces[Math.max(0,floorType(this))][2]
-   const goal=dir*(this.boosted?460:365)*(campaign?chargeDrag(this):1),acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===Math.sign(dir)&&Math.abs(b.velocity.x)>365?780:dir?3100:ground?brake:2130)*dt
+   const goal=dir*(this.boosted?460:365)*(campaign?chargeDrag(this):1),acc=(this.fly>0&&dir&&Math.sign(b.velocity.x)===Math.sign(dir)&&Math.abs(b.velocity.x)>365?780:dir?(ground&&!this.slick&&dir*b.velocity.x<0?3800:3100):ground?brake:2130)*dt
    b.setVelocityX(b.velocity.x+clamp(goal-b.velocity.x,-acc,acc))
    if(this.buffer>0&&(this.coyote>0||(data.feather&&this.extra&&this.jumpCD<=0))){
     let second=this.coyote<=0
@@ -2154,7 +2158,7 @@ move(dt,t){
    this.hero.setAngle(data.reduced?0:this.face*lean)
    this.light.setTint(0xffb133).setAlpha(.53).setDisplaySize(128,128)
   }
-  gait(this,this.hero,b,t,1/60,this.face)
+  gait(this,this.hero,b,t,1/60,this.face,data.reduced)
   // Keep the feet and collision body fixed through the eight blade poses.
   const pose=this.counter>0?(this.counter>.16?6:7):this.parry>0?(this.parry>.21?4:5):
    this.casting?(this.chargeReady?1:0):this.pulse>0?(this.pulse>.106?2:3):-1
@@ -2163,7 +2167,7 @@ move(dt,t){
    const w=[94,104,139,108,99,105,127,94][pose],h=[95,97,90,92,94,93,102,96][pose]
    const reach=data.reduced?0:[-5,0,18,8,-4,-2,15,3][pose]
    const yaw=this.casting?this.aim:this.blade?.yaw
-   this.hero.pose=26+pose
+   this.hero.actionFrame=-1;this.hero.pose=26+pose
    this.hero.setTexture('blade').setDisplaySize(w,h).setFlipX(face<0)
     .setAngle(data.reduced||pose>=4?0:Math.sin(yaw??0)*face*30)
     .setPosition(x+face*reach,y-5)
