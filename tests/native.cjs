@@ -433,6 +433,36 @@ async function run(){
  assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
+ // Queue a short hop just before landing. Only a pause should discard it.
+ for(const scene of ['trail','area','passage'])for(const pause of [false,true]){
+  const id='C1-01',c=routes[id]
+  const lantern=c.checkpoints[c.steps.slice(0,c.explore.start).filter(a=>a[3]==='lamp').length]
+  const slot={stage:id,cleared:scene==='passage'?[id]:[],active:0}
+  if(scene==='area')Object.assign(slot,{lantern,visit:{id,at:0,keys:[]}})
+  const game=createJourney({read:()=>JSON.stringify(slot),write:()=>{}},story,routes)
+  if(scene==='passage'){
+   game.map();game.menu.cards.find(a=>a.id===id).action()
+   game.menu.buttons[1][1]();game.menu.buttons[0][1]()
+  }else game.start()
+  if(game.menu?.kind==='story')game.menu.cancel()
+  const s=game.level,b=s.b
+  assert.equal(s.area?'area':s.passage?'passage':'trail',scene)
+  for(let n=0;n<15;n++)game.step()
+  const y=b.bottom
+  const tap=()=>{game.key('jump',true);game.step();game.key('jump',false)}
+  tap()
+  for(let n=0;n<40&&!(b.bottom>y-23&&b.velocity.y>0);n++)game.step()
+  assert(b.velocity.y>0&&b.bottom<y,scene+' descending')
+  tap()
+  assert((s.area||s.passage||s).buffer>0,scene+' queued')
+  if(pause){game.pause();game.menu.cancel()}
+  for(let n=0;n<5;n++)game.step()
+  if(pause){
+   assert(b.blocked.down&&b.velocity.y===0,scene+' no phantom jump')
+   tap();assert(b.velocity.y<0,scene+' new input works')
+  }else assert(b.velocity.y<0,scene+' normal buffer preserved')
+ }
+ console.log('OK buffered jumps: main path, fork and crossing with and without pausing')
  // A switch or lift owns its press until release, including a long hold.
  {
   const controls=[['C1-04',7,'switch']]

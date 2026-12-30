@@ -292,6 +292,7 @@ export class Passage extends Stage {
     private lights:Ink
     private face=1
     private buffer=0
+    clearJumpBuffer(){this.buffer=0}
     private grace=0
     private age=0
     private extent:number

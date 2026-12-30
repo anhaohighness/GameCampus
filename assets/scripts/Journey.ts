@@ -46,7 +46,13 @@ function cancelAttack(){
  level.charge=0
  if(level.area)level.area.charge=0
 }
-function clearKeys(){stickAxis=stickY=0;held={};pressed={};cancelAttack()}
+function clearKeys(){
+ stickAxis=stickY=0;held={};pressed={};cancelAttack()
+ if(!level)return
+ level.buffer=0
+ if(level.area)level.area.buffer=0
+ level.passage?.clearJumpBuffer()
+}
 function ui(next){state=next;menu=null;clearKeys()}
 function dialog(title,body,buttons,sub='',cancel){
  ui('modal')
