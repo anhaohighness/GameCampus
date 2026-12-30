@@ -397,7 +397,9 @@ function returnCircuits(s,t){
   }
   if(onLedge(s,hub)&&loop.next===2){
    loop.open=true;bell();burst(s,x,hub.y-66,21,0x79ebfb)
-   s.tip(tr('回环已合 · 向右出发','Circuit complete · Head right'))
+   const missed=s.melody?.notes.find(n=>!n.lit&&n.kind==='perch'&&stamps.includes(n.l))
+   if(missed)s.tip(tr('高台音符未亮 · 回到音符台轻按 ','Note still dark · Return to the perch and tap ')+pulseKey(),4200)
+   else s.tip(tr('回环已合 · 向右出发','Circuit complete · Head right'))
    continue
   }
   if(b.center.x>x-15&&b.center.x<x+96){
@@ -2115,6 +2117,27 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   }
   this.renderHero(this.elapsed*.001);this.cam.fadeIn(210);bell()
  }
+ // The HUD consumes screen directions. Mirror the world-space target only once.
+ noteGuide(){
+  const n=this.hunt
+  if(!n)return null
+  const b=this.b,floor=b.support
+  const label=tr('寻找音符 ','Find note ')+(this.melody.notes.indexOf(n)+1)+' / '+this.melody.notes.length
+  if(this.doorReady)return {label,dir:0,hint:this.doorLabel}
+  const perch=n.kind==='perch'
+  const at=atNote(this,n)
+  const dx=n.x-b.center.x
+  const dir=at||Math.abs(dx)<32?0:Math.sign(dx)*this.axis
+  let hint=noteName(n.kind)
+  if(perch&&!at){
+   if(floor===this.c.path[this.cp]&&this.loops.some(l=>l.hub===floor&&l.stamps.includes(n.l)))
+    hint=this.oriented(tr('从金灯台左沿向左上跳两次，站上音符台','Jump twice up-left from the lamp’s left edge'))
+   else if(floor?.i>n.i)
+    hint=tr('错过音符 · 返回高台或从前方木门重试','Missed the note · Return to the perch or retry at the door')
+   else hint=tr('跳上音符台，轻按 ','Land on the note and tap ')+pulseKey()
+  }
+  return {label,dir,hint}
+ }
  setSection(){
   const course=this.c.plan.course,turns=course?.turns||[]
   const section=turns.filter(t=>t.lamp<=this.cp).length
@@ -2128,7 +2151,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   this.nextArea=pending?p:null
   this.doorReady=false
   for(const o of this.objects)if(o.door){
-   const active=!this.hunt&&(o.l.i===this.nextArea?.start||o.l.i===this.nextTurn?.lamp)
+   const active=o.l.i===this.nextArea?.start||o.l.i===this.nextTurn?.lamp
    o.door.show(active)
    o.img.visible=o.aura.visible=!active
   }
@@ -2383,6 +2406,16 @@ move(dt,t){
   blockSeal(this)
   this.doorReady=false
   const floor=this.b.support
+  if(floor&&this.hunt&&this.nextTurn&&floor.i===this.nextTurn.lamp&&!this.attached&&this.stun<=0){
+   // The temporary hunt must not advance the campaign or overwrite the fork save.
+   this.doorReady=true
+   this.doorLabel=tr('返回寻音起点','Retry note from lantern')
+   if(pressed.pulse){
+    const door=this.objects.find(o=>o.l===floor&&o.door).door
+    this.openDoor(door,()=>{this.resetAtLamp();this.cam.fadeIn(210);bell()})
+    return
+   }
+  }
   if(floor&&!this.hunt&&!this.attached&&!this.dying&&this.stun<=0){
    const exit=floor.tag==='end'&&(!this.melody||this.melody.open)&&!this.bird?.life&&!this.stag?.life
    const fork=this.nextArea?.start===floor.i&&!!this.nextArea

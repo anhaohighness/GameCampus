@@ -418,10 +418,13 @@ export class Interface {
         this.readout('chord',notes?tr('音符','Notes')+' '+notes.filter(n=>n.lit).length+'/'+notes.length:'',858,107,78,15,gold)
         const course=s.c.plan.course,p=s.passage
         let route=''
+        const guide=s.noteGuide()
         if(s.area)route=s.area.name
         else if(p){
             const names={rise:tr('攀枝','Climb'),spire:tr('登塔','Spire'),fall:tr('跳落','Drop'),well:tr('探井','Well'),crest:tr('越岭','Ridge'),loop:tr('回环','Loop')}
             route=p.atExit?tr('换层出口','Exit door'):names[p.turn.kind]+'   '+(p.rising?tr('向上跳','Jump up'):tr('向下落','Drop down'))+'   '+p.index+' / '+(p.tiles.length-1)
+        }else if(guide){
+            route=(guide.dir<0?'←  ':'')+guide.label+(guide.dir>0?'  →':'')
         }else if(course){
             const loop=s.loops.find(l=>!l.open&&(l.next||l.hub===s.b.support))
             const dir=loop&&loop.next===0?-s.axis:s.axis
@@ -432,7 +435,7 @@ export class Interface {
         this.readout('route',route,640,48,232,18,gold)
         const enter=s.area?s.area.doorReady:p?p.doorReady:s.doorReady
         const regrip=j.touch?tr('按住牵丝继续摆荡','Hold Tether to resume'):tr('重新按住 E 或右肩键继续摆荡','Hold E or R1 again to resume')
-        const hint=s.awaitHook?regrip:s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?this.passageCue(p,tr):j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
+        const hint=s.awaitHook?regrip:s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?this.passageCue(p,tr):guide?.hint||j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
         const hintY=s.area?(notes?155:104):s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
@@ -450,7 +453,7 @@ export class Interface {
                     g.fillColor=tint(j.keys[key]?0x437776:navy,.73);g.circle(x-640,360-y,r);g.fill()
                     g.strokeColor=tint(col,.9);g.lineWidth=ready?4:2;g.circle(x-640,360-y,r);g.stroke()
                 }
-                const names={wing:tr('星翎','Wing'),jump:tr('跳跃','Jump'),hook:tr('牵丝','Tether'),dash:tr('冲刺','Dash'),pulse:enter?tr('进门','Enter'):s.stag?tr('弹反','Parry'):tr('扇刃','Blade')}
+                const names={wing:tr('星翎','Wing'),jump:tr('跳跃','Jump'),hook:tr('牵丝','Tether'),dash:tr('冲刺','Dash'),pulse:enter?s.hunt?tr('重试','Retry'):tr('进门','Enter'):s.stag?tr('弹反','Parry'):tr('扇刃','Blade')}
                 this.readout(key,visible?names[key]:'',x,y,2*r-4,20)
             }
         }

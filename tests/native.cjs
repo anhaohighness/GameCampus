@@ -416,6 +416,55 @@ async function run(){
  const host={read:k=>mem.get(k),write:(k,v)=>mem.set(k,v)}
  // The native and old preview keys must never share writes.
  const saveKey='dancingstar-native-v3'
+ {
+  const id='C1-02'
+  const save={stage:id,lantern:'trail-C1-02-12',cleared:['C1-01'],active:0,melodies:{[id]:['swing-3','guard-22']}}
+  const game=createJourney({read:k=>k===saveKey?JSON.stringify(save):null,write(){},touch:true},story,routes)
+  game.start()
+  const s=game.level,b=s.b
+  const tick=(dir=0,j=false,p=false)=>{
+   if(game.menu?.kind==='story')game.menu.cancel()
+   game.joystick(dir,0);game.key('jump',j);game.key('pulse',p);game.step()
+  }
+  for(let i=0;i<50;i++)tick()
+  tick(0,false,true)
+  for(let i=0;i<35;i++)tick()
+  assert.equal(s.hunt.key,'perch-35')
+  assert.equal(s.noteGuide().dir,1)
+  assert.match(s.noteGuide().hint,/右上/)
+  const jumpTo=(from,to)=>{
+   const a=s.c.path[from],d=s.c.path[to],sign=Math.sign(d.x-a.x)
+   const edge=a.x+(sign>0?a.w-23:23),end=d.x+(sign>0?70:d.w-70)
+   for(let i=0;i<145&&sign*(edge-b.center.x)>0;i++)tick(sign*s.axis)
+   for(let i=0;i<120;i++){
+    tick(sign*(end-b.center.x)>30?sign*s.axis:0,i<18)
+    if(i>7&&b.blocked.down)break
+   }
+   assert.equal(b.support?.i,to)
+  }
+  // Collect both seals but deliberately skip Blade at the purple note.
+  for(let i=33;i<37;i++)jumpTo(i,i+1)
+  for(let i=0;i<70;i++)tick(b.center.x<17300?-1:0)
+  jumpTo(33,38);jumpTo(38,39);jumpTo(39,40)
+  for(let i=0;i<88;i++)tick(-1,i<17)
+  assert.equal(b.support.i,40)
+  assert.equal(s.noteGuide().dir,0)
+  assert.equal(s.doorLabel,'返回寻音起点')
+  assert(s.doorReady)
+  tick(0,false,true)
+  for(let i=0;i<60;i++)tick()
+  assert.equal(b.support.i,33)
+  assert.equal(game.data.lantern,save.lantern)
+  assert(!game.data.pendingPass&&!s.passage)
+  assert.equal(s.melody.notes.filter(n=>n.lit).length,2)
+  jumpTo(33,34);jumpTo(34,35)
+  assert.equal(s.noteGuide().dir,0)
+  assert.match(s.noteGuide().hint,/扇刃/)
+  tick(0,false,true);tick()
+  assert(!s.hunt&&s.melody.open&&s.cp===67)
+  assert.equal(game.data.lantern,save.lantern)
+  console.log('OK touch: C1-02 missed perch, retry door from boundary, chord complete')
+ }
  mem.set('lumentide1','old')
  mem.set('lumentide-phase1-preview1','preview')
  {
