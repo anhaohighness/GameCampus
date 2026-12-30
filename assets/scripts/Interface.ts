@@ -301,7 +301,7 @@ export class Interface {
     }
     padVisible(key:string,s:any){
         if(s.area)return key==='hook'&&!!s.area.plan.hook||key==='jump'||key==='pulse'||key==='dash'&&s.area.tier>0
-        if(s.passage)return key==='jump'||key==='pulse'&&s.passage.doorReady
+        if(s.passage)return key==='hook'&&s.passage.crossing||key==='jump'||key==='pulse'&&s.passage.doorReady
         return key==='dash'?canDash(s):key==='wing'?!!s.hasWing&&!s.flying:key==='hook'?!!s.rings?.length:true
     }
     private diamond(g:Graphics,x:number,y:number,r:number,c:number,alpha=1){
@@ -416,7 +416,7 @@ export class Interface {
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)
         this.readout('route',route,640,48,232,18,gold)
         const enter=s.area?s.area.doorReady:p?p.doorReady:s.doorReady
-        const hint=s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?'':j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
+        const hint=s.openingDoor?'':enter?(s.area?s.area.hint:(j.touch?'':'F  ')+(p?tr('离开通道','Leave passage'):s.doorLabel)):s.area?(s.area.time>0?s.area.flash:s.area.hint):p?this.passageCue(p,tr):j.hud.intro||s.oriented(j.hud.clue)||(s.hintTime>0?s.hint:'')||''
         const hintY=s.area?(notes?155:104):s.b.bottom<255?615:notes?158:139
         if(hint)this.box(g,640,hintY,562,52,navy,.81)
         this.readout('hint',hint,640,hintY,538,18,cream,49)
@@ -463,4 +463,19 @@ export class Interface {
         }
         if(this.status.active)this.play(j)
     }
+    private passageCue(p:any,tr:any){
+        if(p.atExit)return ''
+        if(p.crossing)return p.lineReady?tr('松开牵丝','Release thread'):tr('站稳后按住牵丝，星环变青再放','Hold tether on the ledge. Release on cyan.')
+        if(p.index)return ''
+        const cues={
+            gust:['借风跃起','Ride the gust'],gear:['看准齿轮上的落点','Land on the moving gear'],
+            collapse:['踏上后半秒碎裂','Half a second before the break'],
+            flood:['水位上涨，别停步','Climb ahead of the water'],shaft:['按住跳跃减缓下落','Hold jump to slow your descent'],
+            pursuit:['别让身后的巨兽追上','Outrun the hunter'],night:['跟随微光','Follow the spark'],
+            mirror:['紫色是虚影','Purple means mirage'],thorn:['跳过沿轨道移动的刺轮','Jump over the moving thorns']
+        }
+        const line=cues[p.mode]
+        return line?tr(line[0],line[1]):''
+    }
+
 }

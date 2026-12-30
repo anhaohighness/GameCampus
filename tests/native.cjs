@@ -540,6 +540,39 @@ async function run(){
    assert(after.level.sectionRight-after.level.sectionLeft>=1280)
   }
  }
+ for(const [id,c] of Object.entries(routes))for(const [j,t] of c.course.turns.entries()){
+  const stage='C2-01',lantern=routes[stage].checkpoints[1]
+  mem.set(saveKey,JSON.stringify({stage,lantern,active:0,cleared:Object.keys(routes)}))
+  const game=createJourney(host,story,routes)
+  game.map();game.menu.cards.find(a=>a.id===id).action()
+  game.menu.buttons[1][1]();game.menu.buttons[j][1]()
+  const s=game.level,p=s.passage,b=s.b
+  assert(p&&p.turn===t,id+' select crossing '+j)
+  const tick=(dir=0,jump=false,pulse=false)=>{
+   if(game.menu?.kind==='story')game.menu.cancel()
+   game.key('left',dir<0);game.key('right',dir>0)
+   game.key('jump',jump);game.key('pulse',pulse);game.step()
+  }
+  for(let n=0;n<25;n++)tick()
+  for(let k=1;k<p.tiles.length;k++){
+   const a=p.tiles[k-1],d=p.tiles[k],dir=Math.sign(d.x-a.x)
+   const edge=a.x+(dir>0?a.w-25:25)
+   for(let i=0;i<80&&dir*(edge-b.center.x)>0;i++)tick(dir)
+   if(p.crossing){
+    game.key('hook',true)
+    for(let i=0;i<51;i++)tick()
+    game.key('hook',false)
+   }
+   for(let i=0;i<110&&p.index<k;i++)tick(dir*(d.x+d.w/2-b.center.x)>25?dir:0,i<15&&d.y<a.y)
+   assert.equal(p.index,k,id+' '+t.mode+' step '+k)
+  }
+  for(let n=0;n<55&&!p.doorReady;n++)tick(Math.sign(p.target.x+p.target.w/2-b.center.x))
+  assert(p.doorReady,id+' crossing door')
+  tick(0,false,true)
+  for(let i=0;i<32;i++)tick()
+  assert(!game.data.returnSave&&game.data.stage===stage&&game.data.lantern===lantern,id+' return')
+ }
+ console.log('OK 43 optional crossings via map, restore original lamp')
  console.log('OK switchback saves',count,'landings',landings)
  // Independent input checks starting from named saves, outside the timed routes.
  for(const [id,lantern] of [['C1-02','trail-C1-02-12'],['C1-03','nest']]){
@@ -774,6 +807,11 @@ async function run(){
        const from=p.tiles[k-1],to=p.tiles[k],sign=Math.sign(to.x-from.x)
        const takeoff=from.x+(sign>0?from.w-25:25)
        for(let n=0;n<80&&sign*(takeoff-dx())>0;n++)tick(sign)
+       if(p.crossing){
+        game.key('hook',true)
+        for(let n=0;n<51&&p.index<k;n++)tick()
+        game.key('hook',false)
+       }
        const goal=to.x+to.w/2
        for(let n=0;n<110&&s.passage&&p.index<k;n++){
         tick(sign*(goal-dx())>25?sign:0,n<15&&to.y<from.y)

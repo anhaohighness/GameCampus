@@ -185,6 +185,95 @@ export class Passage extends Stage {
     door:ReturnType<typeof woodDoor>
     tiles:Landing[]=[]
     weak=0;jumpCD=0;flap=0;crack=0;pattern=0
+    private dwell=0
+    private lineTime=0
+    private launchX=0
+    private loose=false
+    private beast?:Actor
+    private decoy?:Actor
+    get crossing(){return this.turn.bridges.includes(this.index)}
+    get mode(){return this.turn.mode}
+    get lineReady(){return this.lineTime>.69}
+    private center(i:number){return this.tiles[i].x+this.tiles[i].w/2}
+    private pivot(){return {x:(this.center(this.index)+this.center(this.index+1))/2,y:this.tiles[this.index].y-240}}
+    private tether(b:any,held:boolean){
+        if(!this.crossing)return false
+        const pivot=this.pivot(),from=this.tiles[this.index]
+        if(!this.lineTime&&held&&b.support===from&&Math.hypot(b.center.x-pivot.x,b.center.y-pivot.y)<=455){
+            this.launchX=b.center.x;this.lineTime=.001;this.loose=false
+        }
+        if(!this.lineTime)return false
+        const d=Math.sign(this.target.x-from.x)
+        this.face=d
+        if(!held||this.lineTime>=.83){
+            this.loose=this.lineReady
+            b.setVelocity(d*(this.loose?132:230),this.loose?-435:-215)
+            this.lineTime=this.buffer=this.grace=0
+            return false
+        }
+        this.lineTime+=1/60
+        const u=Math.min(1,this.lineTime/.83)
+        const dx=this.launchX-pivot.x,theta=Math.atan2(dx,216)
+        const angle=theta+(d*1.25-theta)*(.5-.5*Math.cos(u*Math.PI))
+        const r=Math.hypot(dx,216)*(1-u)+246*u
+        b.reset(pivot.x+Math.sin(angle)*r,pivot.y+Math.cos(angle)*r)
+        return true
+    }
+    private mechanics(b:any,reduced:boolean){
+        const m=this.mode,g=this.lights,x=this.center(this.index),y=this.tiles[this.index].y
+        if(this.beast)this.beast.visible=!this.atExit
+        if(this.decoy)this.decoy.visible=!this.atExit
+        if(this.atExit)return
+        const z=this.center(this.index+1),v=this.target.y,t=reduced?0:this.age
+        if(this.crossing){
+            const a=this.pivot(),c=this.lineReady?0x66ffdf:0xffdc7a
+            g.lineStyle(3,c,.86).strokeCircle(a.x,a.y,28).strokeCircle(a.x,a.y,16)
+            g.fillStyle(c).fillCircle(a.x,a.y,8)
+            if(this.lineTime)g.lineBetween(a.x,a.y,b.center.x,b.center.y)
+        }
+        if(m==='night'){
+            const radius=128+12*Math.sin(t*4),cx=b.center.x,cy=b.center.y
+            g.fillStyle(0x030920,.76)
+            for(let j=-540;j<540;j+=12){
+                const half=Math.sqrt(Math.max(0,radius*radius-j*j))
+                g.fillRect(0,cy+j,Math.max(0,cx-half),12).fillRect(cx+half,cy+j,1280,12)
+            }
+            g.fillStyle(0xffe493,.18).fillCircle(cx,cy,radius*.85)
+            this.target.land.alpha=Math.hypot(cx-z,cy-v)<195?1:.42
+        }
+        if(m==='mirror'&&this.decoy){
+            const fake=x*2-z,px=fake<116||fake>1164?z+(x<640?260:-260):fake
+            this.decoy.setPosition(px,v).setAlpha(.55+.18*Math.sin(t*4))
+            g.lineStyle(3,0xd7bbff).lineBetween(px-12,v-38,px+12,v-14).lineBetween(px+12,v-38,px-12,v-14)
+        }
+        if(m==='gear'){
+            for(const h of [this.tiles[this.index],this.target]){
+                const cx=h.x+h.w/2,cy=h.y+42
+                g.fillStyle(0x3b2631).fillCircle(cx,cy,32).lineStyle(4,0xffbd69).strokeCircle(cx,cy,28)
+                for(let j=0;j<10;j++){
+                    const a=j*.62832+t*2
+                    g.lineBetween(cx+Math.cos(a)*21,cy+Math.sin(a)*21,cx+Math.cos(a)*38,cy+Math.sin(a)*38)
+                }
+            }
+        }
+        if(m==='flood'&&this.index){
+            const water=y+175-this.dwell*88
+            g.fillStyle(0x237cb5,.65).fillRect(0,water,1280,720)
+            for(let j=0;j<32;j++)g.fillStyle(0x74f5fd,.75).fillEllipse(20+j*40,water+4*Math.sin(j+t*4),43,9)
+        }
+        if(m==='pursuit'&&this.beast){
+            const d=Math.sign(z-x)
+            this.beast.setPosition(x-d*(590-this.dwell*333),y-38+Math.sin(t*8)*13).setFlipX(d>0)
+            this.beast.pose=this.dwell>1.2?2:1
+        }
+        if(m==='gust'||m==='shaft'){
+            const up=m==='gust',mid=(x+z)/2,dy=up?-1:1
+            for(let j=0;j<9;j++){
+                const px=mid+Math.sin(j*39)*62,py=y+dy*((j*41+t*132)%198)
+                g.lineStyle(3,0x87ecfa,.72).lineBetween(px,py,px,py+dy*24)
+            }
+        }
+    }
     private reward=new Set<number>()
     index=0
     private hero:Actor
@@ -195,7 +284,7 @@ export class Passage extends Stage {
     private age=0
     private extent:number
     extra=true
-    turn:{lamp:number,kind:string,path:number[][]}
+    turn:{lamp:number,kind:string,path:number[][],mode:string,bridges:number[],rest:number}
     constructor(turn:Passage['turn'],bg:string,id:number,origin:number,region:number){
         super()
         this.turn=turn
@@ -209,6 +298,8 @@ export class Passage extends Stage {
             land.width=w;land.height=88
             return {x:x-w/2,y,w,land,enabled:false}
         })
+        if(this.mode==='pursuit')this.beast=this.add.image(0,0,'guardians').setDepth(7).setDisplaySize(196,148)
+        if(this.mode==='mirror')this.decoy=this.add.image(0,0,'ledge'+id).setTint(0xab76ff).setDepth(3).setOrigin(.5,origin).setDisplaySize(168,88)
         const exit=this.tiles[this.tiles.length-1]
         this.door=woodDoor(this,exit.x+exit.w/2,exit.y,region)
         this.lights=this.add.graphics().setDepth(6)
@@ -223,6 +314,7 @@ export class Passage extends Stage {
     }
     reset(b:any){
         this.clearDebris()
+        this.dwell=this.lineTime=0;this.loose=false
         const a=this.tiles[this.index]
         b.reset(a.x+a.w/2,a.y-24)
         b.setAllowGravity(true)
@@ -248,9 +340,10 @@ export class Passage extends Stage {
             .setPosition(x-this.face*8,y+24).setAngle(reduced?0:this.face*v.y/104)
         gait(this,this.hero,b,t,1/60,this.face,reduced)
         const g=this.lights.clear(),a=this.tiles[this.index]
+        this.mechanics(b,reduced)
         const tx=to.x+to.w/2,ty=to.y-50,ax=a.x+a.w/2,ay=a.y-48
         if(this.fragile()&&a.enabled)drawFracture(g,a,Math.min(1,this.crack*2))
-        if(!this.atExit&&this.index+1<this.tiles.length-1&&(this.index+1+this.pattern)%4===0)drawFracture(g,to,0)
+        if(!this.atExit&&this.index+1<this.tiles.length-1&&this.mode==='collapse')drawFracture(g,to,0)
         if(this.cache()){
             g.fillStyle(0x6effbe,.6).fillCircle(ax,ay,16)
             g.lineStyle(4,0xfffadb).lineBetween(ax-8,ay,ax+8,ay).lineBetween(ax,ay-8,ax,ay+8)
@@ -275,14 +368,38 @@ export class Passage extends Stage {
             g.fillStyle(0xffedaf,.35+.6*u).fillCircle(ax+(tx-ax)*u,ay+(ty-ay)*u-4*arc*u*(1-u),2+2*u)
         }
     }
-    private fragile(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===0}
-    private saw(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===1}
+    private fragile(){return !this.atExit&&this.index>0&&this.mode==='collapse'}
+    private saw(){return !this.atExit&&this.index>0&&this.mode==='thorn'}
     private bladeX(){const a=this.tiles[this.index];return a.x+a.w/2+65*Math.sin(3*this.age)}
-    private cache(){return !this.atExit&&this.index>0&&(this.index+this.pattern)%4===2&&!this.reward.has(this.index)}
-    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any,enter=false){
+    private cache(){return !this.atExit&&this.index>0&&(this.index===this.turn.rest||this.tiles.length>=10&&this.index===2)&&!this.reward.has(this.index)}
+    step(b:any,dir:number,jump:boolean,feather:boolean,reduced:boolean,chime:()=>void,hold=false,owner?:any,enter=false,hook=false){
         const dt=1/60
         this.age+=dt;this.advance(1000/60);tickBody(this,dt)
         const here=this.tiles[this.index]
+        const m=this.mode
+        if(!this.atExit){
+            if(this.index)this.dwell+=dt
+            if(this.tether(b,hook)){
+                this.cam.scrollY+=(this.focus(b.bottom)-this.cam.scrollY)*.15
+                this.paint(b,reduced);return false
+            }
+            if(this.crossing){
+                this.target.enabled=this.loose
+                this.target.land.alpha=this.loose?1:.45
+            }
+            if(m==='gear'){
+                const target=this.target
+                target.land.x=this.turn.path[this.index+1][0]+Math.sin(this.age*2)*24
+                target.x=target.land.x-target.w/2
+            }
+            if(m==='gust'&&b.velocity.y<0&&Math.abs(b.center.x-(this.center(this.index)+this.center(this.index+1))/2)<65)
+                b.velocity.y-=dt*(320+Math.sin(this.age*4)*150)
+            if(m==='shaft'&&hold&&b.velocity.y>305)b.setVelocityY(305)
+            if((m==='flood'&&this.dwell>1.6&&b.bottom>here.y+175-this.dwell*88)||
+               (m==='pursuit'&&this.dwell>1.78&&Math.abs(b.bottom-here.y)<85)){
+                this.reset(b);return false
+            }
+        }
         if(this.fragile()&&b.support===here&&!this.crack)this.crack=.001
         if(this.crack>0&&here.enabled){
             this.crack+=dt
@@ -298,7 +415,7 @@ export class Passage extends Stage {
             this.weak=.65;b.velocity.x*=.68
         }
         if(!this.atExit&&b.support===this.target){
-            this.crack=0;chime()
+            this.dwell=this.lineTime=0;this.loose=false;this.crack=0;chime()
             this.index++
             this.refresh()
         }

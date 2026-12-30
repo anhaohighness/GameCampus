@@ -62,21 +62,33 @@ function finishVisit(){
 function toHome(){finishVisit();ui('home');level=null;tune(0)}
 function chooseTrail(id,back){
  if(!data.cleared.includes(id))return enterStory(id)
- const c=routes[id],lamp=c.explore.start
+ const c=routes[id]
  const cancel=()=>campaignMap(back)
- dialog(stageTitle(id),tr('回访只进入探索区。离开时恢复原来的主线进度。','Visit the fork, then resume your saved journey.'),[
-  [tr('回访岔路','Visit fork'),()=>{
-   if(!data.returnSave){
-    data.returnSave={}
-    for(const key of ['active','zone','stage','checkpoint','lantern','duel','feather','pendingPass','passStep','visit']){
-     data.returnSave[key]=data[key]??null
-    }
+ const visit=(turn=null)=>{
+  if(!data.returnSave){
+   data.returnSave={}
+   for(const key of ['active','zone','stage','checkpoint','lantern','duel','feather','pendingPass','passStep','visit']){
+    data.returnSave[key]=data[key]??null
    }
-   data.lantern=c.checkpoints[c.steps.slice(0,lamp).filter(a=>a[3]==='lamp').length]
-   data.visit={id,at:0,keys:[],dew:false}
-   data.pendingPass=null;data.feather=data.cleared.includes('C1-03')
-   enterStory(id,lamp)
-  }],
+  }
+  const lamp=turn?turn.lamp:c.explore.start
+  data.lantern=c.checkpoints[c.steps.slice(0,lamp).filter(a=>a[3]==='lamp').length]
+  data.visit=turn?null:{id,at:0,keys:[],dew:false}
+  data.passStep=0;data.pendingPass=turn?data.lantern:null
+  data.feather=data.cleared.includes('C1-03')
+  enterStory(id,lamp)
+ }
+ const challenge=()=>{
+  const again=()=>chooseTrail(id,back)
+  const names={night:['暗夜寻灯','Lanterns'],shaft:['深井缓降','Deep well'],collapse:['裂台逃生','Collapse'],gust:['逆风攀登','Updraft'],pursuit:['巨兽追逐','Pursuit'],gear:['齿轮钟楼','Clockwork'],flood:['涨潮','Rising tide'],thorn:['荆棘回廊','Thorns'],thread:['空中牵丝','Silk'],mirror:['镜中岔路','Mirage']}
+  dialog(stageTitle(id),tr('完成或退出后恢复原进度','Your journey resumes after the crossing.'),[
+   ...c.course.turns.map((t,i)=>[(i+1)+' · '+names[t.mode][en?1:0],()=>visit(t)]),
+   [tr('返回','Back'),again]
+  ],tr('换层挑战','Crossings'),again)
+ }
+ dialog(stageTitle(id),tr('回访和换层挑战结束后恢复原进度。','Visit a fork or a crossing, then resume your journey.'),[
+  [tr('回访岔路','Visit fork'),()=>visit()],
+  [tr('换层挑战','Crossings'),challenge],
   [tr('从头重玩','Replay'),()=>enterStory(id)],
   [tr('返回','Back'),cancel]
  ],c.explore.name[en?1:0],cancel)
@@ -1994,7 +2006,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const p=this.passage
   const dir=Number(!!held.right)-Number(!!held.left)||stickAxis
   const index=p.index
-  const done=p.step(this.b,dir,pressed.jump,data.feather,data.reduced,()=>fx(620+p.index*48,920+p.index*48,.19),held.jump,this,pressed.pulse)
+  const done=p.step(this.b,dir,pressed.jump,data.feather,data.reduced,()=>fx(620+p.index*48,920+p.index*48,.19),held.jump,this,pressed.pulse,held.hook)
   this.cam.fade=Math.max(0,this.cam.fade-1/14)
   pressed={}
   if(!done){
@@ -2005,6 +2017,12 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
  }
  finishPass(){
   this.passage=null
+  if(data.returnSave&&!data.visit){
+   finishVisit()
+   if(data.active===0)start()
+   else{level=null;tune(0);campaignMap(toHome)}
+   return
+  }
   data.pendingPass=null;data.passStep=0;save()
   const l=this.c.path[this.cp]
   this.b.reset(l.x+l.w/2,l.y-24)

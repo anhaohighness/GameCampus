@@ -60,6 +60,7 @@ draw('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2052" width="144
 rect(0,0,1440,2052,'#081928')
 label(55,71,'舞星   /   星归     ·     行进路线',39,paper)
 label(56,113,'按游玩先后排列。箭头标出横向路段的方向，金点为换层入口，青点为出口。',21,dim)
+const challenges={collapse:'裂台',shaft:'缓降',gust:'逆风',gear:'钟楼',pursuit:'追逐',flood:'涨潮',thread:'牵丝',mirror:'镜像',night:'寻灯',thorn:'荆棘'}
 const names={rise:'攀枝',spire:'登塔',fall:'跳落',well:'探井',crest:'越岭',loop:'回环'}
 let row=0
 for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).concat('M'+c))){
@@ -72,11 +73,11 @@ for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).con
   const x=316+dx*i,dir=start*(-1)**i
   draw(`<path d="M${x-40*dir} ${y}h${80*dir}m${-13*dir} -11l${13*dir} 11l${-13*dir} 11" stroke="${dir===1?paper:green}" stroke-linecap="round" stroke-width="4" fill="none"/>`)
   if(i===turns.length)break
-  const {kind,path}=turns[i],cx=x+dx/2
+  const {kind,path,mode}=turns[i],cx=x+dx/2
   const p=levels[id].explore
   if(p&&turns[i].lamp>=p.start&&turns[i].lamp<=p.end){
    draw(`<path d="M${cx-38} ${y-10}l38 -26 38 26 -38 26Z" fill="none" stroke="#70e0c1" stroke-width="3"/>`)
-   label(cx-27,y+45,'探索区',18,green)
+   label(cx-44,y+45,'探索 · '+challenges[mode],16,green)
    continue
   }
   const dots=path.map(([u,v])=>[cx+(u-640)*.106,y-53+v*.046])
@@ -85,7 +86,7 @@ for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).con
    const last=k===dots.length-1
    draw(`<circle cx="${u}" cy="${v}" r="${!k?6:last?4:2}" fill="${!k?gold:last?green:paper}"/>`)
   }
-  label(cx-18,y+45,names[kind],18,gold)
+  label(cx-44,y+45,names[kind]+' · '+challenges[mode],16,gold)
  }
 }
 draw('</svg>')
