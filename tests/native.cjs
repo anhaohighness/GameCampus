@@ -433,6 +433,39 @@ async function run(){
  assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
+ // A switch or lift owns its press until release, including a long hold.
+ {
+  const controls=[['C1-04',7,'switch']]
+  for(const id of ['C1-02','C1-04','C2-01','C2-02','C2-03','C2-04','C3-01','C3-03','M3','M2']){
+   controls.push([id,routes[id].explore.lift[0],'lift'])
+  }
+  for(const [id,at,kind] of controls)for(const frames of [1,24]){
+   const c=routes[id],p=c.explore
+   const lantern=c.checkpoints[c.steps.slice(0,p.start).filter(a=>a[3]==='lamp').length]
+   const slot=JSON.stringify({stage:id,lantern,cleared:Object.keys(routes),active:0,visit:{id,at,keys:[]}})
+   const game=createJourney({read:()=>slot,write:()=>{}},story,routes)
+   game.start()
+   if(game.menu?.kind==='story')game.menu.cancel()
+   const a=game.level.area
+   for(let n=0;n<3;n++)game.step()
+   const tap=n=>{
+    game.key('pulse',true)
+    for(let i=0;i<n;i++)game.step()
+    game.key('pulse',false);game.step()
+   }
+   tap(frames)
+   assert(kind==='lift'?a.ctx.record.open:a.ctx.record.broken,id+' device')
+   assert(!a.swing&&!a.charge&&!a.recovery,id+' consumed interaction')
+   if(kind==='switch'){
+    tap(1)
+    assert.equal(a.swing,1,'freed switch permits attack')
+   }else if(!p.rope){
+    tap(1)
+    assert(a.riding&&!a.swing&&!a.charge,id+' ride')
+   }
+  }
+  console.log('OK switch and 10 lift controls: tap, hold, release and reuse')
+ }
  // Cancelled input is not a release, even if it never reached a simulation tick.
  assert.equal(bladeStatus({rest:.74,bladeDelay:1.48,recovery:0}).progress,.5)
  for(const [id,c] of Object.entries(routes)){

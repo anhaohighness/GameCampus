@@ -179,6 +179,8 @@ export class Explore extends Stage {
             this.hint=this.unlocked?(right?tr('走到右侧门前','Reach the right door'):tr('走到左侧门前','Reach the left door')):tr(...p.hint)+'  '+this.run.keys.length+'/'+p.seals
             return
         }
+        // A live bridge switch consumes this press in devices(). Once opened, attacks work here again.
+        if(l.role==='switch'&&p.wall&&!record.broken)return press
         if(l.role==='dew'&&!this.run.dew){
             if(Math.abs(x-l.cx)<56&&this.s.hp<this.s.maxHP){
                 this.s.hp=Math.min(this.s.maxHP,this.s.hp+35)
@@ -205,6 +207,7 @@ export class Explore extends Stage {
                 if(use(p.rope?'放下绳梯返回':'割绳开梯 · 可直接前行',p.rope?'Drop rope and ride':'Cut rope · or walk on')){
                     if(p.rope)this.ride(top)
                     record.open=true;save();bell();this.say(tr('捷径已开','Lift unlocked'))
+                    return true
                 }
             }else if(record.open&&use('乘梯往返','Ride lift'))this.ride(l.i===bottom?top:bottom)
             else if(l.i===top&&!record.open)this.hint=tr(...p.hint)
@@ -310,7 +313,7 @@ export class Explore extends Stage {
                 this.grace=.11;this.extra=this.ready=true
             }else this.grace-=dt
             if(b.bottom>this.height){this.reset();return}
-            this.interact(l,pressed.pulse)
+            const used=this.interact(l,pressed.pulse)
             if(this.action)return this.action
             if(dir)this.face=Math.sign(dir)
             b.sustain(held.jump)
@@ -321,7 +324,7 @@ export class Explore extends Stage {
                 this.buffer=this.grace=0;b.leap(second)
                 this.ctx.fx(360,730,.14,.025)
             }
-            if(pressed.pulse&&!this.riding&&!this.recovery)this.charge=dt
+            if(pressed.pulse&&!used&&!this.riding&&!this.recovery)this.charge=dt
             else if(this.charge&&held.pulse)this.charge+=dt
             if(this.charge&&!held.pulse){
                 this.heavy=this.charge>=.32;this.charge=0;this.swing++
