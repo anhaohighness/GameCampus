@@ -126,42 +126,48 @@ def windows_player(archive):
     return output
 
 
-def package_windows(base, name):
+def package_windows(base, name, compact=False):
     release = base / "proj/Release"
     portable = base / "portable"
     portable.mkdir(exist_ok=True)
     # Every run owns a new output directory. A running EXE can stay open.
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=portable))
-    folder = out / "Windows"
-    folder.mkdir()
-    shutil.copy2(release / (name + ".exe"), folder)
-    for dll in release.glob("*.dll"):
-        if dll.name.lower().startswith(("dbg", "msvcp140d", "vcruntime140d", "vcruntime140_1d", "ucrtbased")):
-            continue
-        shutil.copy2(dll, folder)
-    shutil.copytree(base / "data", folder / "Resources")
-    shutil.copy2(ROOT / "LICENSE", folder / "LICENSE.txt")
-    shutil.copy2(ROOT / "licenses.txt", folder / "Original-credits.txt")
     version = read_json("package.json")["gameVersion"]
     archive = out / f"{name}-{version}-Windows-x64.zip"
+    files = [(release / (name + ".exe"), name + ".exe"),
+             (ROOT / "LICENSE", "LICENSE.txt"),
+             (ROOT / "licenses.txt", "Original-credits.txt")]
+    for dll in sorted(release.glob("*.dll")):
+        if not dll.name.lower().startswith(("dbg", "msvcp140d", "vcruntime140d", "vcruntime140_1d", "ucrtbased")):
+            files.append((dll, dll.name))
+    for source in sorted((base / "data").rglob("*")):
+        if source.is_file():
+            files.append((source, "Resources/" + source.relative_to(base / "data").as_posix()))
+    # Stream each file into the portable ZIP. A compact run never needs an
+    # extra copy of the entire game in the timestamped staging directory.
     with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
-        for path in sorted(folder.rglob("*")):
-            if path.is_file():
-                z.write(path, path.relative_to(folder).as_posix())
-    print(folder / (name + ".exe"))
+        for source, entry in files:
+            z.write(source, entry)
+    if not compact:
+        folder = out / "Windows"
+        for source, entry in files:
+            dest = folder / entry
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+        print(folder / (name + ".exe"))
     print(archive)
     windows_player(archive)
     return archive
 
 
-def compile_client(target, name, creator, base):
+def compile_client(target, name, creator, base, compact=False):
     proj = base / "proj"
     if target == "windows":
         cmake = creator.parent / "resources/tools/cmake/bin/cmake.exe"
         subprocess.run([str(cmake) if cmake.exists() else "cmake", "--build", str(proj),
                         "--config", "Release", "--target", name], check=True)
-        package_windows(base, name)
+        package_windows(base, name, compact)
     elif target == "ios":
         project = next(base.rglob(name + ".xcodeproj"), None)
         if project is None:
@@ -186,7 +192,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Resolve project settings without an SDK.")
     mode.add_argument("--export-only", action="store_true", help="Stop after Creator export.")
+    parser.add_argument("--compact", action="store_true", help="Package Windows EXE and ZIP without an unpacked duplicate.")
     args = parser.parse_args()
+    if args.compact and (args.platform != "windows" or args.check or args.export_only):
+        parser.error("--compact requires a full Windows build")
     check_versions()
     if args.check:
         for target in ([args.platform] if args.platform else TARGETS):
@@ -199,7 +208,7 @@ def main():
     creator, base = export(args.platform, config)
     print(base)
     if not args.export_only:
-        compile_client(args.platform, config["name"], creator, base)
+        compile_client(args.platform, config["name"], creator, base, args.compact)
 
 
 if __name__ == "__main__":

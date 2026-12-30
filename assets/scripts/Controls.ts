@@ -65,3 +65,20 @@ export function coverScale(w:number,h:number){
     const ratio=w*720/(h*1280)
     return Math.max(ratio,1/ratio)*1.01
 }
+
+// Native SHOW_ALL can expose additional world space outside 1280 × 720.
+// Keep the full parallax range within the texture, including camera shake.
+export function worldExtent(width:number,height:number){
+    const fit=Math.min(width/1280,height/720)
+    if(!(fit>0))return {w:1280,h:720}
+    return {w:width/fit,h:height/fit}
+}
+export function fitPanorama(view:{w:number,h:number},w:number,h:number,x:number,y:number,ox:number,oy:number){
+    const k=Math.max(1,(view.w+24)/w,(view.h+40)/h)
+    const place=(start:number,size:number,anchor:number,visible:number)=>{
+        const half=Math.max(0,(size*k-visible)/2-12)
+        const offset=start+(.5-anchor)*size
+        return Math.max(-half,Math.min(half,offset))+(anchor-.5)*size*k
+    }
+    return {k,x:place(x-640,w,ox,view.w),y:-place(y-360,h,oy,view.h)}
+}

@@ -1,5 +1,6 @@
 import { sheets, knightFrames, knightBase } from './Fauna'
-import { Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, Rect, Size } from 'cc'
+import { fitPanorama, worldExtent } from './Controls'
+import { screen, Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, Rect, Size } from 'cc'
 import { Actor, Ink, Stage } from './Stage'
 export function node(parent:Node,name:string) {
     const n=new Node(name)
@@ -179,6 +180,8 @@ export class Forest {
         }
         if(!s)return
         const c=s.cam
+        const size=screen.windowSize,extent=worldExtent(size.width,size.height)
+        const margin=(extent.w-1280)/2
         const push=settings.shake&&!settings.reduced&&c.waveTime?
             c.waveGain*Math.sin(Math.PI*(1-c.waveTime/480)**.65):0
         const zoom=1+(tilt?Math.max(Math.abs(tilt.x)/640,Math.abs(tilt.y)/360)*1.08:0)+push
@@ -191,7 +194,7 @@ export class Forest {
         for(const a of s.actors){
             let n=this.live.get(a)
             const x=a.x-c.scrollX*a.scroll
-            const off=a.kind==='image'&&(x+a.displayWidth<0||x-a.displayWidth>1280)
+            const off=a.kind==='image'&&(x+a.displayWidth< -margin||x-a.displayWidth>1280+margin)
             if(!a.visible||a.alpha<=0||off){if(n)n.active=false;continue}
             if(!n)n=this.make(a)
             const parent=this.layers[a.depth]||this.layers[0]
@@ -215,7 +218,11 @@ export class Forest {
                 if(a.actionFrame>=0&&a.oy!==.5)n.setPosition(x-640,360-a.y+c.scrollY*a.scroll+(1-a.oy)*(h-a.height)*a.scaleY)
                 ui.setAnchorPoint(a.ox,1-a.oy)
                 sp.color=tint(a.tint,a.alpha)
-                n.setScale(a.scaleX*(a.flipX?-1:1),a.scaleY*(a.flipY?-1:1),1)
+                if(a.scroll===0&&(a.texture.endsWith('_panorama')||a.texture==='dawn')){
+                    const frame=fitPanorama(extent,a.displayWidth,a.displayHeight,x,a.y,a.ox,a.oy)
+                    n.setPosition(frame.x,frame.y)
+                    n.setScale(a.scaleX*frame.k,a.scaleY*frame.k,1)
+                }else n.setScale(a.scaleX*(a.flipX?-1:1),a.scaleY*(a.flipY?-1:1),1)
             }else if(a instanceof Ink){
                 const handle=n as any
                 if(handle.revision!==a.revision){
@@ -223,6 +230,8 @@ export class Forest {
                 }
                 n.getComponent(UIOpacity)!.opacity=Math.round(255*a.alpha)
                 n.setScale(a.scaleX,a.scaleY,1)
+            }else if(a.kind==='rect'&&a.scroll===0&&a.displayWidth===1280&&a.displayHeight===720){
+                n.setScale((extent.w+24)/1280,(extent.h+24)/720,1)
             }else if(a.kind==='text'){
                 n.setScale(s.axis,1,1)
                 const l=n.getComponent(Label)!

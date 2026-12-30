@@ -423,6 +423,13 @@ async function run(){
   for(const [w,h] of [[960,540],[3084,1872],[1280,1024],[1600,900],[2560,1080],[2340,1080],[1080,2340]]){
    const zoom=control.coverScale(w,h),fit=Math.min(w/1280,h/720)
    assert(1280*zoom*fit>w&&720*zoom*fit>h)
+   const view=control.worldExtent(w,h)
+   for(const [iw,ih,x,y,origin] of [[2208,736,0,-2,0],[2208,736,-928,-14,0],[2160,720,640,360,.5],[1280,720,640,360,.5]]){
+    const frame=control.fitPanorama(view,iw,ih,x,y,origin,origin)
+    const left=frame.x-origin*iw*frame.k,top=-frame.y-origin*ih*frame.k
+    assert(left<=-view.w/2-11&&left+iw*frame.k>=view.w/2+11)
+    assert(top<=-view.h/2-11&&top+ih*frame.k>=view.h/2+11)
+   }
   }
   assert(Number.isFinite(control.coverScale(0,0)))
   const {axis,stickOrigin,touchLayout,actionAt,padDirection,spatialNext,cameraOffset}=control

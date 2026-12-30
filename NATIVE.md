@@ -2,9 +2,13 @@
 
 用 Cocos Creator 3.8.7 打开本目录。入口是 `assets/DancingStar.scene`，按 1280 × 720 横屏设计，画面等比缩放。原生分支只面向 Windows x64、Android ARM64 和 iOS。旧版客户端和下载包请在历史提交中查看。
 
-## v0.2.9.9 · 版本与升级
+## v0.3.0.0 · 版本与升级
 
-本版接续 v0.2.9.8。package.json 的 gameVersion 为四段公开编号 0.2.9.9，决定 Windows 版本资源、安装目录、Android versionName、GitHub 标签和附件名。npm 的 version 对应写作 0.2.9-9。Android versionCode 与 iOS CFBundleVersion 保持递增，本次均为 19。iOS 的 CFBundleShortVersionString 使用 0.2.9，DancingStarGameVersion 保留完整编号。运行 npm run check 检查三端元数据与主界面版本。
+本版接续 v0.2.9.9。package.json 的 gameVersion 为四段公开编号 0.3.0.0，决定 Windows 版本资源、安装目录、Android versionName、GitHub 标签和附件名。npm 的 version 对应写作 0.3.0-0。Android versionCode 与 iOS CFBundleVersion 保持递增，本次均为 20。iOS 的 CFBundleShortVersionString 使用 0.3.0，DancingStarGameVersion 保留完整编号。运行 npm run check 检查三端元数据与主界面版本。
+
+主线、探索区和换层的全景图随窗口比例扩展，文字和输入继续使用 1280 × 720 设计坐标。
+
+守卫练习保留原关卡进度，分别记录 12 种开局的无辅助最佳用时。巨兽靠近时可起跳躲避。刺轮、碎台和涨水增加反馈，修正 2-02 下落水位。继续游戏会保留 1-04 和 3-03 的起点灯名。
 
 读取失败时会暂停写入，临时游玩的进度不会保存。回到主界面可重试。主档的灯位无效时优先恢复有效备份。若状态栏提示「备份失败」，请检查可用存储空间。
 
@@ -18,7 +22,7 @@
 
 ## 运行与操作
 
-- Windows 单文件版首次启动不预选系统盘。输入完整本机路径或点「浏览」，确认下方的目标目录后点「安装并启动」。例如选择 `D:\Games` 会使用 `D:\Games\DancingStar\0.2.9.9`。安装后在 HKCU 的 `Software\DancingStar\WindowsPlayer` 下记录 Location。下次校验同版本文件后启动。按住 Shift 打开安装包可重选位置，新版本沿用上次选择并等待确认。取消或选择无效路径不会改装到其他磁盘。原有安装目录与存档保持不变。备用方案为解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
+- Windows 单文件版首次启动不预选系统盘。输入完整本机路径或点「浏览」，确认下方的目标目录后点「安装并启动」。例如选择 `D:\Games` 会使用 `D:\Games\DancingStar\0.3.0.0`。安装后在 HKCU 的 `Software\DancingStar\WindowsPlayer` 下记录 Location。下次校验同版本文件后启动。按住 Shift 打开安装包可重选位置，新版本沿用上次选择并等待确认。取消或选择无效路径不会改装到其他磁盘。原有安装目录与存档保持不变。备用方案为解压便携包后运行 `DancingStar.exe`。保留同目录的 DLL 与 Resources。窗口初始尺寸为 960 × 540。
 - 安卓测试包使用 `studio.lumentide.rain.cocos`，最低 Android 8.0，仅 ARM64，采用独立调试签名。正式分发前需要发布签名和设备兼容性验证。
 - iOS 交付物为 Creator 工程，含 iOS 原生模板。需要在 Mac 上构建，真机安装时在 Xcode 设置团队和签名。
 - 菜单可用鼠标、方向键和回车。A / D 移动，轻点空格小跳，长按高跳或滑翔，Shift 冲刺，E 牵丝。F 轻点点灯、攻击或弹反，长按蓄力并用 WASD 瞄准，松开出手。R 回灯，Esc 暂停，M 静音。移动设备使用左摇杆与右侧动作键。
@@ -75,7 +79,7 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 - 扇刃蓄力由俯身转为金色蓄势，松手后向前挥出并收招。弹反有起手、架势、反击和收势，金光反射成功时触发独立的光圈、音效和震动。减弱动态效果保留动作帧，关闭震屏可单独消除镜头震动。
 
 
-启动场景读取引擎 VERSION、sys.isNative 和 sys.os，约 1.25 秒后进入菜单。原生窗口显示 NATIVE 与平台名。这个启动页由游戏内的 Cocos 节点绘制。Windows 标题显示 DancingStar v0.2.9.9 - Cocos 3.8.7。
+启动场景读取引擎 VERSION、sys.isNative 和 sys.os，约 1.25 秒后进入菜单。原生窗口显示 NATIVE 与平台名。这个启动页由游戏内的 Cocos 节点绘制。Windows 标题显示 DancingStar v0.3.0.0 - Cocos 3.8.7。
 
 - 左上角菱形表示生命，每颗 20 点。扇形光点表示蓄力和冷却。下方按当前关卡显示扇刃或弹反、二段跳、牵丝、冲刺和滑翔。灰色表示暂不可用，金色表示正在发动或已满足条件。
 - 右上角显示萤火、记忆和拾取效果。露心显示实际恢复值。风铃和流璃显示剩余秒数。星翎可以用 Q、手柄北键或触屏星翎键消耗，飞行期间按住跳跃上升。消耗品随本次尝试重置。
@@ -103,7 +107,9 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 
 附加 `--export-only` 可只导出。执行 `npm run build -- --check` 可在没有 SDK 时检查三端配置与版本标识。也可直接调用 `python tools/build-native.py windows`，按需替换平台名。iOS 建议先在 Mac 上打开工程等待导入，签名团队通过 DEVELOPMENT_TEAM 传入。移动端标识在 tools/native.json 的 mobileId 中调整。请勿提交证书、密钥或本机 build 目录。
 
-单文件版由 `tools/WindowsPlayer.cs` 和便携 ZIP 生成。用 `DancingStar-0.2.9.9-Windows-x64.exe --extract-only 新目录` 可直接检查包内文件，目标目录必须尚未创建。更新包内容时请递增构建号，以便新版本使用独立目录。
+磁盘空间有限时使用 `npm run build -- windows --compact`。该命令直接读取编译输出，生成同内容的便携 ZIP 和安装包，省去时间戳目录中的 Windows 解压副本。常规构建仍保留该副本。每次构建使用新目录，确认交付成功后可清理旧的时间戳目录。
+
+单文件版由 `tools/WindowsPlayer.cs` 和便携 ZIP 生成。用 `DancingStar-0.3.0.0-Windows-x64.exe --extract-only 新目录` 可直接检查包内文件，目标目录必须尚未创建。更新包内容时请递增构建号，以便新版本使用独立目录。
 
 发布时同步 package.json 的 version、tools/native.json 的 buildNumber、Windows 资源和窗口标题、Android Gradle 与 iOS Info.plist。运行 npm run check，完整仓库另执行 npm run check:art。核对压缩包、签名和客户端显示的版本后，更新 README 下载表、校验值和 HANDOFF.md。将交付文件上传到 GitHub Releases，保留既有下载地址。发布后实际下载并核对 SHA-256，再把 README 链接指向新版本。
 
