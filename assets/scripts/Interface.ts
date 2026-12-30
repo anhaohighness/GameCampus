@@ -207,7 +207,7 @@ export class Interface {
                 g.ellipse(525,306,280-i*7,178-i*5);g.fill()
                 g.ellipse(485,-328,330-i*8,135-i*4);g.fill()
             }
-            this.text(this.layer,'v0.3.0.0',313,669,304,32,17,0xbdd6d9)
+            this.text(this.layer,'v0.3.0.1',313,669,304,32,17,0xbdd6d9)
             this.seal(313,71)
             this.heading(tr('舞星','Dancing Star'),313,168,j.en?49:113,556)
             const roman=this.text(this.layer,tr('T H E   D A N C I N G   S T A R','H O M E W A R D'),313,252,495,46,19,0xffe4aa)
