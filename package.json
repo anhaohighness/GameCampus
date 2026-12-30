@@ -9,6 +9,8 @@
     "build": "node tools/build.cjs",
     "test": "node tests/geometry.cjs && node tests/native.cjs",
     "map": "node tools/routes.cjs",
+    "readme": "node tools/readme/release.cjs",
+    "check:readme": "node tools/readme/release.cjs --check",
     "check": "node tools/build.cjs --check && npm test",
     "check:art": "node design/art/v3/verify.cjs"
   }

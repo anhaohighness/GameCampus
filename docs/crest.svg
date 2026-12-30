@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="350" viewBox="0 0 520 40" role="img" aria-labelledby="title">
+<title id="title">星翎</title>
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffde7"/><stop offset=".55" stop-color="#ffedbb"/><stop offset="1" stop-color="#edb960"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#ffeb91" stop-opacity=".9"/><stop offset=".25" stop-color="#ffba49" stop-opacity=".5"/><stop offset="1" stop-color="#f49c32" stop-opacity="0"/></radialGradient>
+ <path id="star" d="M0-15Q1-1 10 0Q1 1 0 15Q-1 1-10 0Q-1-1 0-15" fill="#fff4b4"/>
+</defs>
+<style>
+@keyframes glow{0%,100%{opacity:.32}52%{opacity:1}}
+@keyframes rise{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
+.light{animation:glow 3.4s ease-in-out infinite}
+.drift{animation:rise 4s ease-in-out infinite alternate}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g transform="translate(260 20)" fill="#c69443">
+  <path d="M-27 0L-248-1L-27 1L-24 4L-20 0L-24-4ZM27 0L248-1L27 1L24 4L20 0L24-4Z"/>
+  <path d="M-17-8Q-8-4-9 6Q-16 4-17-8M17-8Q8-4 9 6Q16 4 17-8"/>
+  <path class="light" d="M0-18Q1-6 8 0Q1 6 0 18Q-1 6-8 0Q-1-6 0-18"/>
+</g>
+</svg>

@@ -1,0 +1,46 @@
+name: Refresh game downloads
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - tools/native.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: readme-release
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'anhaohighness/GameCampus' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Match the latest release to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          version=$(node -p "require('./package.json').version")
+          if [ "$(jq -r .tag_name "$RUNNER_TEMP/release.json")" != "v$version" ]; then
+            echo "Waiting for the matching release or main update."
+            exit 0
+          fi
+          node tools/readme/release.cjs --from "$RUNNER_TEMP/release.json"
+          node tools/readme/release.cjs --from "$RUNNER_TEMP/release.json" --check
+          git add README.md docs/aurora.svg docs/Windows.svg docs/Android.svg docs/iOS.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh downloads for v$version"
+          git push origin HEAD:main
