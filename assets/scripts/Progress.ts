@@ -19,16 +19,31 @@ function validTrip(v:any,p:any):boolean{
         new Set(v.keys).size===v.keys.length&&
         (v.inside==null||!!p.cell&&validTrip(v.inside,p.cell))
 }
+// Named lamps survive map edits. Only a return ticket uses its raw platform index.
+function lampIndex(v:any,route:any){
+    if(v.lantern==null)return 0
+    const ordinal=route.checkpoints.indexOf(v.lantern)
+    if(ordinal<0)return -1
+    let n=0
+    return route.steps.findIndex(row=>row[3]==='lamp'&&n++===ordinal)
+}
 function position(v:any,routes:any){
     const route=text(v.stage)&&Object.hasOwnProperty.call(routes,v.stage)?routes[v.stage]:null
-    if(!route)return v.stage==null&&v.visit==null&&v.active!==0
+    if(!route)return v.stage==null&&v.visit==null&&v.active!==0&&v.lantern==null&&v.pendingPass==null
+    const lamp=lampIndex(v,route)
+    if(lamp<0)return false
     if(v.visit!=null&&(v.visit.id!==v.stage||!validTrip(v.visit,route.explore)))return false
     if(v.passStep!=null&&!index(v.passStep))return false
-    return v.lantern==null||text(v.lantern)
+    if(v.pendingPass!=null){
+        if(v.pendingPass!==v.lantern||v.visit!=null)return false
+        const turn=route.course.turns.find(t=>t.lamp===lamp)
+        return !!turn&&(v.passStep??0)<turn.path.length
+    }
+    return !v.passStep
 }
 function validReturn(r:any,routes:any){
     return object(r)&&text(r.stage)&&position(r,routes)&&Object.keys(r).every(k=>fields.includes(k))&&
-        index(r.zone)&&index(r.checkpoint)&&[0,-1].includes(r.active)
+        r.zone===routes[r.stage].index&&r.checkpoint===lampIndex(r,routes[r.stage])&&[0,-1].includes(r.active)
 }
 function validRecord(id:string,rec:any,routes:any){
     return Object.hasOwnProperty.call(routes,id)&&validMap(rec,routes[id].explore)
@@ -51,36 +66,54 @@ function inspect(v:any,routes:any){
     }
     if(!position(v,routes)){
         discard('visit');discard('pendingPass');discard('passStep')
-        if(!text(v.lantern))discard('lantern')
-        if(!text(v.stage)||!Object.hasOwnProperty.call(routes,v.stage))discard('stage')
+        if(!text(v.stage)||!Object.hasOwnProperty.call(routes,v.stage)){
+            discard('stage');discard('lantern')
+        }else if(lampIndex(v,routes[v.stage])<0){
+            discard('lantern')
+        }
     }
-    if(v.returnSave!=null&&!validReturn(v.returnSave,routes))discard('returnSave')
+    if(v.returnSave!=null&&!validReturn(v.returnSave,routes)){
+        const r=v.returnSave
+        intact=false
+        if(object(r)&&text(r.stage)&&Object.hasOwnProperty.call(routes,r.stage)){
+            r.zone=routes[r.stage].index
+            r.checkpoint=lampIndex(r,routes[r.stage])
+        }
+        if(!validReturn(r,routes))discard('returnSave')
+    }
     return {data:v,intact}
 }
 
 export function readProgress(host:any,routes:any){
-    let repaired=null
+    let repaired=null,unreadable=false
     for(const slot of [key,backup,'lumentide-campaign-v2']){
         if(slot==='lumentide-campaign-v2'&&repaired)break
+        // A storage exception must reach the caller. It does not mean an empty slot.
+        const raw=host.read(slot)
+        if(!raw)continue
+        if(slot!== 'lumentide-campaign-v2')unreadable=true
         try{
-            const raw=host.read(slot)
-            if(!raw)continue
             const result=inspect(JSON.parse(raw),routes)
             if(result?.intact)return result.data
             if(result&&!repaired)repaired=result.data
         }catch{ /* Missing or truncated JSON. Keep looking. */ }
     }
+    if(!repaired&&unreadable)throw Error('No readable native save')
     return repaired
 }
 export function writeProgress(host:any,routes:any,data:any){
     const next=JSON.stringify(data)
     if(!inspect(JSON.parse(next),routes)?.intact)throw Error('Invalid campaign state')
     const previous=host.read(key)
-    if(previous===next)return
+    if(previous===next)return 'unchanged'
     let safe=false
     if(previous){
         try{safe=!!inspect(JSON.parse(previous),routes)?.intact}catch{ /* Keep existing backup. */ }
     }
-    if(safe)host.write(backup,previous)
+    let degraded=false
+    if(safe){
+        try{host.write(backup,previous)}catch{degraded=true}
+    }
     host.write(key,next)
+    return degraded?'primary-only':'saved'
 }

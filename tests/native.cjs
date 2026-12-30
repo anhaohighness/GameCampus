@@ -403,6 +403,65 @@ async function run(){
   assert.equal(cells,6)
   console.log('OK native backup recovery, invalid writes and partial repair across 15 maps and 6 secrets')
  }
+ {
+  const backup=saveKey+'-backup'
+  const clean={stage:'C2-01',lantern:routes['C2-01'].checkpoints[2],cleared:Object.keys(routes),active:0,volume:.31}
+  const pair=(main,good)=>{
+   const store=new Map([[saveKey,JSON.stringify(main)],[backup,JSON.stringify(good)]])
+   const io={read:k=>store.get(k),write:(k,v)=>store.set(k,v)}
+   return {store,io}
+  }
+  const restore=(bad,good)=>{
+   const {store,io}=pair({...bad,volume:.99},good)
+   const g=createJourney(io,story,routes)
+   assert.equal(g.data.volume,.31)
+   g.save()
+   assert.deepEqual(JSON.parse(store.get(backup)),good,'do not rotate damaged slot')
+   g.start();return g
+  }
+  let turns=0
+  for(const [id,c] of Object.entries(routes)){
+   const lamps=c.steps.flatMap((t,i)=>t[3]==='lamp'?[i]:[])
+   const good={...clean,stage:id,lantern:c.checkpoints[1]}
+   assert.equal(restore({...good,lantern:'not-a-lamp'},good).level.cp,lamps[1])
+   for(const t of c.course.turns){
+    const lamp=c.checkpoints[lamps.indexOf(t.lamp)]
+    const ticket={...good,lantern:lamp,pendingPass:lamp,passStep:2,
+     returnSave:{stage:'C2-01',zone:routes['C2-01'].index,checkpoint:8,active:0,lantern:clean.lantern}}
+    assert.equal(restore({...ticket,passStep:t.path.length},ticket).level.passage.index,2)
+    const broken={...ticket,returnSave:{...ticket.returnSave,checkpoint:99999}}
+    const g=restore(broken,ticket)
+    g.toHome();g.start();g.step()
+    assert.equal(g.level.cp,8)
+    const isolated=createJourney(pair(broken,undefined).io,story,routes)
+    isolated.start();isolated.toHome();isolated.start();isolated.step()
+    assert.equal(isolated.level.cp,8)
+    turns++
+   }
+  }
+  assert.equal(turns,43)
+  const {store,io}=pair(clean,{...clean,volume:.2})
+  const original=[...store]
+  let blocked=true
+  const g=createJourney({...io,read:k=>{if(blocked)throw Error('offline');return io.read(k)}},story,routes)
+  assert.equal(g.saveStatus,'temporary')
+  g.menu.buttons[1][1]();blocked=false
+  g.start();g.language();g.save()
+  assert.deepEqual([...store],original)
+  g.toHome();g.menu.buttons[0][1]()
+  assert.equal(g.data.stage,'C2-01')
+  assert.equal(g.data.volume,.31)
+  assert.equal(g.saveStatus,'saved')
+  const degraded=createJourney({...io,write:(k,v)=>{if(k===backup)throw Error('full');io.write(k,v)}},story,routes)
+  degraded.data.volume=.2;degraded.save()
+  assert.equal(degraded.saveStatus,'primary-only')
+  assert.equal(JSON.parse(store.get(saveKey)).volume,.2)
+  assert.equal(store.get(backup),original[1][1])
+  const failed=createJourney({...io,write:()=>{throw Error('read only')}},story,routes)
+  failed.data.volume=.9;failed.save()
+  assert.equal(failed.saveStatus,'failed')
+  console.log('OK 15 invalid lamps, 43 out-of-bound steps and return tickets, storage outage and write failures')
+ }
  const checkGame=createJourney(host,story,routes)
  checkGame.credits()
  assert.equal(checkGame.menu.kind,'credits')

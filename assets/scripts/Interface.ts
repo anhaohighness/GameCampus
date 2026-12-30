@@ -203,7 +203,7 @@ export class Interface {
                 g.ellipse(525,306,280-i*7,178-i*5);g.fill()
                 g.ellipse(485,-328,330-i*8,135-i*4);g.fill()
             }
-            this.text(this.layer,'v0.2.9.7',313,669,304,32,17,0xbdd6d9)
+            this.text(this.layer,'v0.2.9.8',313,669,304,32,17,0xbdd6d9)
             this.seal(313,71)
             this.heading(tr('舞星','Dancing Star'),313,168,j.en?49:113,556)
             const roman=this.text(this.layer,tr('T H E   D A N C I N G   S T A R','H O M E W A R D'),313,252,495,46,19,0xffe4aa)
@@ -351,7 +351,8 @@ export class Interface {
             this.diamond(g,70+Math.sin(a)*34,130-Math.cos(a)*27,5,i<Math.floor(blade.progress*5)?(blade.casting?gold:mint):0x354f65)
         }
         this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):blade.rest>0?(Math.ceil(blade.rest*10)/10).toFixed(1)+' s':blade.casting?(blade.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
-        this.readout('lamp',s.cp>0?tr('灯已亮','Saved'):tr('起点','Start'),275,105,88,16,gold)
+        const notice={temporary:tr('临时游玩','No save'),failed:tr('保存失败','Unsaved'),'primary-only':tr('备份失败','No backup')}[j.saveStatus]
+        this.readout('lamp',notice||(s.cp>0?tr('灯已亮','Saved'):tr('起点','Start')),275,105,88,16,notice?0xffb08c:gold)
         const area=s.area
         const slots=area?travelBadges({
             ...blade,c:{tier:area.tier},rings:area.plan.hook?[area.plan.hook]:[],

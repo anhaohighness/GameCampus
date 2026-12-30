@@ -14,9 +14,15 @@ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),rand=(a,b)=>a+(b-a)*Math.rand
 const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1)
 const data:any={zone:0,memories:0,active:-1,checkpoint:0,seeds:[0,0,0],muted:false,heartbeat:true,volume:.8,reduced:false,quality:2,shake:true,
  leftHand:false,floating:false,largeButtons:false,tiltLevel:1,deadZone:1}
-let persistent=true
-const snapshot=readProgress(host,routes)
-if(snapshot){
+let persistent=true,readBlocked=false,backupFailed=false
+const defaults={...data}
+function loadProgress(){
+ let snapshot
+ try{snapshot=readProgress(host,routes)}catch{readBlocked=true;return}
+ readBlocked=false
+ for(const k of Object.keys(data))delete data[k]
+ Object.assign(data,defaults)
+ if(!snapshot)return
   Object.assign(data,snapshot)
   for(const key of ['leftHand','floating','largeButtons'])data[key]=data[key]===true
   for(const key of ['tiltLevel','deadZone'])if(![0,1,2].includes(data[key]))data[key]=1
@@ -24,8 +30,14 @@ if(snapshot){
   data.volume=clamp(data.volume,0,1)
   if(![0,1,2].includes(data.quality))data.quality=2
 }
+loadProgress()
 function save(){
- try{writeProgress(host,routes,data);persistent=true}catch{persistent=false}
+ if(readBlocked)return
+ try{
+  const status=writeProgress(host,routes,data)
+  if(status!=='unchanged')backupFailed=status==='primary-only'
+  persistent=true
+ }catch{persistent=false}
 }
 let en=data.language==='en',touch=host.touch
 const tr=(zh,english)=>en?english:zh
@@ -72,7 +84,17 @@ function finishVisit(){
  delete data.returnSave
  save()
 }
-function toHome(){finishVisit();ui('home');level=null;tune(0)}
+function loadWarning(){
+ const retry=()=>{
+  loadProgress()
+  if(readBlocked)return loadWarning()
+  en=data.language==='en';campaignRestore();toHome()
+ }
+ dialog(tr('未能读取存档','Save unavailable'),
+  tr('请重试读取，或临时游玩。临时进度不会写入，返回主界面可重新读取。','Retry or play without saving. Return to the title screen to retry.'),
+  [[tr('重新读取','Retry'),retry],[tr('临时游玩','Play offline'),()=>ui('home')]],profileTitle(),retry)
+}
+function toHome(){finishVisit();ui('home');level=null;tune(0);if(readBlocked)loadWarning()}
 function chooseTrail(id,back){
  if(!data.cleared.includes(id))return enterStory(id)
  const c=routes[id]
@@ -255,7 +277,7 @@ function enterStory(id,cp=0,duel=false){
  if(!available(id))return
  if(!cp)finishVisit()
  data.stage=id;data.zone=storyBook[id][0]
- if(!cp){data.lantern=null;data.pendingPass=null;data.visit=null}
+ if(!cp){data.lantern=null;data.pendingPass=null;data.passStep=0;data.visit=null}
  launch(0,cp,true,duel)
 }
 function markLantern(s){
@@ -2182,7 +2204,7 @@ move(dt,t){
     if(this.nextArea?.start===o.l.i||this.nextTurn?.lamp===o.l.i)continue
     if(!this.hunt&&!o.lit&&dx<86&&dy>-136&&dy<9&&(!preview||onLedge(this,o.l)&&o.l.i>this.cp)){
      this.cp=data.checkpoint=o.l.i;o.lit=true;if(campaign)markLantern(this);save();bell()
-     burst(this,o.x,o.y-69,23);this.tip(persistent?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
+     burst(this,o.x,o.y-69,23);this.tip(persistent&&!readBlocked?tr('金灯已点亮　 ·　 进度已保存','Lantern lit   ·   Progress saved'):tr('金灯已点亮　 ·　 本次旅程有效','Lantern lit   ·   This session only'),1950)
     }
    }else if(o.tag==='end'){
     o.aura.alpha=.43+Math.sin(t*2)*.21
@@ -2329,12 +2351,14 @@ function language(){
  en=!en;data.language=en?'en':'zh';save()
  if(level)level.tip(hintFor(level))
 }
+if(readBlocked)loadWarning()
 function start(){enterStory(data.active===0?data.stage:'C1-01',data.active===0?data.checkpoint:0,!!data.duel)}
 function controls(){
  dialog(tr('操作指南','Controls'),touch?tr('拖动摇杆移动，轻触羽翼小跳，长按高跳。靠近门点进门。轻点扇刃点灯、敲钟或弹反金光。按住扇刃，用摇杆瞄准，变金后松手。按住牵丝摆荡，松手换环。拾取星翎后点击星翎键飞行。','Move with the stick. Tap Jump to hop, hold for height. Tap Enter at doors. Tap Blade to light or parry. Hold Blade and aim with the stick, release on gold. Hold Tether to swing, release to change rings. Tap Wing after pickup to fly.'):tr('A / D 移动，轻点空格小跳，长按高跳。门前按 F 进入。Shift 冲刺，长按空格滑翔。按住 E 摆荡，松手换环。轻点 F 点灯、敲钟或弹反金光。按住 F，WASD 瞄准，变金后松开。Q 用星翎，R 回灯，Esc 暂停。','A / D move. Tap Space to hop, hold for height or glide. F enters doors. Shift dashes. Hold E to swing. Tap F to light or parry. Hold F and aim with WASD, release on gold. Q uses Wings. R retries. Esc pauses.'),
  [[tr('返回','Return'),toHome]],profileTitle(),toHome)
 }
 return {
+ get saveStatus(){return readBlocked?'temporary':!persistent?'failed':backupFailed?'primary-only':'saved'},
  get level(){return level},get state(){return state},get menu(){return menu},
  get track(){return track},get en(){return en},get touch(){return touch},get canQuit(){return !host.ios},
  get keys(){return held},get stick(){return [stickAxis,stickY]},
