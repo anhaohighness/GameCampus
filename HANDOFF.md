@@ -187,3 +187,7 @@ GitHub 已统一使用 main 分支。README 的首选下载为 GitHub Release �
 - 仅调整主页及维护工具，游戏仍为 v2.8.0，构建号 13。复用游戏中的月鹿原画、角色图集、书法和三张全景，新增动效下载卡、章节画、四位守关者与星翎分隔。详细路线迁至 docs/guide.md。
 - 见 tools/readme/README.md。正式版和 main 版本一致后，工作流从发布元数据生成三个下载按钮、五个附件地址、版本摘要和文件大小。手动可运行 npm run readme 和 npm run check:readme。工作流需要仓库允许写入 main。
 - 已以正式发布 JSON 复核五个附件，并检查所有文档链接、SVG、窄屏换行和减少动态效果。npm run map、npm run check:art 和 npm run check 通过。预览为 Chrome 模拟宽度，移动端仍需实机复核。
+
+### 主页自动同步 · Git 检出
+
+首次 GitHub Actions 检出时本地默认 SHA-1 与远端 SHA-256 不匹配。同步任务显式设置 GIT_DEFAULT_HASH=sha256，并在工作流改动时自动复测。

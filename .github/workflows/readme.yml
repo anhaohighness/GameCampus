@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths:
+      - .github/workflows/readme.yml
       - package.json
       - tools/native.json
   workflow_dispatch:
@@ -19,6 +20,9 @@ jobs:
   refresh:
     if: github.repository == 'anhaohighness/GameCampus' && !github.event.release.prerelease
     runs-on: ubuntu-latest
+    # This repository uses 64-character Git object IDs.
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
       - uses: actions/checkout@v4
         with:
