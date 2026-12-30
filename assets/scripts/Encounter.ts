@@ -142,7 +142,7 @@ export function createEncounter(s,h){
   a.special=null
   if(['wildfire','undertow','prism','eclipse'].includes(mode)){
    const x=clamp(bx+(row===0?clamp(b.velocity.x*.25,-84,84):0),left+83,right-83)
-   a.special={x,dir:x<(left+right)/2?-1:1,tell:[1.06,1.04,1.32,1.13][row],upper:b.bottom<floor-68,answered:false,failed:false}
+   a.special={x,dir:x<(left+right)/2?-1:1,tell:row===2?Math.min(1.68,Math.max(1.4,s.rest+.48)):[1.06,1.04,1.4,1.13][row],upper:b.bottom<floor-68,answered:false,failed:false}
   }
   if(mode==='rest'){
    a.span=.32+Math.max(span,s.rest+.85)+(s.assisted?.4:0)
@@ -526,6 +526,10 @@ export function createEncounter(s,h){
     line(p.x,p.y,x,floor-54,cyan,3)
     for(let j=0;j<8;j++)line(x+sign*150,182+j*35,x+sign*150,195+j*35,cyan,2)
     pulse(x,floor-54,16,gold)
+    if(t<q.tell)for(let n=0;n<8;n++){
+     const theta=n*Math.PI/4-Math.PI/2
+     if(n/8>=t/q.tell)ink.fillStyle(t/q.tell>.75?red:gold).fillCircle(x+30*Math.cos(theta),floor-54+30*Math.sin(theta),3)
+    }
     if(t<q.tell)mark(x,floor,54)
     if(hot){
      for(let i=-2;i<=2;i++)line(x+i*23,floor,x-i*13,floor-166,cyan,5)

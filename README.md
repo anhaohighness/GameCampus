@@ -8,13 +8,13 @@
 
 <!-- downloads -->
 
-**星归 · v2.8.0**　[更新日志](https://github.com/anhaohighness/GameCampus/releases/tag/v2.8.0) · [历史](https://github.com/anhaohighness/GameCampus/releases)
+**星归 · v2.9.4**　[更新日志](https://github.com/anhaohighness/GameCampus/releases/tag/v2.9.4) · [历史](https://github.com/anhaohighness/GameCampus/releases)
 
-[![下载 Windows x64 安装包 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-Windows-x64.exe)
-[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-Android-arm64.apk)
-[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-iOS-Creator.zip)
+[![下载 Windows x64 安装包 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Windows-x64.exe)
+[![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Android-arm64.apk)
+[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-iOS-Creator.zip)
 
-[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-Windows-x64.zip)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/SHA256SUMS.txt)
+[Windows 便携 ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Windows-x64.zip)　·　[SHA-256 校验](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/SHA256SUMS.txt)
 
 <!-- /downloads -->
 
@@ -27,9 +27,9 @@ Android 测试版 · iOS 工程需编译
 
 <!-- install -->
 
-- **Windows x64**　[EXE 安装包](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-Windows-x64.exe) 需要 .NET Framework 4.8，当前未签名。首次启动可[选择目录](docs/native/choose-location.png)，按住 Shift 打开安装包可重选。便携版请完整解压后运行 DancingStar.exe。
-- **Android 8.0 及以上**　[ARM64 测试包](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-Android-arm64.apk) 使用调试签名，构建号 13。
-- **iPhone / iPad**　[Creator 工程](https://github.com/anhaohighness/GameCampus/releases/download/v2.8.0/DancingStar-2.8.0-iOS-Creator.zip) 需在 Mac 上用 Creator 导出，再用 Xcode 编译签名。暂未提供 IPA。
+- **Windows x64**　[EXE 安装包](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Windows-x64.exe) 需要 .NET Framework 4.8，当前未签名。首次启动可[选择目录](docs/native/choose-location.png)，按住 Shift 打开安装包可重选。便携版请完整解压后运行 DancingStar.exe。
+- **Android 8.0 及以上**　[ARM64 测试包](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-Android-arm64.apk) 使用调试签名，构建号 14。
+- **iPhone / iPad**　[Creator 工程](https://github.com/anhaohighness/GameCampus/releases/download/v2.9.4/DancingStar-2.9.4-iOS-Creator.zip) 需在 Mac 上用 Creator 导出，再用 Xcode 编译签名。暂未提供 IPA。
 
 <!-- /install -->
 
@@ -39,7 +39,7 @@ Android 测试版 · iOS 工程需编译
 
 <!-- notes -->
 
-**[v2.8.0 版本更新](https://github.com/anhaohighness/GameCampus/releases/tag/v2.8.0)**　十种小怪新增条件招式，快斩可迎击飞弹，蓝盾骑士可绕背。四位守关者加入专属二阶段招式、登场冲击波、换形护罩、受击回撤和战败退场。
+**[v2.9.4 版本更新](https://github.com/anhaohighness/GameCampus/releases/tag/v2.9.4)**　四位守关者新增 64 张动作原画与独立咆哮，舞星新增 16 张动作原画。15 个探索区加入六阶战斗，通关后可从战役地图任选 43 段换层挑战。
 
 <!-- /notes -->
 
@@ -74,6 +74,8 @@ Android 测试版 · iOS 工程需编译
 <details>
 <summary><b>战斗手册</b>　反击与换形（剧透）</summary>
 
+探索区内有六个阶级的敌人。领主会让身边的小怪加速，先打出硬直就能中断它。击败重甲或领主可以回满生命。
+
 引烬羽撞藤，借铁锚挡浪，沿实线斩断镜结，最后把金光弹回月台。守关者第一条生命剩下四分之一时会换形回满，第二条降到约一半时会连续出招五次。连续战败三次可以开启本场辅助。
 
 [十种小怪和四位守关者的招式表](docs/combat.md)　·　[林野图鉴](docs/native/guide.png)　·　[重甲骑士](docs/native/knights.png)
@@ -90,7 +92,7 @@ Android 测试版 · iOS 工程需编译
 | 进门 | 在门前落地后按 F | 轻触「进门」 |
 | 移动与跳跃 | A / D 移动，空格短按低跳、长按高跳 | 左摇杆与跳跃键 |
 | 点灯、敲钟、弹反金光 | 轻按 F | 轻点扇刃或弹反键 |
-| 主线近身快斩 | 面向小怪轻按 F | 面向小怪轻点扇刃 |
+| 近身快斩 | 面向小怪轻按 F | 面向小怪轻点扇刃 |
 | 蓄力斩 | 按住 F，用 WASD 瞄准，变金后松开 | 按住扇刃，用摇杆瞄准后松开 |
 | 牵丝 | 按住 E 抓环，松手后换环 | 按住牵丝，松手脱离 |
 | 冲刺与滑翔 | Shift 冲刺，长按空格滑翔 | 点按冲刺，长按跳跃滑翔 |
@@ -100,6 +102,8 @@ Android 测试版 · iOS 工程需编译
 
 <details>
 <summary><b>地图与回访</b>　暗门与记忆（剧透）</summary>
+
+**练习换层**　战役地图 → 已通关的关卡 → 换层挑战。43 段都能单独练习。试试折枝谷的牵丝，站稳后按住 E，星环变青就松手。到达尽头后进门，回到原来的主线进度。
 
 走到小木门前按 **F** 换层或进岔路，关底则是发光的大花门。探索区内暂停后可以查看区域地图。通关后选择「回访岔路」，就能带着新能力寻找六处暗门，离开时会恢复主线进度。
 
@@ -112,10 +116,11 @@ Android 测试版 · iOS 工程需编译
 
 | 烬羽咆哮 | 织母换形 |
 | --- | --- |
-| ![烬羽登场冲击波](docs/native/ash.png) | ![织母的双环护罩](docs/native/iceShift.png) |
-| ![碎裂板分成六块](docs/native/shatter.png) | ![铜轴带动翻板](docs/native/fold.png) |
+| ![烬羽登场冲击波](docs/native/roar0294.png) | ![织母的双环护罩](docs/native/change2294.png) |
+| 折枝谷 · 牵丝 | 萤火渡 · 齿轮 |
+| ![牵丝借力](docs/native/silk294.png) | ![移动齿轮](docs/native/gear294.png) |
 
-[受击回撤](docs/native/ashHit.png)　·　[战败退场](docs/native/ashExit.png)　·　[下一关题名](docs/native/next-stage.png)
+[碎裂板](docs/native/shatter.png)　·　[翻板](docs/native/fold.png)　·　[战败退场](docs/native/exit0294.png)　·　[下一关题名](docs/native/next-stage.png)
 
 </details>
 
