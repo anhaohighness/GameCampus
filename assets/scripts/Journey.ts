@@ -6,11 +6,7 @@ import { Motion } from './Motion'
 import { createEncounter, encounters } from './Encounter'
 import { Stage, woodDoor, drawFracture, Passage, gait, tickBody, flurry } from './Stage'
 
-export function validProgress(value:any){
- return value&&Array.isArray(value.cleared)&&value.cleared.every(id=>typeof id==='string')&&
-  ['fireflies','scenes','seen','armorSeen'].every(key=>value[key]==null||Array.isArray(value[key]))&&
-  (value.returnSave==null||typeof value.returnSave==='object'&&!Array.isArray(value.returnSave)&&typeof value.returnSave.stage==='string')
-}
+import { readProgress, writeProgress } from './Progress'
 
 export function createJourney(host, story, routes) {
 const campaign=true,preview=true,revision='homeward-2'
@@ -19,24 +15,17 @@ const count=n=>(n&1)+((n>>1)&1)+((n>>2)&1)
 const data:any={zone:0,memories:0,active:-1,checkpoint:0,seeds:[0,0,0],muted:false,heartbeat:true,volume:.8,reduced:false,quality:2,shake:true,
  leftHand:false,floating:false,largeButtons:false,tiltLevel:1,deadZone:1}
 let persistent=true
-const saveKey='dancingstar-native-v3'
-for(const key of [saveKey,saveKey+'-backup','lumentide-campaign-v2']){
- try{
-  const raw=host.read(key)
-  if(!raw)continue
-  const snapshot=JSON.parse(raw)
-  if(!validProgress(snapshot))continue
+const snapshot=readProgress(host,routes)
+if(snapshot){
   Object.assign(data,snapshot)
   for(const key of ['leftHand','floating','largeButtons'])data[key]=data[key]===true
   for(const key of ['tiltLevel','deadZone'])if(![0,1,2].includes(data[key]))data[key]=1
   if(!Number.isFinite(data.volume))data.volume=.8
   data.volume=clamp(data.volume,0,1)
   if(![0,1,2].includes(data.quality))data.quality=2
-  break
- }catch{persistent=false}
 }
 function save(){
- try{host.write(saveKey,JSON.stringify(data));persistent=true}catch{persistent=false}
+ try{writeProgress(host,routes,data);persistent=true}catch{persistent=false}
 }
 let en=data.language==='en',touch=host.touch
 const tr=(zh,english)=>en?english:zh

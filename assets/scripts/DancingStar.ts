@@ -1,6 +1,6 @@
 import { VERSION, Graphics, Node, _decorator, Component, Prefab, resources, TTFFont, SpriteFrame, JsonAsset, AudioClip, AudioSource, input, Input, EventKeyboard, EventTouch, EventMouse, KeyCode, game, Game, sys, view, ResolutionPolicy, screen, director, Director } from 'cc'
 import { actionAt, axis, cameraOffset, padDirection, stickOrigin, touchLayout } from './Controls'
-import { createJourney, validProgress } from './Journey'
+import { createJourney } from './Journey'
 import { node, label, tint, Forest } from './Forest'
 import { Interface } from './Interface'
 
@@ -154,15 +154,7 @@ export class DancingStar extends Component {
                 this.j=createJourney({
                     touch:sys.isMobile,ios:sys.os===sys.OS.IOS,
                     read:(key:string)=>sys.localStorage.getItem(key),
-                    write:(key:string,text:string)=>{
-                        const previous=sys.localStorage.getItem(key)
-                        if(previous){
-                            try{
-                                if(previous!==text&&validProgress(JSON.parse(previous)))sys.localStorage.setItem(key+'-backup',previous)
-                            }catch{ /* Leave the last valid backup in place. */ }
-                        }
-                        sys.localStorage.setItem(key,text)
-                    },
+                    write:(key:string,text:string)=>sys.localStorage.setItem(key,text),
                     quit:()=>this.requestQuit(),
                     roar:(row:number)=>{
                         const clip=this.clips.get('roar'+row)

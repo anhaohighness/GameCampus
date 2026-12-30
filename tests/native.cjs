@@ -6,7 +6,7 @@ const routes=require('../assets/resources/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 function compile(name){
- return stripTypeScriptTypes(read(name+'.ts')).replace(/from '\.\/(Motion|Stage|Encounter|Explore|Fauna)'/g,(_,k)=>"from '"+moduleURL(compile(k))+"'")
+ return stripTypeScriptTypes(read(name+'.ts')).replace(/from '\.\/(Motion|Stage|Encounter|Explore|Fauna|Progress)'/g,(_,k)=>"from '"+moduleURL(compile(k))+"'")
 }
 const source=compile('Journey')
 const paths={
@@ -357,6 +357,51 @@ async function run(){
   close();close()
   assert.equal(ends,1)
   console.log('OK touch layouts, stick drift, D-pad, motion damping, input settings, malformed save fallback and quit')
+ }
+ // Exercise storage through the same rotation code used by the native client.
+ {
+  const {writeProgress}=await import(moduleURL(compile('Progress')))
+  let cells=0
+  for(const [id,c] of Object.entries(routes)){
+   const p=c.explore,at=1
+   const lantern=c.checkpoints[c.steps.slice(0,p.start).filter(a=>a[3]==='lamp').length]
+   const good={stage:id,lantern,active:0,cleared:Object.keys(routes),volume:.37,
+    explored:{[id]:{seen:[0,at]}},visit:{id,at,keys:[]}}
+   const backup=saveKey+'-backup',raw=JSON.stringify(good)
+   const bad=[
+    {explored:{[id]:{seen:null}}},{explored:{[id]:{seen:[p.tiles.length]}}},
+    {visit:{id,at:-1,keys:[]}},{visit:{id,at,keys:{}}},
+    {returnSave:{stage:id,zone:0,active:0,checkpoint:0,visit:{id,at,keys:null}}},
+    {endings:42}
+   ]
+   if(p.cell){
+    cells++
+    bad.push({visit:{id,at,keys:[],inside:{at:0}}},{explored:{[id]:{seen:[],inner:{seen:null}}}})
+   }
+   for(const patch of bad){
+    const broken={...good,volume:.8,...patch}
+    const store=new Map([[saveKey,JSON.stringify(broken)],[backup,raw]])
+    const io={read:k=>store.get(k),write:(k,v)=>store.set(k,v)}
+    const game=createJourney(io,story,routes)
+    assert.equal(game.data.volume,.37,id+' backup')
+    game.save()
+    assert.equal(store.get(backup),raw,id+' preserve intact backup')
+    game.start();game.step()
+    assert.equal(game.level.area.run.at,at,id+' restored landing')
+    const saved=store.get(saveKey)
+    assert.throws(()=>writeProgress(io,routes,broken))
+    assert.equal(store.get(saveKey),saved)
+    store.set(saveKey,JSON.stringify(broken));store.set(backup,'{')
+    const repaired=createJourney(io,story,routes)
+    assert.equal(repaired.data.stage,id)
+    assert.equal(repaired.data.cleared.length,15)
+    repaired.start();repaired.step();repaired.save()
+    assert.equal(JSON.parse(store.get(saveKey)).stage,id)
+    assert.equal(createJourney(io,story,routes).data.volume,.8)
+   }
+  }
+  assert.equal(cells,6)
+  console.log('OK native backup recovery, invalid writes and partial repair across 15 maps and 6 secrets')
  }
  const checkGame=createJourney(host,story,routes)
  checkGame.credits()
