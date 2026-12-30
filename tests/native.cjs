@@ -225,6 +225,7 @@ async function checkFauna(){
 }
 async function run(){
  await checkFauna()
+ const {bladeStatus}=await import(moduleURL(compile('Stage')))
  const {Motion}=await import(moduleURL(compile('Motion')))
  const height=frames=>{
   const b=new Motion();b.reset(100,500);b.leap(false)
@@ -387,6 +388,42 @@ async function run(){
  assert.equal(createJourney(host,story,routes).data.volume,.4)
  assert.deepEqual(story,require('../assets/resources/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
+ // Cancelled input is not a release, even if it never reached a simulation tick.
+ assert.equal(bladeStatus({rest:.74,bladeDelay:1.48,recovery:0}).progress,.5)
+ for(const [id,c] of Object.entries(routes)){
+  const lamp=c.checkpoints[c.steps.slice(0,c.explore.start).filter(a=>a[3]==='lamp').length]
+  const slot=JSON.stringify({stage:id,lantern:lamp,cleared:Object.keys(routes),active:0,visit:{id,at:0,keys:[]}})
+  const game=createJourney({read:()=>slot,write:()=>{}},story,routes)
+  game.start()
+  if(game.menu?.kind==='story')game.menu.cancel()
+  const s=game.level,a=s.area
+  const hold=n=>{game.key('pulse',true);for(let i=0;i<n;i++)game.step()}
+  for(const mode of ['early','touch','pause']){
+   hold(mode==='early'?0:21)
+   if(mode!=='early')assert(bladeStatus(s).chargeReady,id)
+   if(mode==='pause'){game.pause();game.menu.cancel()}
+   else game.cancelAttack()
+   game.step()
+   assert(!bladeStatus(s).casting&&!a.swing&&!a.recovery&&a.slash<=0,id+' cancelled '+mode)
+  }
+  // Keep a nearby attack in C2-03 from interrupting the deliberate release.
+  a.lock=4
+  hold(21)
+  game.key('pulse',false);game.step()
+  assert(a.heavy&&a.swing===1&&a.slash>0,id+' intentional release')
+  assert.equal(bladeStatus(s).rest,a.recovery)
+  assert.equal(bladeStatus(s).progress,0)
+  const before=a.recovery
+  game.pause();game.menu.cancel()
+  assert.equal(bladeStatus(s).rest,before)
+  game.step()
+  assert(bladeStatus(s).progress>0&&bladeStatus(s).progress<1)
+  for(let i=0;i<92;i++)game.step()
+  assert.equal(bladeStatus(s).progress,1)
+  hold(2);game.key('pulse',false);game.step()
+  assert(!a.heavy&&a.swing===2&&bladeStatus(s).rest===.46,id+' quick cut')
+ }
+ console.log('OK 15 forks: cancelled before tick, touch cancel, pause, release, cooldown, quick cut')
  for(const [id,pathsHere] of Object.entries(paths)){
   const c=routes[id],p=c.explore
   if(id==='C1-03')pathsHere.push([1,16,17,18,19,10,11,12,13,15])

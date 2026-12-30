@@ -48,7 +48,16 @@ function bell(){fx(880,882,1,.055);fx(1320,1318,1.2,.035,.09);fx(1760,1764,1.25,
 function profileTitle(){return tr('星归','Homeward')}
 const hud={clue:'',intro:''}
 const logPreview=(..._ignored:unknown[])=>{}
-function clearKeys(){stickAxis=stickY=0;held={};pressed={};if(level)level.casting=false}
+// Interrupted input must never reach the release-to-strike branch.
+function cancelAttack(){
+ delete held.pulse
+ delete pressed.pulse
+ if(!level)return
+ level.casting=level.chargeReady=false
+ level.charge=0
+ if(level.area)level.area.charge=0
+}
+function clearKeys(){stickAxis=stickY=0;held={};pressed={};cancelAttack()}
 function ui(next){state=next;menu=null;clearKeys()}
 function dialog(title,body,buttons,sub='',cancel){
  ui('modal')
@@ -1281,7 +1290,7 @@ function combat(s,t,dt){
  s.useDevice=!!pressed.pulse&&(nearBell||nearEmber||(preview&&litTarget(s)))
  if(pressed.pulse&&(s.stag?.life||campaign&&trainingField(s))&&!s.attached){
   if(s.stag&&!s.rest)for(const m of s.pack)if(m.summoned&&!m.gone&&Math.hypot(m.px-x,m.py-y)<177){
-   hitEnemy(s,m,15);s.rest=.46;impact(s,m.px,m.py)
+   hitEnemy(s,m,15);s.rest=s.bladeDelay=.46;impact(s,m.px,m.py)
   }
   s.parry=.29;s.useDevice=true;fx(503,712,.12,.034)
  }
@@ -1318,15 +1327,15 @@ function combat(s,t,dt){
     const a=s.bird
     const blocked=a?.life&&a.phase==='fight'&&a.mode!=='rest'&&insideBlade(s,a.img.x,a.img.y)
     if(a)s.arena.strike(hit,(x,y)=>insideBlade(s,x,y))
-    if(preview){s.recovery=.32;s.rest=s.landed?1.48:.86;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
+    if(preview){s.recovery=.32;s.rest=s.bladeDelay=s.landed?1.48:.86;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
     else{tag(s,blocked?tr('护盾抵挡','BLOCKED'):tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
    }else if(deflect(s,quick)){
-    s.blade=quick;s.pulse=.21;s.rest=.36;s.recovery=.18;s.landed=true
+    s.blade=quick;s.pulse=.21;s.rest=s.bladeDelay=.36;s.recovery=.18;s.landed=true
     tag(s,tr('回击','Return'),'#affff8')
    }else if(s.pack.some(m=>!m.gone&&insideBlade(s,m.px,m.py,quick))){
     s.blade=quick
-    s.pulse=.21;s.rest=.46;s.recovery=.24;s.landed=true
+    s.pulse=.21;s.rest=s.bladeDelay=.46;s.recovery=.24;s.landed=true
     for(const m of s.pack)if(!m.gone&&insideBlade(s,m.px,m.py)){
      impact(s,m.px,m.py);burst(s,m.px,m.py,12,fauna[m.kind][7])
      hitEnemy(s,m,5)
@@ -2329,7 +2338,7 @@ return {
  get level(){return level},get state(){return state},get menu(){return menu},
  get track(){return track},get en(){return en},get touch(){return touch},get canQuit(){return !host.ios},
  get keys(){return held},get stick(){return [stickAxis,stickY]},
- data,hud,tr,language,credits,controls,bestiary:()=>bestiary(),start,save,pause,toHome,stageTitle,
+ data,hud,tr,language,credits,controls,cancelAttack,bestiary:()=>bestiary(),start,save,pause,toHome,stageTitle,
  map:()=>campaignMap(toHome),settings:()=>options(toHome),
  quit:()=>!host.ios&&state!=='stopped'&&dialog(tr('退出游戏？','Quit Game?'),bookTitle(),[[tr('取消','Cancel'),toHome],[tr('确认退出','Quit'),()=>{if(state!=='modal')return;save();ui('stopped');host.quit?.()}]],profileTitle(),toHome),
  key(k,on){

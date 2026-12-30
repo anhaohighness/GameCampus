@@ -248,7 +248,7 @@ export class Explore extends Stage {
                     const bonus=m.phase==='rest'&&m.timer>.18
                     const power=counter?10:strike?this.heavy?(rear&&m.knight?29:15)+(bonus?6:0):5+(bonus?4:0):12
                     m.hp=Math.max(0,m.hp-power)
-                    if(this.heavy&&strike)this.recovery=Math.max(this.recovery,1.48)
+                    if(this.heavy&&strike)this.recovery=this.bladeDelay=1.48
                     this.ctx.fx(523,212);this.cam.shake(90,.003)
                     if(!m.hp){
                         scatter(this,img,x,kind,this.ctx.data.reduced)
@@ -322,7 +322,7 @@ export class Explore extends Stage {
             else if(this.charge&&held.pulse)this.charge+=dt
             if(this.charge&&!held.pulse){
                 this.heavy=this.charge>=.32;this.charge=0;this.swing++
-                this.slash=.21;this.recovery=this.heavy?.86:.46;this.ctx.fx(750,260,.12)
+                this.slash=.21;this.recovery=this.bladeDelay=this.heavy?.86:.46;this.ctx.fx(750,260,.12)
             }
             if(this.tier&&pressed.dash&&this.ready&&!this.cool&&!this.recovery&&this.dash<=0){this.ready=false;this.cool=.88;this.dash=.17}
             if(this.dash>0){b.velocity.x=this.face*730;b.velocity.y=0}

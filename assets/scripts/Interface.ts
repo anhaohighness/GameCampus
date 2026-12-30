@@ -1,6 +1,6 @@
 import { spatialNext, stickOrigin, touchLayout } from './Controls'
 import { Node, Graphics, Label, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
-import { canDash, travelBadges, travelGifts } from './Stage'
+import { bladeStatus, canDash, travelBadges, travelGifts } from './Stage'
 import { node,label,tint,sprite } from './Forest'
 type Hit={x:number,y:number,w:number,h:number,action:()=>void,title:string}
 const gold=0xffdf99,cream=0xfff4d8,mint=0x97f3dd,navy=0x06182c
@@ -203,7 +203,7 @@ export class Interface {
                 g.ellipse(525,306,280-i*7,178-i*5);g.fill()
                 g.ellipse(485,-328,330-i*8,135-i*4);g.fill()
             }
-            this.text(this.layer,'v0.2.9.5',313,669,304,32,17,0xbdd6d9)
+            this.text(this.layer,'v0.2.9.6',313,669,304,32,17,0xbdd6d9)
             this.seal(313,71)
             this.heading(tr('舞星','Dancing Star'),313,168,j.en?49:113,556)
             const roman=this.text(this.layer,tr('T H E   D A N C I N G   S T A R','H O M E W A R D'),313,252,495,46,19,0xffe4aa)
@@ -345,14 +345,20 @@ export class Interface {
             if(part>0)this.diamond(g,x,70,9*Math.sqrt(part),s.immune>0?cream:0xff8878)
         }
         this.readout('hp',s.hp+' / '+s.maxHP,275,70,92,16)
-        const charge=s.casting?Math.min(1,s.charge/.32):Math.max(0,1-s.rest/(s.recovery||1.2))
+        const blade=bladeStatus(s)
         for(let i=0;i<5;i++){
             const a=(i-2)*.39
-            this.diamond(g,70+Math.sin(a)*34,130-Math.cos(a)*27,5,i<charge*5?(s.casting?gold:mint):0x354f65)
+            this.diamond(g,70+Math.sin(a)*34,130-Math.cos(a)*27,5,i<Math.floor(blade.progress*5)?(blade.casting?gold:mint):0x354f65)
         }
-        this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):s.rest>0?s.rest.toFixed(1)+' s':s.casting?(s.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
+        this.readout('cool',s.stag?tr('金光反弹','Reflect gold'):blade.rest>0?(Math.ceil(blade.rest*10)/10).toFixed(1)+' s':blade.casting?(blade.chargeReady?tr('松手','Release'):tr('蓄力','Aim')):tr('就绪','Ready'),159,105,102,16,mint)
         this.readout('lamp',s.cp>0?tr('灯已亮','Saved'):tr('起点','Start'),275,105,88,16,gold)
-        const slots=s.area?travelBadges({c:{tier:s.area.tier},rings:s.rings,extra:s.area.extra,jumpCD:s.area.jumpCD||0,canDash:s.area.ready,cool:s.area.cool||0,dashing:s.area.dash},d,tr).filter(a=>a.kind!=='hook'||s.area.plan.hook).map(a=>({...a,ready:a.kind==='blade'?!s.area.recovery:a.ready})):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather').map(a=>({...a,ready:s.passage.extra&&!s.passage.jumpCD})):travelBadges(s,d,tr)
+        const area=s.area
+        const slots=area?travelBadges({
+            ...blade,c:{tier:area.tier},rings:area.plan.hook?[area.plan.hook]:[],
+            extra:area.extra,jumpCD:area.jumpCD||0,canDash:area.ready,
+            cool:area.cool||0,dashing:area.dash,recovery:area.recovery
+        },d,tr):s.passage?travelBadges(s,d,tr).filter(a=>a.kind==='feather')
+            .map(a=>({...a,ready:s.passage.extra&&!s.passage.jumpCD})):travelBadges(s,d,tr)
         if(slots.length)this.box(g,21+32*slots.length,170,64*slots.length,68,navy,.84,18,0x48696d)
         for(let i=0;i<5;i++){
             const item=slots[i],x=53+i*64
@@ -431,7 +437,7 @@ export class Interface {
             g.fillColor=tint(mint,.61);g.circle(sx+65*j.stick[0],sy-65*j.stick[1],36);g.fill()
             for(const [key,[x,y,r]] of Object.entries(touchLayout(j.data))){
                 const visible=this.padVisible(key,s)
-                const ready=key==='pulse'?s.casting&&s.chargeReady:key==='hook'?s.hookReady:key==='dash'?s.canDash:false
+                const ready=key==='pulse'?blade.chargeReady:key==='hook'?s.hookReady:key==='dash'?slots.some(a=>a.kind==='dash'&&a.ready):false
                 if(visible){
                     const col=ready?gold:mint
                     g.fillColor=tint(j.keys[key]?0x437776:navy,.73);g.circle(x-640,360-y,r);g.fill()

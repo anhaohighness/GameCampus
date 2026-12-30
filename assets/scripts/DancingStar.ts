@@ -244,10 +244,12 @@ export class DancingStar extends Component {
         if(!k||this.held.has(id))return
         this.held.set(id,k);this.j.key(k,true)
     }
-    private release(id:string){
+    private release(id:string,cancelled=false){
         const k=this.held.get(id)
         this.held.delete(id)
-        if(k&&![...this.held.values()].includes(k))this.j.key(k,false)
+        if(!k||[...this.held.values()].includes(k))return
+        if(cancelled&&k==='pulse')this.j.cancelAttack()
+        else this.j.key(k,false)
     }
     private back(){
         if(this.j.menu)this.j.menu.cancel()
@@ -308,13 +310,11 @@ export class DancingStar extends Component {
         const p=this.point(e),stick=axis((p.x-origin.x)/71,(p.y-origin.y)/71,10/71)
         this.j.joystick(stick.x,stick.y)
     }
-    private end(e:EventTouch){
+    private end(e:EventTouch){this.finishTouch(e,false)}
+    private cancel(e:EventTouch){this.finishTouch(e,true)}
+    private finishTouch(e:EventTouch,cancelled:boolean){
         if(this.stickId===e.getID()){this.stickId=-1;this.panel.stickCenter=null;this.j.joystick(0,0)}
-        this.release('t'+e.getID())
-    }
-    private cancel(e:EventTouch){
-        if(this.held.get('t'+e.getID())==='pulse'&&this.j.level)this.j.level.casting=false
-        this.end(e)
+        this.release('t'+e.getID(),cancelled)
     }
     private padChanged(e:any){
         if(e.gamepad.connected||this.activePad!==e.gamepad)return

@@ -124,6 +124,17 @@ export class Stage {
 
 // Both the touch controls and the ribbon read the same live ability state.
 export function canDash(s:any){return !!s.c.tier}
+// The trail separates blade cooldown from dash recovery. In a fork they share a timer.
+export function bladeStatus(s:any){
+    const a=s.area
+    const casting=a?a.charge>0:!!s.casting
+    const charge=casting?(a||s).charge:0
+    const rest=(a?a.recovery:s.rest)||0
+    const delay=(a||s).bladeDelay||rest||1
+    const chargeReady=casting&&charge>=.32
+    const progress=casting?Math.min(1,charge/.32):Math.max(0,1-rest/delay)
+    return {casting,chargeReady,rest,progress}
+}
 export function travelBadges(s:any,d:any,tr:any){
     const slots:{name:string,kind:string,ready:boolean,lit:boolean}[]=[]
     function add(kind:string,name:string,ready=true,lit=false){slots.push({kind,name,ready,lit})}
