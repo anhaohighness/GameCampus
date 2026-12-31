@@ -182,7 +182,7 @@ def ios_signing(config, device):
     return team, config["packages"]["ios"]["bundleId"]
 
 
-def check_ios_app(root, bundle):
+def check_ios_app(root, bundle, signed=True):
     apps = list(root.glob("*.app"))
     if len(apps) != 1:
         raise SystemExit(f"Expected one signed application under {root}")
@@ -194,10 +194,41 @@ def check_ios_app(root, bundle):
     for key, value in expected.items():
         if info.get(key) != value:
             raise SystemExit(f"Unexpected {key} in {app.name}, expected {value}")
+    if not signed:
+        return app
     if not (app / "embedded.mobileprovision").is_file():
         raise SystemExit("No embedded provisioning profile in the iOS app.")
     subprocess.run(["codesign", "--verify", "--strict", str(app)], check=True)
     return app
+
+
+def unsigned_ipa(config, base):
+    # A personal signing input only. No profile, no App Store or TestFlight submission.
+    name = config["name"]
+    bundle = config["packages"]["ios"]["bundleId"]
+    dest = ROOT / "build/ios-distribution"
+    dest.mkdir(parents=True, exist_ok=True)
+    ipa = dest / (name + "-" + read_json("package.json")["gameVersion"] + "-unsigned.ipa")
+    with tempfile.TemporaryDirectory(prefix="DancingStar-unsigned-") as tmp:
+        products = Path(tmp) / "products"
+        subprocess.run(["xcodebuild", "-project", str(ios_project(base, name)), "-target", name + "-mobile",
+                        "-configuration", "Release", "-sdk", "iphoneos", "ARCHS=arm64",
+                        "PRODUCT_BUNDLE_IDENTIFIER=" + bundle, "CONFIGURATION_BUILD_DIR=" + str(products),
+                        "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", "build"], check=True)
+        app = check_ios_app(products, bundle, signed=False)
+        executable = plistlib.loads((app / "Info.plist").read_bytes())["CFBundleExecutable"]
+        if not (app / executable).is_file() or not list(app.rglob("assets/main/index.js")):
+            raise SystemExit("Missing iOS executable or game assets.")
+        if (app / "embedded.mobileprovision").exists():
+            raise SystemExit("Unexpected provisioning profile in unsigned build.")
+        payload = Path(tmp) / "Payload"
+        payload.mkdir()
+        shutil.move(str(app), str(payload / app.name))
+        subprocess.run(["ditto", "-c", "-k", "--norsrc", "--keepParent", str(payload), str(ipa)], check=True)
+    with zipfile.ZipFile(ipa) as z:
+        if z.testzip() or f"Payload/{app.name}/{executable}" not in z.namelist():
+            raise SystemExit("Invalid IPA payload.")
+    print("Unsigned IPA for personal signing only:", ipa)
 
 
 def signed_ios(config, base, team, bundle, device=None, ipa=False):
@@ -276,11 +307,14 @@ def main():
     mode.add_argument("--check", action="store_true", help="Resolve project settings without an SDK.")
     mode.add_argument("--export-only", action="store_true", help="Stop after Creator export.")
     mode.add_argument("--device", metavar="UDID", help="Sign and install on this connected iOS device.")
+    mode.add_argument("--unsigned-ipa", action="store_true", help="Build an unsigned iOS package for personal signing.")
     mode.add_argument("--archive", action="store_true", help="Create a signed iOS archive for Xcode Organizer.")
     mode.add_argument("--ipa", action="store_true", help="Archive and export a local App Store Connect IPA.")
     parser.add_argument("--compact", action="store_true", help="Package Windows EXE and ZIP without an unpacked duplicate.")
     args = parser.parse_args()
     signed = args.device is not None or args.archive or args.ipa
+    if args.unsigned_ipa and args.platform != "ios":
+        parser.error("--unsigned-ipa requires ios")
     if signed and (args.platform != "ios" or args.device == ""):
         parser.error("signed modes require ios and --device requires a UDID")
     if args.compact and (args.platform != "windows" or args.check or args.export_only):
@@ -300,6 +334,8 @@ def main():
     print(base)
     if signed:
         signed_ios(config, base, team, bundle, args.device, args.ipa)
+    elif args.unsigned_ipa:
+        unsigned_ipa(config, base)
     elif not args.export_only:
         compile_client(args.platform, config["name"], creator, base, args.compact)
 

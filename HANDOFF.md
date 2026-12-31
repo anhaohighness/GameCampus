@@ -287,3 +287,7 @@ README 换用标题森林与灯蛾，首页三联画改为探索、穿行、交�
 ## 0.3.0.1 · 发布后 · 下载区与 iOS 签名
 
 便携版、校验和页脚使用独立 SVG，开发工程移入折叠区。TestFlight 按钮默认关闭。浅色与深色窄屏预览、五个附件、邀请地址开关检查通过。main 新增 iOS 真机安装、签名归档和 App Store Connect IPA 本地导出。运行 python -B tests/ios.py 通过四组模拟测试。当前为 Windows，无 Mac 签名结果，无公开 iOS 版本。下一步验证 GitHub 托管 macOS 无签名构建。
+
+## 0.3.0.1 · 发布后 · Windows 发起 iPhone 个人构建
+
+新增手动 iOS 工作流和 --unsigned-ipa，使用 GitHub 托管 macOS 构建，权限只读，无 Apple 账号、证书或描述文件。产物只用于个人后续签名，禁止将它当成可直接安装的包。下一步手动运行并核实结果。

@@ -1,0 +1,39 @@
+name: iPhone · Personal build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check project
+        run: |
+          python3 -B tests/ios.py
+          npm run build -- ios --check
+          xcodebuild -version
+      - name: Install Cocos Creator 3.8.7
+        run: |
+          curl --fail --location --retry 3 --silent --show-error --max-time 600 \
+            https://download.cocos.com/CocosCreator/v3.8.7/CocosCreator-v3.8.7-mac-080718.zip -o "$RUNNER_TEMP/Creator.zip"
+          ditto -x -k "$RUNNER_TEMP/Creator.zip" "$RUNNER_TEMP/editor"
+          app="$RUNNER_TEMP/editor/CocosCreator.app"
+          codesign --verify --verbose "$app"
+          echo "CREATOR=$app/Contents/MacOS/CocosCreator" >> "$GITHUB_ENV"
+      - name: Compile iPhone application without Apple credentials
+        run: npm run build -- ios --unsigned-ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/ios-distribution/*-unsigned.ipa
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
