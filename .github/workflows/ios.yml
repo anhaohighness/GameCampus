@@ -24,14 +24,39 @@ jobs:
           python3 -B tests/ios.py
           npm run build -- ios --check
           xcodebuild -version
+      - name: Restore Creator installer
+        uses: actions/cache/restore@v4
+        id: editor
+        with:
+          key: creator-3.8.7-mac-080718
+          path: ${{ runner.temp }}/Creator.zip
+      - name: Download official editor
+        if: steps.editor.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          export URL=https://download.cocos.com/CocosCreator/v3.8.7/CocosCreator-v3.8.7-mac-080718.zip
+          # Resolve the fixed release in parallel on a cold runner. Never execute partial downloads.
+          seq 0 15 | xargs -P 8 -n 1 bash -ec '
+            start=$(( $1 * 73845226 ))
+            end=$(( start + 73845225 ))
+            if (( end >= 1181523614 )); then end=1181523613; fi
+            file=$(printf "slice-%02d" "$1")
+            curl -fsSL --retry 3 --max-time 300 --range "$start-$end" "$URL" -o "$file"
+            test "$(stat -f %z "$file")" = "$((end-start+1))"
+          ' _
+          cat slice-?? > Creator.zip
+          test "$(stat -f %z Creator.zip)" = 1181523614
       - name: Install Cocos Creator 3.8.7
         run: |
-          curl --fail --location --retry 3 --silent --show-error --max-time 600 \
-            https://download.cocos.com/CocosCreator/v3.8.7/CocosCreator-v3.8.7-mac-080718.zip -o "$RUNNER_TEMP/Creator.zip"
           ditto -x -k "$RUNNER_TEMP/Creator.zip" "$RUNNER_TEMP/editor"
           app="$RUNNER_TEMP/editor/CocosCreator.app"
           codesign --verify --verbose "$app"
           echo "CREATOR=$app/Contents/MacOS/CocosCreator" >> "$GITHUB_ENV"
+      - uses: actions/cache/save@v4
+        if: steps.editor.outputs.cache-hit != 'true'
+        with:
+          key: creator-3.8.7-mac-080718
+          path: ${{ runner.temp }}/Creator.zip
       - name: Compile iPhone application without Apple credentials
         run: npm run build -- ios --unsigned-ipa
       - uses: actions/upload-artifact@v7

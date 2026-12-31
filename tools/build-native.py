@@ -32,13 +32,12 @@ def configuration(target):
         size = read_json("settings/v2/packages/project.json")["general"]["designResolution"]
         options.update(width=size["width"], height=size["height"])
     else:
-        key = "packageName" if target == "android" else "bundleId"
-        options[key] = settings["mobileId"]
+        options["packageName"] = settings["mobileId"]
         if target == "ios":
             bundle = os.environ.get("IOS_BUNDLE_ID", settings["mobileId"])
             if not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", bundle):
                 raise SystemExit("Invalid IOS_BUNDLE_ID")
-            options[key] = bundle
+            options["packageName"] = bundle
         options["orientation"] = settings["orientation"]
     return {
         "name": app, "platform": target, "outputName": target,
@@ -179,7 +178,7 @@ def ios_signing(config, device):
         raise SystemExit("Set DEVELOPMENT_TEAM to the 10-character Team ID from Xcode.")
     if device and not re.fullmatch(r"[A-Fa-f0-9]{8}-[A-Fa-f0-9]{16}|[A-Fa-f0-9]{40}", device):
         raise SystemExit("Use the physical iPhone or iPad UDID from Xcode Devices and Simulators.")
-    return team, config["packages"]["ios"]["bundleId"]
+    return team, config["packages"]["ios"]["packageName"]
 
 
 def check_ios_app(root, bundle, signed=True):
@@ -205,7 +204,7 @@ def check_ios_app(root, bundle, signed=True):
 def unsigned_ipa(config, base):
     # A personal signing input only. No profile, no App Store or TestFlight submission.
     name = config["name"]
-    bundle = config["packages"]["ios"]["bundleId"]
+    bundle = config["packages"]["ios"]["packageName"]
     dest = ROOT / "build/ios-distribution"
     dest.mkdir(parents=True, exist_ok=True)
     ipa = dest / (name + "-" + read_json("package.json")["gameVersion"] + "-unsigned.ipa")
