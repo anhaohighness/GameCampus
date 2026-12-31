@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -62,7 +63,8 @@ class Signing(unittest.TestCase):
         if args[-1] == "archive":
             out = Path(args[args.index("-archivePath") + 1]) / "Products/Applications"
         else:
-            out = Path(next(x.split("=", 1)[1] for x in args if x.startswith("CONFIGURATION_BUILD_DIR=")))
+            self.assertFalse(any(x.startswith("CONFIGURATION_BUILD_DIR=") for x in args))
+            out = self.base / "Products"
         app = out / "Game.app"
         app.mkdir(parents=True)
         (app / "Info.plist").write_bytes(plistlib.dumps(self.info))
@@ -73,8 +75,14 @@ class Signing(unittest.TestCase):
         else:
             (app / "embedded.mobileprovision").touch()
 
+    def settings(self, args, text):
+        self.assertIn("-showBuildSettings", args)
+        return json.dumps([{"buildSettings": {"TARGET_NAME": self.name + "-mobile",
+                            "TARGET_BUILD_DIR": str(self.base / "Products"), "FULL_PRODUCT_NAME": "Game.app"}}])
+
     def build(self, device=None, ipa=False):
         with contextlib.redirect_stdout(io.StringIO()), patch.object(native, "ROOT", self.base), patch.object(native, "read_json", side_effect=self.metadata), \
+                patch.object(subprocess, "check_output", side_effect=self.settings), \
                 patch.object(subprocess, "run", side_effect=self.simulate):
             native.signed_ios(self.config, self.base, "ABCDE12345", self.bundle, device, ipa)
 
@@ -84,6 +92,7 @@ class Signing(unittest.TestCase):
         self.config["packages"]["ios"]["packageName"] = self.bundle
         with contextlib.redirect_stdout(io.StringIO()), patch.object(native, "ROOT", self.base), \
                 patch.object(native, "read_json", side_effect=self.metadata), \
+                patch.object(subprocess, "check_output", side_effect=self.settings), \
                 patch.object(subprocess, "run", side_effect=self.simulate):
             native.unsigned_ipa(self.config, self.base)
         self.assertEqual([cmd[0] for cmd in self.calls], ["xcodebuild", "ditto"])

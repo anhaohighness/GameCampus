@@ -181,8 +181,23 @@ def ios_signing(config, device):
     return team, config["packages"]["ios"]["packageName"]
 
 
+def ios_build_product(command, name):
+    # Creator links its static libraries at fixed paths. Never override the
+    # build directory globally, or Xcode relocates the engine archives too.
+    subprocess.run(command + ["-quiet", "build"], check=True)
+    settings = subprocess.check_output(command + ["-showBuildSettings", "-json"], text=True)
+    for target in json.loads(settings):
+        values = target["buildSettings"]
+        if values.get("TARGET_NAME") == name + "-mobile":
+            return Path(values["TARGET_BUILD_DIR"]) / values["FULL_PRODUCT_NAME"]
+    raise SystemExit("Xcode did not report the Cocos iPhone target.")
+
+
 def check_ios_app(root, bundle, signed=True):
-    apps = list(root.glob("*.app"))
+    if root.suffix == ".app":
+        apps = [root] if root.is_dir() else []
+    else:
+        apps = list(root.glob("*.app"))
     if len(apps) != 1:
         raise SystemExit(f"Expected one signed application under {root}")
     app = apps[0]
@@ -209,12 +224,11 @@ def unsigned_ipa(config, base):
     dest.mkdir(parents=True, exist_ok=True)
     ipa = dest / (name + "-" + read_json("package.json")["gameVersion"] + "-unsigned.ipa")
     with tempfile.TemporaryDirectory(prefix="DancingStar-unsigned-") as tmp:
-        products = Path(tmp) / "products"
-        subprocess.run(["xcodebuild", "-project", str(ios_project(base, name)), "-target", name + "-mobile",
+        product = ios_build_product(["xcodebuild", "-project", str(ios_project(base, name)), "-target", name + "-mobile",
                         "-configuration", "Release", "-sdk", "iphoneos", "ARCHS=arm64",
-                        "PRODUCT_BUNDLE_IDENTIFIER=" + bundle, "CONFIGURATION_BUILD_DIR=" + str(products),
-                        "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", "build"], check=True)
-        app = check_ios_app(products, bundle, signed=False)
+                        "PRODUCT_BUNDLE_IDENTIFIER=" + bundle,
+                        "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO"], name)
+        app = check_ios_app(product, bundle, signed=False)
         executable = plistlib.loads((app / "Info.plist").read_bytes())["CFBundleExecutable"]
         if not (app / executable).is_file() or not list(app.rglob("assets/main/index.js")):
             raise SystemExit("Missing iOS executable or game assets.")
@@ -222,7 +236,7 @@ def unsigned_ipa(config, base):
             raise SystemExit("Unexpected provisioning profile in unsigned build.")
         payload = Path(tmp) / "Payload"
         payload.mkdir()
-        shutil.move(str(app), str(payload / app.name))
+        shutil.copytree(app, payload / app.name, symlinks=True)
         subprocess.run(["ditto", "-c", "-k", "--norsrc", "--keepParent", str(payload), str(ipa)], check=True)
     with zipfile.ZipFile(ipa) as z:
         if z.testzip() or f"Payload/{app.name}/{executable}" not in z.namelist():
@@ -239,13 +253,10 @@ def signed_ios(config, base, team, bundle, device=None, ipa=False):
               "-destination", destination, "-allowProvisioningUpdates", "CODE_SIGN_STYLE=Automatic",
               "DEVELOPMENT_TEAM=" + team, "PRODUCT_BUNDLE_IDENTIFIER=" + bundle, "ARCHS=arm64"]
     if device:
-        # Use a fresh product directory, never install an app left over from a previous build.
-        with tempfile.TemporaryDirectory(prefix="DancingStar-device-") as tmp:
-            subprocess.run(common + ["-allowProvisioningDeviceRegistration",
-                                     "CONFIGURATION_BUILD_DIR=" + tmp, "build"], check=True)
-            app = check_ios_app(Path(tmp), bundle)
-            subprocess.run(["xcrun", "devicectl", "device", "install", "app", "--device", device,
-                            str(app)], check=True)
+        product = ios_build_product(common + ["-allowProvisioningDeviceRegistration"], name)
+        app = check_ios_app(product, bundle)
+        subprocess.run(["xcrun", "devicectl", "device", "install", "app", "--device", device,
+                        str(app)], check=True)
         print("Installed", bundle)
         return
 
