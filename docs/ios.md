@@ -4,6 +4,19 @@
 
 目前没有公开的 TestFlight 邀请或 App Store 版本。GitHub Releases 里的 Creator ZIP 是给开发者的工程，无法在手机上直接安装。对外测试开放后，首页会显示 TestFlight 按钮，玩家可用 iPhone 接受邀请并安装。
 
+## 只有 Windows 和 iPhone
+
+[首次通过的云端构建](https://github.com/anhaohighness/GameCampus/actions/runs/52907441865) 使用 Creator 3.8.7 和 GitHub 托管的 Mac，生成了 `DancingStar-0.3.0.1-unsigned.ipa`。已验证 ARM64 可执行文件和资源，未验证个人签名与手机运行。历史产物过期后可以重新构建。
+
+可从 Windows 触发 GitHub 托管的 Mac 编译，个人签名留在自己的设备上。此路线供开发者本人测试，不能代替公开发行。
+
+1. 在仓库打开 [iPhone · Personal build](https://github.com/anhaohighness/GameCampus/actions/workflows/ios.yml)，有写权限的维护者可点 Run workflow 并选择 main。工作流会下载官方 Creator 3.8.7，检查编辑器签名，针对 iPhone ARM64 编译。无需配置 Apple 密钥。
+2. 等到运行成功，在该次运行的 Artifacts 下载带 unsigned 标识的 IPA。产物保留 7 天。下载前确认来源是本仓库 main 的预期提交。工作流失败时请查看对应步骤的日志，不要改用工程 ZIP。
+3. 若接受使用第三方签名工具，可参考 [AltStore Classic 的 Windows 说明](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows)，在自己的电脑上配置 AltServer 并连接 iPhone。此工具涉及 Apple 账号授权。只在自己信任的环境里操作，不向项目维护者或 GitHub 提交账号资料。
+4. 在 iPhone 上用 AltStore Classic 导入该 IPA，完成个人签名和安装。普通免费账号安装的应用需要[定期刷新](https://faq.altstore.io/altstore-classic/your-altstore)，通常为 7 天。这个期限和 GitHub 产物保留时间分别计算。若不希望使用第三方签名工具，请等待 TestFlight 或走下方 Mac 真机调试流程。
+
+在 Mac 本地运行 `npm run build -- ios --unsigned-ipa` 可以执行相同的打包步骤，输出位于 build/ios-distribution 下。这个包没有开发者签名，不能直接点开安装，也不能提交至 App Store Connect。
+
 ## 在 Mac 开发
 
 以下命令使用仓库 main 分支。v0.3.0.1 当时发布的工程不包含新增的签名命令。准备 Cocos Creator 3.8.7、CMake、Node.js 24、Python 3 和带 iOS SDK 的 Xcode。在 Xcode 登录自己的 Apple 账号，在 Creator 打开工程完成导入，再关闭编辑器。将 CREATOR 指向本机可执行文件。以下路径为示例。

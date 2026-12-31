@@ -297,3 +297,9 @@ README 换用标题森林与灯蛾，首页三联画改为探索、穿行、交�
 云构建 52904264162 确认 Creator 3.8.7 在 Mac 可以启动，但实际要求 packages.ios.packageName。已修正字段并增加编辑器安装包缓存，保留每次签名验证。
 
 云构建 52905456325 已编译 ARM64 引擎和资源，链接时发现全局输出目录覆盖导致静态库错位。移除全局覆盖并向 Xcode 查询应用产物位置。
+
+## 0.3.0.1 · 云端 iOS 构建验证
+
+[运行 52907441865](https://github.com/anhaohighness/GameCampus/actions/runs/52907441865) 对 c58e566 使用 GitHub 托管 Mac 构建成功。DancingStar-0.3.0.1-unsigned.ipa 共 92,855,769 字节，SHA-256 为 18b699788980840fafef32d0a89230f024c527e3fc0bbe5e50166741f854a629。已下载并核对 GitHub 摘要、ZIP 完整性、ARM64 可执行权限、iPhoneOS 信息、游戏资源、寻音修复和横屏设置。Actions 产物保留 7 天，按 docs/ios.md 可手动重建。
+
+五组 iOS 脚本模拟测试、check、check:art、check:readme 通过。尚未使用 Apple 账号签名、真机运行或发布 TestFlight。首次真机验证应覆盖冷启动、触屏、切后台与存档恢复。未签名包保留在工作流中，未作为玩家直装版发布。
