@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="40" viewBox="0 0 121 40" role="img" aria-labelledby="title">
+<title id="title">版本说明 </title>
+<defs>
+ <linearGradient id="lake" x2=".96" y2=".55"><stop stop-color="#19374a"/><stop offset=".62" stop-color="#0d2037"/><stop offset="1" stop-color="#0a1429"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffdf9b" stop-opacity=".22"/><stop offset="1" stop-color="#ffdf9b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="2" width="121" height="36" rx="10" fill="url(#lake)"/>
+<rect x="2.5" y="4.5" width="116" height="31" rx="8" fill="none" stroke="#ffdf9b" stroke-opacity=".55"/>
+<g transform="translate(21 20)">
+ <circle r="17" fill="url(#glow)"/>
+ <g transform="scale(0.72)" fill="none" stroke="#ffdf9b" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M-10-11H4L10-5V11H-10Z M4-11V-5H10M-5 0H5M-5 5H2"/></g>
+</g>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+ <text x="38" y="25" font-weight="600" font-size="13" fill="#f7efd9">版本说明</text>
+
+</g>
+</svg>

@@ -283,3 +283,7 @@ npm run check、check:art、map 通过，覆盖 15 张地图、43 段换层和�
 README 换用标题森林与灯蛾，首页三联画改为探索、穿行、交锋。攻略、剧情和开发过程保留在独立文档。发布同步只读取结构化元数据，不展示 Release 标题或正文。维护说明见 tools/readme/README.md。
 
 本地 Edge 预览检查桌面与 390 像素布局。五个附件、缺件拒绝、站内链接、版本说明隔离、check:readme、check:art 和 check 通过。仅更新主页、工具和交接文档，沿用 v0.3.0.1 制品。
+
+## 0.3.0.1 · 发布后 · 下载区与 iOS 签名
+
+便携版、校验和页脚使用独立 SVG，开发工程移入折叠区。TestFlight 按钮默认关闭。浅色与深色窄屏预览、五个附件、邀请地址开关检查通过。main 新增 iOS 真机安装、签名归档和 App Store Connect IPA 本地导出。运行 python -B tests/ios.py 通过四组模拟测试。当前为 Windows，无 Mac 签名结果，无公开 iOS 版本。下一步验证 GitHub 托管 macOS 无签名构建。

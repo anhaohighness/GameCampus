@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="58" viewBox="0 0 248 58" role="img" aria-labelledby="title">
+<title id="title">文件校验 SHA-256  /  TXT</title>
+<defs>
+ <linearGradient id="lake" x2=".96" y2=".55"><stop stop-color="#19374a"/><stop offset=".62" stop-color="#0d2037"/><stop offset="1" stop-color="#0a1429"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#8ce7d4" stop-opacity=".22"/><stop offset="1" stop-color="#8ce7d4" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="2" width="248" height="54" rx="10" fill="url(#lake)"/>
+<rect x="2.5" y="4.5" width="243" height="49" rx="8" fill="none" stroke="#8ce7d4" stroke-opacity=".55"/>
+<g transform="translate(33 29)">
+ <circle r="27" fill="url(#glow)"/>
+ <g transform="scale(1)" fill="none" stroke="#8ce7d4" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M0-13Q5-9 11-9V-2Q11 8 0 13Q-11 8-11-2V-9Q-5-9 0-13Z M-5 0L-1 4 6-4"/></g>
+</g>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+ <text x="59" y="25" font-weight="600" font-size="15" fill="#8ce7d4">文件校验</text>
+<text x="59" y="42" font-size="11" letter-spacing="1.4" fill="#c9ddec">SHA-256  /  TXT</text>
+ <path transform="translate(215 29)" d="M-8 5v5H8V5M0-10V4M-5-1L0 4L5-1" stroke="#8ce7d4" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

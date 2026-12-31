@@ -12,24 +12,28 @@
 
 [![下载 Windows x64 安装包 EXE](docs/Windows.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.exe)
 [![下载 Android ARM64 测试版 APK](docs/Android.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Android-arm64.apk)
-[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-iOS-Creator.zip)
 
-[Windows 便携版](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.zip)　·　[文件校验](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/SHA256SUMS.txt)
+[![下载 Windows 便携版 ZIP](docs/links/portable.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.zip)
+[![下载 SHA-256 文件校验清单](docs/links/checksums.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/SHA256SUMS.txt)
 
-Android 为测试版，iOS 仅提供开发工程。
+Android 为测试版，iOS 暂未开放安装。
 
 <!-- /downloads -->
 
 </div>
 
 <details>
-<summary><b>系统要求与安装</b>　·　备用下载链接</summary>
+<summary><b>系统要求与安装</b>　·　备用下载与 iOS 开发</summary>
 
 <!-- install -->
 
 - **Windows x64**　[下载安装包](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.exe) 或 [便携版](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.zip)。安装包需要 .NET Framework 4.8，当前未签名。首次安装可选择目录，按住 Shift 打开安装包可重新选择。便携版请完整解压后运行 DancingStar.exe。
 - **Android 8.0 及以上**　[下载 ARM64 测试版](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Android-arm64.apk)。使用调试签名，构建号 21。
-- **iPhone / iPad**　[下载 Cocos Creator 工程](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-iOS-Creator.zip)。需在 Mac 上使用 Creator 和 Xcode 编译、签名。暂未提供可直接安装的 IPA。
+- **iPhone / iPad**　暂未提供公开安装渠道。
+
+**iOS 开发者**　[真机调试与 TestFlight 构建](docs/ios.md) 使用 main 分支。下方 ZIP 是 v0.3.0.1 发布时的 Cocos Creator 工程，仅供 Mac 开发使用。
+
+[![下载 iOS Creator 工程 ZIP](docs/iOS.svg)](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-iOS-Creator.zip)
 
 <!-- /install -->
 
@@ -64,9 +68,9 @@ Guide a tiny moth through a moonlit forest in this single-player action platform
 
 <!-- english -->
 
-[Windows x64 installer](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.exe) · [Portable ZIP](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Windows-x64.zip) · [Android ARM64 test APK](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-Android-arm64.apk) · [iOS project](https://github.com/anhaohighness/GameCampus/releases/download/v0.3.0.1/DancingStar-0.3.0.1-iOS-Creator.zip)
+Public iOS installation is currently unavailable.
 
-The Windows installer is unsigned and requires .NET Framework 4.8. The Android test build requires Android 8.0 or later. The iOS project requires Cocos Creator and Xcode on a Mac.
+The Windows installer is unsigned and requires .NET Framework 4.8. The Android test build requires Android 8.0 or later. The iOS source project requires Cocos Creator and Xcode on a Mac.
 
 <!-- /english -->
 
@@ -78,11 +82,15 @@ The Windows installer is unsigned and requires .NET Framework 4.8. The Android t
 
 <!-- links -->
 
-[版本说明](https://github.com/anhaohighness/GameCampus/releases/tag/v0.3.0.1)　·　[历史版本](https://github.com/anhaohighness/GameCampus/releases)
+[![版本说明](docs/links/release.svg)](https://github.com/anhaohighness/GameCampus/releases/tag/v0.3.0.1)
+[![历史版本](docs/links/history.svg)](https://github.com/anhaohighness/GameCampus/releases)
+[![问题反馈](docs/links/support.svg)](https://github.com/anhaohighness/GameCampus/issues)
+[![开发文档](docs/links/build.svg)](NATIVE.md)
 
 <!-- /links -->
 
-[问题反馈](https://github.com/anhaohighness/GameCampus/issues)　·　[开发文档](NATIVE.md)　·　[许可](LICENSE)　·　[第三方许可](licenses.txt)
+[![项目许可](docs/links/license.svg)](LICENSE)
+[![第三方许可](docs/links/credits.svg)](licenses.txt)
 
 © 2026 AnhaoPromise
 

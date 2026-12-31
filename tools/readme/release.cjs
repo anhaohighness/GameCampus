@@ -25,11 +25,16 @@ function render(rel){
   const url=i=>assets[i].browser_download_url
   const size=i=>(assets[i].size/1048576).toFixed(1)
   const labels=['下载 Windows x64 安装包 EXE','下载 Android ARM64 测试版 APK','下载 iOS Creator 工程 ZIP']
+  const testflight=require('./ios.json').testflight
+  assert(typeof testflight==='string' && (!testflight || /^https:\/\/testflight\.apple\.com\/join\/[a-zA-Z0-9]+$/.test(testflight)), 'Invalid TestFlight public link')
   const buttons=platforms.map(([name],i)=>{
     const file=`docs/${name}.svg`
     output[file]=draw(i,size(i),tag,labels[i])
     return `[![${labels[i]}](${file})](${url(i)})`
   })
+  const link=(name,title,href)=>`[![${title}](docs/links/${name}.svg)](${href})`
+  const player=buttons.slice(0,2)
+  if(testflight)player.push(link('testflight','通过 TestFlight 安装 iOS 测试版',testflight))
   let md=read('README.md').replaceAll('\r\n','\n')
   function section(key,content){
     const start=`<!-- ${key} -->`,end=`<!-- /${key} -->`
@@ -40,18 +45,26 @@ function render(rel){
   // Keep descriptions editorial. Release notes can contain solutions or story details.
   section('downloads',`**下载游戏　·　${tag}**
 
-${buttons.join('\n')}
+${player.join('\n')}
 
-[Windows 便携版](${url(3)})　·　[文件校验](${url(4)})
+${link('portable','下载 Windows 便携版 ZIP',url(3))}
+${link('checksums','下载 SHA-256 文件校验清单',url(4))}
 
-Android 为测试版，iOS 仅提供开发工程。`)
+${testflight?'Android 和 iOS 均为测试版。':'Android 为测试版，iOS 暂未开放安装。'}`)
   section('install',`- **Windows x64**　[下载安装包](${url(0)}) 或 [便携版](${url(3)})。安装包需要 .NET Framework 4.8，当前未签名。首次安装可选择目录，按住 Shift 打开安装包可重新选择。便携版请完整解压后运行 DancingStar.exe。
 - **Android 8.0 及以上**　[下载 ARM64 测试版](${url(1)})。使用调试签名，构建号 ${buildNumber}。
-- **iPhone / iPad**　[下载 Cocos Creator 工程](${url(2)})。需在 Mac 上使用 Creator 和 Xcode 编译、签名。暂未提供可直接安装的 IPA。`)
-  section('english',`[Windows x64 installer](${url(0)}) · [Portable ZIP](${url(3)}) · [Android ARM64 test APK](${url(1)}) · [iOS project](${url(2)})
+- **iPhone / iPad**　${testflight?`[加入 TestFlight 测试](${testflight})，在 TestFlight 中点「安装」。`:'暂未提供公开安装渠道。'}
 
-The Windows installer is unsigned and requires .NET Framework 4.8. The Android test build requires Android 8.0 or later. The iOS project requires Cocos Creator and Xcode on a Mac.`)
-  section('links',`[版本说明](${rel.html_url})　·　[历史版本](${page})`)
+**iOS 开发者**　[真机调试与 TestFlight 构建](docs/ios.md) 使用 main 分支。下方 ZIP 是 ${tag} 发布时的 Cocos Creator 工程，仅供 Mac 开发使用。
+
+${buttons[2]}`)
+  section('english',`${testflight?`[Join the iOS beta on TestFlight](${testflight}).`:"Public iOS installation is currently unavailable."}
+
+The Windows installer is unsigned and requires .NET Framework 4.8. The Android test build requires Android 8.0 or later. The iOS source project requires Cocos Creator and Xcode on a Mac.`)
+  section('links',`${link('release','版本说明',rel.html_url)}
+${link('history','历史版本',page)}
+${link('support','问题反馈',`https://github.com/${repo}/issues`)}
+${link('build','开发文档','NATIVE.md')}`)
   output['docs/aurora.svg']=read('docs/aurora.svg').replace(/<title id="title">[^<]*<\/title>/,`<title id="title">舞星 · The Dancing Star · ${tag}</title>`)
   assert(output['docs/aurora.svg'].includes(tag))
   assert.deepEqual(new Set(md.match(/https:\/\/github\.com\/[^)\s]+\/releases\/download\/[^)\s]+/g)),new Set(assets.map(a=>a.browser_download_url)))

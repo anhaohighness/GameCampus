@@ -24,3 +24,9 @@ node_modules/
 /profiles/
 /build/
 *.log
+*.p8
+*.mobileprovision
+*.provisionprofile
+*.ipa
+*.xcarchive/
+__pycache__/

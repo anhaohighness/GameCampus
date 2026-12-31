@@ -34,6 +34,11 @@ def configuration(target):
     else:
         key = "packageName" if target == "android" else "bundleId"
         options[key] = settings["mobileId"]
+        if target == "ios":
+            bundle = os.environ.get("IOS_BUNDLE_ID", settings["mobileId"])
+            if not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", bundle):
+                raise SystemExit("Invalid IOS_BUNDLE_ID")
+            options[key] = bundle
         options["orientation"] = settings["orientation"]
     return {
         "name": app, "platform": target, "outputName": target,
@@ -161,6 +166,86 @@ def package_windows(base, name, compact=False):
     return archive
 
 
+def ios_project(base, name):
+    projects = [p for p in base.rglob(name + ".xcodeproj") if (p / "project.pbxproj").is_file()]
+    if len(projects) != 1:
+        raise SystemExit("Expected one Creator iOS Xcode project, found " + str(len(projects)))
+    return projects[0]
+
+
+def ios_signing(config, device):
+    team = os.environ.get("DEVELOPMENT_TEAM", "").strip()
+    if not re.fullmatch(r"[A-Z0-9]{10}", team):
+        raise SystemExit("Set DEVELOPMENT_TEAM to the 10-character Team ID from Xcode.")
+    if device and not re.fullmatch(r"[A-Fa-f0-9]{8}-[A-Fa-f0-9]{16}|[A-Fa-f0-9]{40}", device):
+        raise SystemExit("Use the physical iPhone or iPad UDID from Xcode Devices and Simulators.")
+    return team, config["packages"]["ios"]["bundleId"]
+
+
+def check_ios_app(root, bundle):
+    apps = list(root.glob("*.app"))
+    if len(apps) != 1:
+        raise SystemExit(f"Expected one signed application under {root}")
+    app = apps[0]
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    version = read_json("package.json")["gameVersion"]
+    expected = {"CFBundleIdentifier": bundle, "CFBundleVersion": str(read_json("tools/native.json")["buildNumber"]),
+                "CFBundleShortVersionString": version.rsplit(".", 1)[0], "DancingStarGameVersion": version}
+    for key, value in expected.items():
+        if info.get(key) != value:
+            raise SystemExit(f"Unexpected {key} in {app.name}, expected {value}")
+    if not (app / "embedded.mobileprovision").is_file():
+        raise SystemExit("No embedded provisioning profile in the iOS app.")
+    subprocess.run(["codesign", "--verify", "--strict", str(app)], check=True)
+    return app
+
+
+def signed_ios(config, base, team, bundle, device=None, ipa=False):
+    name = config["name"]
+    project = ios_project(base, name)
+    scheme = name + "-mobile"
+    destination = "platform=iOS,id=" + device if device else "generic/platform=iOS"
+    common = ["xcodebuild", "-project", str(project), "-scheme", scheme, "-configuration", "Release",
+              "-destination", destination, "-allowProvisioningUpdates", "CODE_SIGN_STYLE=Automatic",
+              "DEVELOPMENT_TEAM=" + team, "PRODUCT_BUNDLE_IDENTIFIER=" + bundle, "ARCHS=arm64"]
+    if device:
+        # Use a fresh product directory, never install an app left over from a previous build.
+        with tempfile.TemporaryDirectory(prefix="DancingStar-device-") as tmp:
+            subprocess.run(common + ["-allowProvisioningDeviceRegistration",
+                                     "CONFIGURATION_BUILD_DIR=" + tmp, "build"], check=True)
+            app = check_ios_app(Path(tmp), bundle)
+            subprocess.run(["xcrun", "devicectl", "device", "install", "app", "--device", device,
+                            str(app)], check=True)
+        print("Installed", bundle)
+        return
+
+    dest = ROOT / "build" / "ios-distribution"
+    dest.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix=name + "-" + read_json("package.json")["gameVersion"] + "-", dir=dest))
+    archive = folder / (name + ".xcarchive")
+    subprocess.run(common + ["-archivePath", str(archive), "archive"], check=True)
+    check_ios_app(archive / "Products/Applications", bundle)
+    print("Xcode archive:", archive)
+    if not ipa:
+        return
+    # Export locally only. App Store Connect submission is a separate, deliberate action.
+    options = folder / "ExportOptions.plist"
+    options.write_bytes(plistlib.dumps({"method": "app-store-connect", "teamID": team,
+                                        "destination": "export", "signingStyle": "automatic",
+                                        "manageAppVersionAndBuildNumber": False}))
+    output = folder / "export"
+    subprocess.run(["xcodebuild", "-exportArchive", "-archivePath", str(archive), "-exportOptionsPlist",
+                    str(options), "-exportPath", str(output), "-allowProvisioningUpdates"], check=True)
+    packages = list(output.glob("*.ipa"))
+    if len(packages) != 1:
+        raise SystemExit("Expected one IPA for App Store Connect.")
+    with zipfile.ZipFile(packages[0]) as archive_zip:
+        plists = [p for p in archive_zip.namelist() if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", p)]
+        if len(plists) != 1 or plistlib.loads(archive_zip.read(plists[0]))["CFBundleIdentifier"] != bundle:
+            raise SystemExit("Unexpected IPA contents.")
+    print("App Store Connect IPA (not uploaded):", packages[0])
+
+
 def compile_client(target, name, creator, base, compact=False):
     proj = base / "proj"
     if target == "windows":
@@ -169,9 +254,7 @@ def compile_client(target, name, creator, base, compact=False):
                         "--config", "Release", "--target", name], check=True)
         package_windows(base, name, compact)
     elif target == "ios":
-        project = next(base.rglob(name + ".xcodeproj"), None)
-        if project is None:
-            raise SystemExit("Creator did not generate the Xcode project.")
+        project = ios_project(base, name)
         subprocess.run(["xcodebuild", "-project", str(project), "-target", name + "-mobile",
                         "-sdk", "iphoneos", "-configuration", "Release", "CODE_SIGNING_ALLOWED=NO",
                         "build"], check=True)
@@ -192,8 +275,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Resolve project settings without an SDK.")
     mode.add_argument("--export-only", action="store_true", help="Stop after Creator export.")
+    mode.add_argument("--device", metavar="UDID", help="Sign and install on this connected iOS device.")
+    mode.add_argument("--archive", action="store_true", help="Create a signed iOS archive for Xcode Organizer.")
+    mode.add_argument("--ipa", action="store_true", help="Archive and export a local App Store Connect IPA.")
     parser.add_argument("--compact", action="store_true", help="Package Windows EXE and ZIP without an unpacked duplicate.")
     args = parser.parse_args()
+    signed = args.device is not None or args.archive or args.ipa
+    if signed and (args.platform != "ios" or args.device == ""):
+        parser.error("signed modes require ios and --device requires a UDID")
     if args.compact and (args.platform != "windows" or args.check or args.export_only):
         parser.error("--compact requires a full Windows build")
     check_versions()
@@ -205,9 +294,13 @@ def main():
     if not args.platform:
         parser.error("select windows, android or ios")
     config = configuration(args.platform)
+    if signed:
+        team, bundle = ios_signing(config, args.device)
     creator, base = export(args.platform, config)
     print(base)
-    if not args.export_only:
+    if signed:
+        signed_ios(config, base, team, bundle, args.device, args.ipa)
+    elif not args.export_only:
         compile_client(args.platform, config["name"], creator, base, args.compact)
 
 

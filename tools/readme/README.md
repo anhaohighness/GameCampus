@@ -15,7 +15,7 @@ npm run readme
 npm run check:readme
 ```
 
-生成器更新 README.md 中的 downloads、install、english、links 四个注释区块，其他内容可直接编辑。发布时同步提交 README.md、docs/aurora.svg 和三个平台图标。下载图标样式见 buttons.cjs。安装说明和英文区保留文字链接，图片无法加载时也能下载。
+生成器更新 README.md 中的 downloads、install、english、links 四个注释区块，其他内容可直接编辑。发布时同步提交 README.md、docs/aurora.svg 和三个平台图标。下载图标样式见 buttons.cjs。备用链接保留在折叠的安装说明中。首页只显示可安装的平台。iOS 工程放在开发说明，TestFlight 仅在 ios.json 配置了公开邀请后出现，见 [iOS 构建说明](../../docs/ios.md)。修改便携版、校验与页脚按钮后运行 `node tools/readme/links.cjs`，将 docs/links 下的 SVG 一起提交。
 
 ## 首页图形
 

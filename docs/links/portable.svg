@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="58" viewBox="0 0 248 58" role="img" aria-labelledby="title">
+<title id="title">Windows 便携版 PORTABLE  /  ZIP</title>
+<defs>
+ <linearGradient id="lake" x2=".96" y2=".55"><stop stop-color="#19374a"/><stop offset=".62" stop-color="#0d2037"/><stop offset="1" stop-color="#0a1429"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffdf9b" stop-opacity=".22"/><stop offset="1" stop-color="#ffdf9b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="2" width="248" height="54" rx="10" fill="url(#lake)"/>
+<rect x="2.5" y="4.5" width="243" height="49" rx="8" fill="none" stroke="#ffdf9b" stroke-opacity=".55"/>
+<g transform="translate(33 29)">
+ <circle r="27" fill="url(#glow)"/>
+ <g transform="scale(1)" fill="none" stroke="#ffdf9b" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M-12-6L0-12 12-6V6L0 13-12 6Z M-12-6L0 1 12-6M0 1V13M-6-9L6-2V3"/></g>
+</g>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+ <text x="59" y="25" font-weight="600" font-size="15" fill="#ffdf9b">Windows 便携版</text>
+<text x="59" y="42" font-size="11" letter-spacing="1.4" fill="#c9ddec">PORTABLE  /  ZIP</text>
+ <path transform="translate(215 29)" d="M-8 5v5H8V5M0-10V4M-5-1L0 4L5-1" stroke="#ffdf9b" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>
