@@ -43,7 +43,7 @@ ${content}
 function stars(n,w,h){
   return many(n,i=>{
     const x=(i*349+17*i*i+79)%w,y=(i*251+7*i*i+51)%h
-    if(w===1440 && x>550 && x<1024 && y>70 && y<465)return ''
+    if(w===1440 && x>104 && x<606 && y>80 && y<555)return ''
     const scale=i%5===0?1:.28+(i%7)*.04
     return `<g transform="translate(${x} ${y}) scale(${scale})"><g class="light" style="animation-delay:-${i%13*.25}s"><circle r="21" fill="url(#light)"/><use xlink:href="#star"/></g></g>`
   })
@@ -55,33 +55,42 @@ function ornament(x,y,r){
   </g>`
 }
 async function cover(){
-  const artUrl=await embed(art('moonkeeper').jpeg({quality:93}))
-  svg('aurora','舞星 · The Dancing Star — 灯蛾与守月之鹿',1440,536,`
+  const artUrl=await embed(art('forest').resize(1440).jpeg({quality:90}))
+  const moth=await embed(art('m0').extract({left:0,top:0,width:276,height:260}).resize(192).png({palette:true}))
+  svg('aurora','舞星 · The Dancing Star',1440,644,`
 <defs>
-  <radialGradient id="night">
-    <stop stop-color="#031126"/><stop offset=".4" stop-color="#06152e" stop-opacity=".96"/>
-    <stop offset=".65" stop-color="#06142e" stop-opacity=".72"/><stop offset="1" stop-color="#08142e" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#030b21" stop-opacity=".3"/><stop offset=".5" stop-color="#081c33" stop-opacity="0"/><stop offset="1" stop-color="#040c22" stop-opacity=".67"/></linearGradient>
+  <linearGradient id="night">
+    <stop stop-color="#000a1b" stop-opacity=".56"/><stop offset=".24" stop-color="#041429" stop-opacity=".76"/>
+    <stop offset=".52" stop-color="#03152a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#030b21" stop-opacity=".16"/><stop offset=".42" stop-color="#081c33" stop-opacity="0"/><stop offset="1" stop-color="#040c22" stop-opacity=".42"/></linearGradient>
 </defs>
-<image width="1440" height="810" y="-21" xlink:href="${artUrl}"/>
-<rect width="1440" height="536" fill="url(#fade)"/>
-<ellipse cx="787" cy="279" rx="408" ry="385" fill="url(#night)"/>
-<g class="drift">${stars(42,1440,536)}</g>
-<g stroke="#ffd786" stroke-width="1.5" fill="none" opacity=".83">
-  <path d="M45 16H1395Q1395 45 1424 45V491Q1395 491 1395 520H45Q45 491 16 491V45Q45 45 45 16Z"/>
-  ${many(4,i=>`<path transform="translate(${i%2*1440} ${i>1?536:0}) scale(${i%2?-1:1} ${i>1?-1:1})" d="M9 92V9H92M15 15l13 4-9 9Z"/>`)}
+<image width="1440" height="810" y="-11" xlink:href="${artUrl}"/>
+<rect width="1440" height="644" fill="url(#fade)"/>
+<rect width="1440" height="644" fill="url(#night)"/>
+<g class="drift">${stars(46,1440,644)}</g>
+<g stroke="#ffd786" stroke-width="1.5" fill="none" opacity=".85">
+  <path d="M45 16H1395Q1395 45 1424 45V599Q1395 599 1395 628H45Q45 599 16 599V45Q45 45 45 16Z"/>
+  ${many(4,i=>`<path transform="translate(${i%2*1440} ${i>1?644:0}) scale(${i%2?-1:1} ${i>1?-1:1})" d="M9 92V9H92M15 15l13 4-9 9Z"/>`)}
 </g>
-<g transform="translate(785 105)">
-  <circle r="75" fill="url(#light)" opacity=".22" class="light"/>
+<g transform="translate(355 145)">
+  <circle r="72" fill="url(#light)" class="light"/>
   <path fill="url(#gold)" d="M-36-21A37 37 0 0 0 36-21A39 39 0 1 1-36-21M-47 0l-10-5-138 5 138-1-1 5ZM47 0l10-5 138 5-138-1 1 5Z"/>
   <use xlink:href="#star" transform="translate(0 -13) scale(1.4)" class="light"/>
 </g>
-${title('舞星',785,323,196,12)}
-${title('THE DANCING STAR',785,405,35,6,en)}
-${ornament(785,452,105)}` )
+${title('舞星',355,373,209,12)}
+${title('THE DANCING STAR',355,458,39,6,en)}
+${ornament(355,511,105)}
+<g transform="translate(785 430)">
+  <path d="M-266 126C-182 55-136 169-22 8" stroke="#ffda72" fill="none" stroke-width="2" opacity=".48"/>
+  ${many(23,i=>`<g transform="translate(${-255+i*10} ${108+Math.sin(.3*i)*9-Math.pow(i/23,5)*78+(i*23%37)-17})"><circle r="${i%4+1}" fill="#fff3b0" class="light" style="animation-delay:-${i*.21}s"/></g>`)}
+  <g class="drift">
+    <circle r="140" fill="url(#light)" opacity=".7"/>
+    <image x="-86" y="-80" width="172" height="162" xlink:href="${moth}"/>
+  </g>
+</g>`)
 }
-async function chapters(){
+async function features(){
   let content=`<rect width="1440" height="374" fill="#061126"/>
 <defs><linearGradient id="veil" x2="0" y2="1">
 <stop stop-color="#041631" stop-opacity=".15"/><stop offset=".37" stop-color="#06172e" stop-opacity="0"/>
@@ -102,11 +111,11 @@ async function chapters(){
 ${particles}
 <rect width="480" height="374" fill="url(#veil)"/>
 <path d="M11 362V40q29 0 29-29H440q0 29 29 29V362Z" stroke="#ffdc8d" stroke-opacity=".76" stroke-width="1.6" fill="none"/>
-${title(['月照林','回声晶窟','朝云渡'][i],240,292,66,6)}
-${title('CHAPTER  '+['I','II','III'][i],240,337,23,5,en)}
+${title(['探索','穿行','交锋'][i],240,292,66,6)}
+${title(['EXPLORE','TRAVERSE','FIGHT'][i],240,337,23,5,en)}
 </svg>\n`
   }
-  svg('chapters','第一章 月照林 · 第二章 回声晶窟 · 第三章 朝云渡',1440,374,content,`
+  svg('features','探索 · 穿行 · 交锋',1440,374,content,`
 @keyframes fall{from{transform:translate(-32px,-65px) rotate(-45deg);opacity:0}30%,65%{opacity:.95}to{transform:translate(56px,121px) rotate(125deg);opacity:0}}
 @keyframes rain{from{transform:translate(20px,-70px);opacity:0}40%{opacity:.9}to{transform:translate(-24px,137px);opacity:0}}
 @keyframes shoot{0%,68%{opacity:0}70%{transform:translate(145px,-55px);opacity:0}78%{opacity:.85}91%,100%{transform:translate(-155px,55px);opacity:0}}
@@ -162,8 +171,10 @@ const poses=await Promise.all([[12,21,274,269],[332,39,278,247],[649,9,263,268]]
   .wing0,.wing1,.wing2{animation:flap .57s steps(1) infinite}
   .wing1{animation-delay:-.38s}.wing2{animation-delay:-.19s}`,430)
   await cover()
-  await chapters()
-  await pair(0)
-  await pair(2)
+  await features()
+  if(process.argv.includes('--gallery')){
+    await pair(0)
+    await pair(2)
+  }
 }
 build().catch(e=>{console.error(e);process.exitCode=1})

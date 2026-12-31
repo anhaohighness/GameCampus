@@ -30,7 +30,7 @@
   </g>
   <g font-family="Segoe UI,Arial,sans-serif">
     <text x="83" y="35" font-size="21" font-weight="700">Windows</text>
-    <text x="84" y="53" font-size="12" letter-spacing=".8" fill="#f1f7ff">EXE · x64</text>
+    <text x="84" y="53" font-size="12" letter-spacing=".2" fill="#f1f7ff">EXE · x64</text>
     <text x="84" y="70" font-size="12" letter-spacing=".6" fill="#c2d3ea">103.0 MiB</text>
   </g>
   <g transform="translate(215 43)" stroke="#ffe09c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">

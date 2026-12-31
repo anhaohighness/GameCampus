@@ -2,7 +2,7 @@
 const platforms = [
   ['Windows','EXE · x64','#ffe09c','#62432a',
    '<path d="M-15-12l13-2v13h-13zM0-14l16-2v15H0zM-15 1h13v13l-13-2zM0 1h16v15L0 14z"/>'],
-  ['Android','APK · ARM64','#82f8cc','#095b57',
+  ['Android','Test APK · ARM64','#82f8cc','#095b57',
    '<path d="M-17 6a17 17 0 0 1 34 0zM-17 8h34v1a4 4 0 0 1-4 4h-26a4 4 0 0 1-4-4Z"/><path d="M-9-7l-4-7M9-7l4-7" stroke="#82f8cc" stroke-width="2" stroke-linecap="round"/><g fill="#0a3040"><circle cx="-7" r="1.8"/><circle cx="7" r="1.8"/></g>'],
   ['iOS','Creator · ZIP','#dbd6ff','#423773',
    '<g fill="none" stroke="#dbd6ff" stroke-width="2.2" stroke-linecap="round"><rect x="-11" y="-17" width="22" height="34" rx="4"/><path d="M-3-13h6M-3 13h6"/></g><path d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9Z"/>']
@@ -40,8 +40,8 @@ function draw(i,size,tag,alt){
     <path class="star" d="M19-30Q20-19 29-18Q20-17 19-7Q18-17 9-18Q18-19 19-30Z"/>
   </g>
   <g font-family="Segoe UI,Arial,sans-serif">
-    <text x="83" y="35" font-size="21" font-weight="700">${name}</text>
-    <text x="84" y="53" font-size="12" letter-spacing=".8" fill="#f1f7ff">${format}</text>
+    <text x="83" y="35" font-size="21" font-weight="700">${name==='iOS'?'iOS Project':name}</text>
+    <text x="84" y="53" font-size="12" letter-spacing=".2" fill="#f1f7ff">${format}</text>
     <text x="84" y="70" font-size="12" letter-spacing=".6" fill="#c2d3ea">${size} MiB</text>
   </g>
   <g transform="translate(215 43)" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">

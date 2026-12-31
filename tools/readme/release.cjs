@@ -37,18 +37,21 @@ function render(rel){
     const a=md.indexOf(start)+start.length,b=md.indexOf(end)
     md=md.slice(0,a)+'\n\n'+content+'\n\n'+md.slice(b)
   }
-  section('downloads',`**星归 · ${tag}**　[更新日志](${rel.html_url}) · [历史](${page})
+  // Keep descriptions editorial. Release notes can contain solutions or story details.
+  section('downloads',`**下载游戏　·　${tag}**
 
 ${buttons.join('\n')}
 
-[Windows 便携 ZIP](${url(3)})　·　[SHA-256 校验](${url(4)})`)
-  section('install',`- **Windows x64**　[EXE 安装包](${url(0)}) 需要 .NET Framework 4.8，当前未签名。首次启动可[选择目录](docs/native/choose-location.png)，按住 Shift 打开安装包可重选。便携版请完整解压后运行 DancingStar.exe。
-- **Android 8.0 及以上**　[ARM64 测试包](${url(1)}) 使用调试签名，构建号 ${buildNumber}。
-- **iPhone / iPad**　[Creator 工程](${url(2)}) 需在 Mac 上用 Creator 导出，再用 Xcode 编译签名。暂未提供 IPA。`)
-  // Render only plain prose from the first paragraph. Never embed release HTML.
-  const lead=(rel.body||'').trim().split(/\r?\n\s*\r?\n/)[0]
-  const safe=lead.length<180 && !/[<>\n\r*#@[\]`|\\_]/.test(lead)
-  section('notes',`**[${tag} 版本更新](${rel.html_url})**　${safe&&lead?lead:'查看本次更新内容和平台说明。'}`)
+[Windows 便携版](${url(3)})　·　[文件校验](${url(4)})
+
+Android 为测试版，iOS 仅提供开发工程。`)
+  section('install',`- **Windows x64**　[下载安装包](${url(0)}) 或 [便携版](${url(3)})。安装包需要 .NET Framework 4.8，当前未签名。首次安装可选择目录，按住 Shift 打开安装包可重新选择。便携版请完整解压后运行 DancingStar.exe。
+- **Android 8.0 及以上**　[下载 ARM64 测试版](${url(1)})。使用调试签名，构建号 ${buildNumber}。
+- **iPhone / iPad**　[下载 Cocos Creator 工程](${url(2)})。需在 Mac 上使用 Creator 和 Xcode 编译、签名。暂未提供可直接安装的 IPA。`)
+  section('english',`[Windows x64 installer](${url(0)}) · [Portable ZIP](${url(3)}) · [Android ARM64 test APK](${url(1)}) · [iOS project](${url(2)})
+
+The Windows installer is unsigned and requires .NET Framework 4.8. The Android test build requires Android 8.0 or later. The iOS project requires Cocos Creator and Xcode on a Mac.`)
+  section('links',`[版本说明](${rel.html_url})　·　[历史版本](${page})`)
   output['docs/aurora.svg']=read('docs/aurora.svg').replace(/<title id="title">[^<]*<\/title>/,`<title id="title">舞星 · The Dancing Star · ${tag}</title>`)
   assert(output['docs/aurora.svg'].includes(tag))
   assert.deepEqual(new Set(md.match(/https:\/\/github\.com\/[^)\s]+\/releases\/download\/[^)\s]+/g)),new Set(assets.map(a=>a.browser_download_url)))
@@ -67,7 +70,11 @@ async function run(){
   }
   const files=render(release)
   const changed=Object.keys(files).filter(file=>!fs.existsSync(file)||read(file)!==files[file])
-  if(args.includes('--check'))assert.deepEqual(changed,[],'Stale release links or artwork')
+  if(args.includes('--check')){
+    assert.deepEqual(changed,[],'Stale release links or artwork')
+    const other=render({...release,body:'A different release note',name:'A different release name'})
+    assert.deepEqual(Object.keys(files).filter(f=>files[f]!==other[f]),[],'Release prose must stay off the storefront')
+  }
   else for(const file of changed)fs.writeFileSync(file,files[file])
   console.log(`${tag} · 5 verified assets · ${changed.length} files updated`)
 }

@@ -29,8 +29,8 @@
     <path class="star" d="M19-30Q20-19 29-18Q20-17 19-7Q18-17 9-18Q18-19 19-30Z"/>
   </g>
   <g font-family="Segoe UI,Arial,sans-serif">
-    <text x="83" y="35" font-size="21" font-weight="700">iOS</text>
-    <text x="84" y="53" font-size="12" letter-spacing=".8" fill="#f1f7ff">Creator · ZIP</text>
+    <text x="83" y="35" font-size="21" font-weight="700">iOS Project</text>
+    <text x="84" y="53" font-size="12" letter-spacing=".2" fill="#f1f7ff">Creator · ZIP</text>
     <text x="84" y="70" font-size="12" letter-spacing=".6" fill="#c2d3ea">85.2 MiB</text>
   </g>
   <g transform="translate(215 43)" stroke="#dbd6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
