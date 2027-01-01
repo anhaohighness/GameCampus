@@ -9,7 +9,8 @@
   },
   "scripts": {
     "build": "node tools/build.cjs",
-    "test": "node tests/geometry.cjs && node tests/native.cjs",
+    "check:resources": "node tests/resources.cjs",
+    "test": "node tests/resources.cjs && node tests/geometry.cjs && node tests/native.cjs",
     "map": "node tools/routes.cjs",
     "readme": "node tools/readme/release.cjs",
     "check:readme": "node tools/readme/release.cjs --check",

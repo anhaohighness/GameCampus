@@ -1,7 +1,7 @@
 // Offline spatial review of the Creator level data. Dotted lines denote
 // authored order only. They are not predictions of jump height or speed.
 const fs=require('node:fs')
-const levels=require('../assets/resources/campaign.json')
+const levels=require('../assets/resources/data/campaign.json')
 const svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 2340" width="1620" height="2340" font-family="Microsoft YaHei, PingFang SC, sans-serif">',
  '<rect width="1620" height="2340" fill="#081928"/>']
 const draw=(s)=>svg.push(s)

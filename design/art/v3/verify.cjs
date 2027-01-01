@@ -31,9 +31,9 @@ for (const a of manifest.assets) {
 assert.deepEqual(counts, { avatar: 6, static_background: 4, panorama: 4, battle_key_art: 4 });
 assert.deepEqual(manifest.assets.filter(a => a.kind === 'panorama').map(a => a.region_index), [0, 1, 2, 3]);
 assert.deepEqual(manifest.assets.filter(a => a.kind === 'battle_key_art').map(a => a.route_z), [2, 6, 9, 13]);
-const art=path.resolve(root,'../../../assets/resources/art');
+const art=require('../../../tools/resources.cjs').indexResources('art');
 for(const key of ['blade','fauna','guardians','m0','m1','m2','m3','m4','m5','ashwing','tidebreaker','frostweaver','moonkeeper','bg_autumn_panorama','bg_rain_panorama','bg_frost_panorama','bg_moon_panorama']){
-  const file=path.join(art,key+'.png');
+  const file=art.get(key);
   assert(fs.existsSync(file),key);
   const meta=JSON.parse(fs.readFileSync(file+'.meta','utf8'));
   assert(Object.values(meta.subMetas).some(m=>m.importer==='sprite-frame'),key);

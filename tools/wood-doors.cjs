@@ -17,7 +17,7 @@ function save(key){
  const png=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
   chunk('IHDR',Buffer.concat([u32(w),u32(h),Buffer.from([8,6,0,0,0])])),
   chunk('IDAT',z.deflateSync(buf,{level:9})),chunk('IEND',Buffer.alloc(0))])
- fs.writeFileSync(path.resolve(__dirname,'../assets/resources/art/'+key+'.png'),png)
+ fs.writeFileSync(path.resolve(__dirname,'../assets/resources/art/world/doors/'+key+'.png'),png)
 }
 function dot(x,y,c){
  x=Math.round(x);y=Math.round(y)

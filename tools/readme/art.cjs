@@ -3,7 +3,8 @@ const sharp = require('sharp')
 const opentype = require('opentype.js')
 const ch = opentype.loadSync('assets/resources/fonts/Ma Shan Zheng.ttf')
 const en = opentype.loadSync('assets/resources/fonts/Cinzel.ttf')
-const art = name => sharp(`assets/resources/art/${name}.png`)
+const artFiles = require('../resources.cjs').indexResources('art')
+const art = name => sharp(artFiles.get(name))
 const embed = async source => {
   const data = await source.toBuffer()
   return `data:image/${data[0]===137?'png':'jpeg'};base64,${data.toString('base64')}`

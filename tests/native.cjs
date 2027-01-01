@@ -1,8 +1,9 @@
 // Input-only replay of both campaign routes.
 const {stripTypeScriptTypes}=require('node:module')
 const fs=require('node:fs'),assert=require('node:assert/strict')
+const artFiles=require('../tools/resources.cjs').indexResources('art')
 const story=require('../design/narrative/story.json')
-const routes=require('../assets/resources/campaign.json')
+const routes=require('../assets/resources/data/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 function compile(name){
@@ -200,7 +201,7 @@ async function checkFauna(){
   assert.equal(elite.maxHp,ranks[i].maxHp*6)
   for(const key of ['maxHp','speed','power'])assert(ranks[i][key]>ranks[i-1][key])
  }
- const armor=fs.readFileSync(__dirname+'/../assets/resources/art/knights.png')
+ const armor=fs.readFileSync(artFiles.get('knights'))
  assert.equal(knightFrames.length,12)
  for(const [x,y,w,h] of knightFrames)assert(x>=0&&y>=0&&x+w<=armor.readUInt32BE(16)&&y+h<=armor.readUInt32BE(20))
  for(const kind of [4,8])for(const sign of [-1,1]){
@@ -256,7 +257,7 @@ async function checkFauna(){
  console.log('OK ten alternate attacks, mirrored locks, cancellations and no repeats')
  const frames=new Set()
  for(const [index,boxes] of sheets.entries()){
-  const png=fs.readFileSync(__dirname+'/../assets/resources/art/critters'+(index?'B':'A')+'.png')
+  const png=fs.readFileSync(artFiles.get('critters'+(index?'B':'A')))
   for(const [x,y,w,h] of boxes)assert(x>=0&&y>=0&&x+w<=png.readUInt32BE(16)&&y+h<=png.readUInt32BE(20))
  }
  for(const [kind,f] of fauna.entries())for(const sign of [-1,1]){
@@ -761,7 +762,7 @@ async function run(){
  mem.set(saveKey+'-backup',mem.get(saveKey))
  mem.set(saveKey,'{bad json')
  assert.equal(createJourney(host,story,routes).data.volume,.4)
- assert.deepEqual(story,require('../assets/resources/story.json'))
+ assert.deepEqual(story,require('../assets/resources/data/story.json'))
  console.log('OK pause, resume, input reset, separate saves, backup recovery and narrative')
  // Queue a short hop just before landing. Only a pause should discard it.
  for(const scene of ['trail','area','passage'])for(const pause of [false,true]){
@@ -1186,7 +1187,7 @@ async function run(){
   assert(b.center.x<175&&!s.dying&&a.tier===0&&!a.shots.length)
  }
  console.log('OK four arena wings and camera travel')
- const art=new Set(fs.readdirSync(__dirname+'/../assets/resources/art').filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)))
+ const art=new Set(artFiles.keys())
  for(const gather of [false,true]){
   mem.clear()
   const game=createJourney(host,story,routes),{data}=game

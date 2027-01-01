@@ -303,3 +303,9 @@ README 换用标题森林与灯蛾，首页三联画改为探索、穿行、交�
 [运行 52907441865](https://github.com/anhaohighness/GameCampus/actions/runs/52907441865) 对 c58e566 使用 GitHub 托管 Mac 构建成功。DancingStar-0.3.0.1-unsigned.ipa 共 92,855,769 字节，SHA-256 为 18b699788980840fafef32d0a89230f024c527e3fc0bbe5e50166741f854a629。已下载并核对 GitHub 摘要、ZIP 完整性、ARM64 可执行权限、iPhoneOS 信息、游戏资源、寻音修复和横屏设置。Actions 产物保留 7 天，按 docs/ios.md 可手动重建。
 
 五组 iOS 脚本模拟测试、check、check:art、check:readme 通过。尚未使用 Apple 账号签名、真机运行或发布 TestFlight。首次真机验证应覆盖冷启动、触屏、切后台与存档恢复。未签名包保留在工作流中，未作为玩家直装版发布。
+
+## 0.3.0.1 后续 · 原生资源目录
+
+入口移至 assets/scenes，关卡和剧情移至 assets/resources/data。99 个文件与各自的原始元数据成对移动，素材键和存档不变。目录约定见 [资源指南](docs/assets.md)。按子目录遍历图片，更新门、音效、路线图和 README 制图工具。新增 npm run check:resources。
+
+Creator 3.8.7 Android 导出通过，索引包含新场景、57 张图片、34 个音频、5 个预制体、3 套字体和 2 份数据。check、check:art、map、check:readme（已保存的发布元数据）与五组 iOS 脚本测试通过。未做真机回归，未变更发布版本。

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const {stripTypeScriptTypes}=require('node:module')
-const routes=require('../assets/resources/campaign.json')
+const routes=require('../assets/resources/data/campaign.json')
 const src=fs.readFileSync(__dirname+'/../assets/scripts/Motion.ts','utf8')
 const url='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(src)).toString('base64')
 async function run(){

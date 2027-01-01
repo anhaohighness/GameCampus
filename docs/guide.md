@@ -41,13 +41,13 @@
 
 [木门开启](native/door-opening.png)　·　[棘背骑士](native/bristle-knight.png)　·　[岩卫骑士](native/stone-knight.png)　·　[图鉴对照](native/knights.png)
 
-第二章的棘背骑士会低头卷甲，第三章的岩卫骑士会举拳砸地。两种重甲各有六帧[独立动作](../assets/resources/art/knights.png)。更新后再遇到它们，林野图鉴就会把两种形态并排列出。
+第二章的棘背骑士会低头卷甲，第三章的岩卫骑士会举拳砸地。两种重甲各有六帧[独立动作](../assets/resources/art/characters/enemies/knights.png)。更新后再遇到它们，林野图鉴就会把两种形态并排列出。
 
 **轻点空格小跳，按住约 0.28 秒跳到最高。** 半空中提前松开，舞星就会提早落下。 击败 1-03 的烬羽后，在空中再按一次跳跃，舞星会振翅升高。牵丝时看淡青色标记，抓环后最多悬挂 2.6 秒，光环变橙时准备松手。
 
 主菜单右下方的「配乐 · 雨眠之地」可以打开初版题记。过关时会出现下一关的书法题名，选中金色菱形之间的关名继续旅程。
 
-[主菜单](native/home-270.png)　·　[主角动作图集](../assets/resources/art/heroMoves.png)　·　[题记](native/inscription.png)　·　[下一关](native/next-stage.png)
+[主菜单](native/home-270.png)　·　[主角动作图集](../assets/resources/art/characters/hero/heroMoves.png)　·　[题记](native/inscription.png)　·　[下一关](native/next-stage.png)
 
 ### 躲掉第一招，再看它转身
 
@@ -61,7 +61,7 @@
 | 风灯水母放出风环 | 风环收拢 | 留在外圈，或保留一次冲刺穿过回环 |
 | 岩卫砸地 | 脚下突岩 | 跳过震波，移开脚下的标记 |
 
-[林野动作图集](../assets/resources/art/crittersA.png)　·　[霜岭与云海动作图集](../assets/resources/art/crittersB.png)
+[林野动作图集](../assets/resources/art/characters/enemies/crittersA.png)　·　[霜岭与云海动作图集](../assets/resources/art/characters/enemies/crittersB.png)
 
 ## 跳短一步，换条路走
 

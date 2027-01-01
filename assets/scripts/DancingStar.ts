@@ -132,7 +132,7 @@ export class DancingStar extends Component {
         const mode=label(this.splash,'Runtime',17,0x95e8d8,780,50)
         mode.string=(sys.isNative?'NATIVE':'PREVIEW')+'    /    '+sys.os
         mode.node.setPosition(0,-133)
-        resources.load(['story','campaign'],JsonAsset,(err,files)=>{
+        resources.load(['data/story','data/campaign'],JsonAsset,(err,files)=>{
             if(err){loading.string=err.message;console.error(err);return}
             const [doc,routes]=files
             resources.loadDir('prefabs',Prefab,(error,items)=>{

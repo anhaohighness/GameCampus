@@ -1,6 +1,8 @@
 # 舞星 · 星归 | 原生客户端
 
-用 Cocos Creator 3.8.7 打开本目录。入口是 `assets/DancingStar.scene`，按 1280 × 720 横屏设计，画面等比缩放。原生分支只面向 Windows x64、Android ARM64 和 iOS。旧版客户端和下载包请在历史提交中查看。
+用 Cocos Creator 3.8.7 打开本目录。入口是 `assets/scenes/DancingStar.scene`，按 1280 × 720 横屏设计，画面等比缩放。原生分支只面向 Windows x64、Android ARM64 和 iOS。旧版客户端和下载包请在历史提交中查看。
+
+[资源目录与导入规范](docs/assets.md)　·　`npm run check:resources` 检查资源引用与元数据。
 
 ## v0.3.0.1 · 版本与升级
 
@@ -87,11 +89,11 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 - 右上角显示萤火、记忆和拾取效果。露心显示实际恢复值。风铃和流璃显示剩余秒数。星翎可以用 Q、手柄北键或触屏星翎键消耗，飞行期间按住跳跃上升。消耗品随本次尝试重置。
 - 铜轴翻板在离开可站立状态前转到侧面，背面变暗，转回后再承重。裂台的裂缝会扩展，限时光门的灯点逐颗熄灭。减弱动态效果会保留危险提示。
 - 烬羽收翅锁定后俯冲，趁落地反击。潮汐铠王举钳后放浪，镜霜织母收腿锁定落冰。守月之鹿区分金光与红刺。中途跨越生命阈值时，铠王和织母的下一轮攻击才会加速。
-- 四位守关者在 assets/resources/art/guardians.png 中各占一行。四列依次为待机、蓄势、攻击和收势。Forest.ts 负责帧裁切，Journey.ts 负责同步战斗时钟和动作，碰撞不依赖贴图尺寸。
+- 四位守关者在 assets/resources/art/characters/bosses/guardians.png 中各占一行。四列依次为待机、蓄势、攻击和收势。Forest.ts 负责帧裁切，Journey.ts 负责同步战斗时钟和动作，碰撞不依赖贴图尺寸。
 
 ## 工程结构
 
-- `assets/scripts/Journey.ts` 保留三章十二个主关、三段记忆、四位守关者、九只萤火与两个结局。剧情数据位于 `assets/resources/story.json`。
+- `assets/scripts/Journey.ts` 保留三章十二个主关、三段记忆、四位守关者、九只萤火与两个结局。剧情数据位于 `assets/resources/data/story.json`。
 - `Motion.ts` 按固定 60 Hz 模拟平台碰撞和移动。帧率、粒子密度和屏幕尺寸不参与关卡判定。
 - `Stage.ts` 管理场景对象、时序与过渡。`Forest.ts` 用 Cocos Sprite 和 Graphics 绘制分层场景，复用精灵并裁剪屏幕外的图像。
 - `DancingStar.ts` 处理输入、音频、存档、应用前后台和场景启动。`Interface.ts` 负责菜单、战役地图、图鉴、战斗提示和触摸控件。
@@ -117,7 +119,7 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 
 ## 编辑地形
 
-修改 `assets/resources/campaign.json`，执行 `npm run map` 生成 `docs/routes.svg`。蓝绿色的下层路面负责接住失误。金色弧线引导首次折返与能力教学。每关独立记录以下数据。
+修改 `assets/resources/data/campaign.json`，执行 `npm run map` 生成 `docs/routes.svg`。蓝绿色的下层路面负责接住失误。金色弧线引导首次折返与能力教学。每关独立记录以下数据。
 
 - `steps` 每项为 [左边界, 宽度, 顶面纵坐标, 机关类型, 时间参数]，后两项可省略。坐标单位为设计像素，左上角为原点。
 - `safety` 每项为 [左边界, 宽度, 顶面纵坐标, 返回主路的目标索引]。新手第一关必须能从下层单跳返回。

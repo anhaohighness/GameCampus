@@ -1,6 +1,6 @@
 {
   "buildNumber": 21,
-  "scene": "assets/DancingStar.scene",
+  "scene": "assets/scenes/DancingStar.scene",
   "mobileId": "studio.lumentide.rain.cocos",
   "orientation": {
     "landscapeLeft": true,
