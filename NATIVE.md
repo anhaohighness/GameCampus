@@ -111,6 +111,10 @@ Encounter.ts 管理动作队列、预警、召唤、投掷物与动态平台。D
 
 附加 `--export-only` 可只导出。执行 `npm run build -- --check` 可在没有 SDK 时检查三端配置与版本标识。也可直接调用 `python tools/build-native.py windows`，按需替换平台名。iOS 建议先在 Mac 上打开工程等待导入，签名团队通过 DEVELOPMENT_TEAM 传入。移动端标识在 tools/native.json 的 mobileId 中调整。请勿提交证书、密钥或本机 build 目录。
 
+Android 可用 `npm run build -- android --compact` 构建轻量调试包。仅验证导出时运行 `npm run build -- android --export-only --compact`，再运行 `npm run check:android -- --compact` 检查场景、资源路径、精灵帧、图片格式与重复文件。常规导出后使用 `npm run check:android`。
+
+轻量模式在 Creator 导出后、Gradle 打包前处理 Android 副本。仅对 world/backgrounds 和 illustrations/bosses 使用 WebP Q92，其他图像使用无损 WebP，较大的编码结果仍用 PNG。原图、分辨率、音频和其他平台保留。优先使用环境变量 CWEBP 指定的编码器，其次使用 Windows Creator 自带工具或 PATH 中的 cwebp。该步骤适配 3.8.7 的 ImageAsset 格式，升级引擎时应复核。取消参数重新导出可恢复 PNG。压缩减少下载体积，解码后的纹理尺寸不变。
+
 磁盘空间有限时使用 `npm run build -- windows --compact`。该命令直接读取编译输出，生成同内容的便携 ZIP 和安装包，省去时间戳目录中的 Windows 解压副本。常规构建仍保留该副本。每次构建使用新目录，确认交付成功后可清理旧的时间戳目录。
 
 单文件版由 `tools/WindowsPlayer.cs` 和便携 ZIP 生成。用 `DancingStar-0.3.0.1-Windows-x64.exe --extract-only 新目录` 可直接检查包内文件，目标目录必须尚未创建。更新包内容时请递增构建号，以便新版本使用独立目录。

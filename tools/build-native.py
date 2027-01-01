@@ -320,15 +320,16 @@ def main():
     mode.add_argument("--unsigned-ipa", action="store_true", help="Build an unsigned iOS package for personal signing.")
     mode.add_argument("--archive", action="store_true", help="Create a signed iOS archive for Xcode Organizer.")
     mode.add_argument("--ipa", action="store_true", help="Archive and export a local App Store Connect IPA.")
-    parser.add_argument("--compact", action="store_true", help="Package Windows EXE and ZIP without an unpacked duplicate.")
+    parser.add_argument("--compact", action="store_true", help="Compact the Windows distribution or encode Android textures as WebP.")
     args = parser.parse_args()
     signed = args.device is not None or args.archive or args.ipa
     if args.unsigned_ipa and args.platform != "ios":
         parser.error("--unsigned-ipa requires ios")
     if signed and (args.platform != "ios" or args.device == ""):
         parser.error("signed modes require ios and --device requires a UDID")
-    if args.compact and (args.platform != "windows" or args.check or args.export_only):
-        parser.error("--compact requires a full Windows build")
+    if args.compact and (args.check or args.platform not in ("windows", "android")
+                         or (args.platform == "windows" and args.export_only)):
+        parser.error("--compact requires Android or a full Windows build")
     check_versions()
     if args.check:
         for target in ([args.platform] if args.platform else TARGETS):
@@ -341,6 +342,10 @@ def main():
     if signed:
         team, bundle = ios_signing(config, args.device)
     creator, base = export(args.platform, config)
+    if args.compact and args.platform == "android":
+        bundled = creator.parent / "resources/tools/libwebp_win32/bin/cwebp.exe"
+        encoder = os.environ.get("CWEBP") or (str(bundled) if bundled.is_file() else "cwebp")
+        subprocess.run(["node", str(ROOT / "tools/android-textures.cjs"), encoder], check=True)
     print(base)
     if signed:
         signed_ios(config, base, team, bundle, args.device, args.ipa)

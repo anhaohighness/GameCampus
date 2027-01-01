@@ -309,3 +309,9 @@ README 换用标题森林与灯蛾，首页三联画改为探索、穿行、交�
 入口移至 assets/scenes，关卡和剧情移至 assets/resources/data。99 个文件与各自的原始元数据成对移动，素材键和存档不变。目录约定见 [资源指南](docs/assets.md)。按子目录遍历图片，更新门、音效、路线图和 README 制图工具。新增 npm run check:resources。
 
 Creator 3.8.7 Android 导出通过，索引包含新场景、57 张图片、34 个音频、5 个预制体、3 套字体和 2 份数据。check、check:art、map、check:readme（已保存的发布元数据）与五组 iOS 脚本测试通过。未做真机回归，未变更发布版本。
+
+## 0.3.0.1 后续 · Android 轻量构建试验
+
+新增可选 android --compact，使用 Creator 3.8.7 导出的资源副本。10 张背景和插画使用 WebP Q92，47 张图像无损，源 PNG 均保留。get_disto 含透明通道比对通过，10 张有损图 PSNR 41.58～47.03 dB。两次导出的轻量数据逐文件一致。npm run build -- android --export-only --compact 和 npm run check:android -- --compact 通过。详细命令见 NATIVE.md。
+
+本地验证 APK 沿用 v0.3.0.1 原生库、DEX 和清单，装入新数据，对 JS、JSON、TTF 另做 ZIP 压缩，使用同一调试签名。103177753 → 63204946 字节，SHA-256 为 fcdeeff9b50500e04e7b7210045bfff9f598f8be73b0ba8eac771ea54bd6f960。APK 签名 v2/v3、证书一致性、对齐、ZIP 完整性、资源索引、音频与字体内容、1-02 两条脚本回放通过。测试包保留原应用 ID 和版本。未验证完整 Gradle 编译或 Android 真机的首次启动、透明边缘和性能。未发布新版本，GitHub 下载维持原包。
