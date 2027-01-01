@@ -35,7 +35,7 @@ async function run(){
   assert.equal(c.steps[zone.start][3],'lamp',id+' entry')
   assert.equal(c.steps[zone.end][3],'lamp',id+' return')
   assert(zone.end>=zone.start)
-  assert.equal(zone.out,c.course.start*(-1)**c.course.turns.filter(t=>t.lamp<=zone.end).length)
+  assert.equal(zone.out,c.course.start*(-1)**c.course.turns.filter(t=>!t.practiceOnly&&t.lamp<=zone.end).length)
   if(zone.cell)assert(zone.tiles[zone.cache],id+' secret entrance')
   for(const room of [zone,zone.cell].filter(Boolean)){
    const {tiles,lift,links}=room
@@ -57,6 +57,19 @@ async function run(){
    }
   }
   assert(Array.isArray(c.loops))
+  if(c.notes){
+   const keys=c.notes.keys.map(([kind,i,key])=>{
+    assert(path[i]&&i<c.notes.gate,id+' invalid note platform')
+    return key||kind+'-'+i
+   })
+   assert.equal(new Set(keys).size,keys.length,id+' duplicate save key')
+   assert.equal(c.steps[c.notes.gate][3],'lamp',id+' missing gate lamp')
+   if(zone.bellTower){
+    assert.deepEqual(keys,['swing-3','guard-22','perch-35'])
+    for(const j of keys.keys())assert.equal(zone.tiles.filter(t=>t[3]==='note'+j).length,1)
+    assert(c.course.turns.some(t=>!t.practiceOnly&&t.lamp>c.notes.keys[2][1]),'missing retry door')
+   }
+  }
   if(c.grove){
    const {vine,spring}=c.grove
    assert(stable(vine)&&stable(spring)&&vine<spring&&spring+1===zone.start)

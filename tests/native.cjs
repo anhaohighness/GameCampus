@@ -418,6 +418,102 @@ async function run(){
  const host={read:k=>mem.get(k),write:(k,v)=>mem.set(k,v)}
  // The native and old preview keys must never share writes.
  const saveKey='dancingstar-native-v3'
+ // Test the highlighted launch strip through both input paths. Set up the
+ // starting pose only, then drive the real movement and collision loop.
+ for(const touch of [false,true])for(const reduced of [false,true])for(const offset of [98,66,24,4]){
+  const slot={stage:'C1-01',cleared:[],active:0,reduced}
+  const game=createJourney({read:()=>JSON.stringify(slot),write(){},touch},story,routes)
+  game.start()
+  if(game.menu?.kind==='story')game.menu.cancel()
+  const s=game.level,b=s.b,{spring}=s.grove
+  s.grove.cut=true
+  b.reset(spring.x+spring.w-offset,spring.y-24)
+  game.step()
+  assert.equal(b.support,spring)
+  if(touch)game.joystick(1,0)
+  else game.key('right',true)
+  for(let i=0;i<80;i++){
+   game.key('jump',i===0)
+   game.step()
+   if(i>3&&b.support)break
+  }
+  assert(!game.data.feather&&s.grove.lifted)
+  assert.equal(b.support?.i,s.c.plan.explore.start,'spring at '+offset)
+ }
+ console.log('OK spring strip: 4 offsets, key and stick, motion on/off')
+ {
+  const {readProgress}=await import(moduleURL(compile('Progress')))
+  const previous={
+   'C1-02':[2,8,12,18,25,31,33,40,47,53,60,67],
+   'C3-03':[0,2,4,6,8,11,17,24,31,38,40,47,54,60,66,73,80],
+   'C3-04':[2,3,5,12,19,25,31,37,44,51,58]
+  }
+  for(const [id,indices] of Object.entries(previous)){
+   const route=routes[id]
+   const lamps=route.steps.flatMap((t,i)=>t[3]==='lamp'?[i]:[])
+   assert.equal(lamps.length,indices.length)
+   for(const [i,checkpoint] of indices.entries()){
+    const lantern=route.checkpoints[i]
+    const ticket={stage:id,zone:route.index,active:0,lantern,checkpoint}
+    const turn=route.course.turns.find(t=>t.lamp===lamps[i])
+    if(turn)Object.assign(ticket,{pendingPass:lantern,passStep:2})
+    const load=v=>readProgress({read:k=>k===saveKey?JSON.stringify(v):null},routes)
+    const restored=load({...ticket,cleared:Object.keys(routes),returnSave:ticket})
+    assert.equal(restored.checkpoint,lamps[i])
+    assert.deepEqual(restored.returnSave,{...ticket,checkpoint:lamps[i]})
+    assert.deepEqual(load(restored).returnSave,restored.returnSave)
+   }
+  }
+  console.log('OK 40 previous lamps and return tickets including active passages')
+ }
+ // Resume in the belfry with two old keys. Seek the last note, return to
+ // the same tile and take the drained shortcut without crossing a passage.
+ for(const touch of [false,true]){
+  const id='C1-02',known=['swing-3','guard-22']
+  const slot={stage:id,cleared:['C1-01'],active:0,lantern:'bells',checkpoint:8,
+   melodies:{[id]:known},visit:{id,at:4,keys:[]},reduced:touch}
+  const store=new Map([[saveKey,JSON.stringify(slot)]])
+  const io={read:k=>store.get(k),write:(k,v)=>store.set(k,v),touch}
+  const game=createJourney(io,story,routes)
+  game.start()
+  const s=game.level,b=s.b
+  const tick=(dir=0,j=false,f=false)=>{
+   if(game.menu?.kind==='story')game.menu.cancel()
+   if(touch)game.joystick(dir,0)
+   else {game.key('left',dir<0);game.key('right',dir>0)}
+   game.key('jump',j);game.key('pulse',f);game.step()
+  }
+  for(let n=0;n<30;n++)tick()
+  const high=s.area.waterY
+  assert(!s.basin.portal.img.visible)
+  tick(0,false,true);tick()
+  assert.equal(s.hunt.key,'perch-35')
+  const resume=createJourney(io,story,routes)
+  resume.start()
+  assert.equal(resume.level.area.run.at,4)
+  assert.deepEqual(resume.data.melodies[id],known)
+  for(let i=s.cp;i<s.hunt.i;i++){
+   const a=s.c.path[i],d=s.c.path[i+1]
+   for(let n=0;n<110&&b.center.x<a.x+a.w-23;n++)tick(s.axis)
+   for(let n=0;n<90;n++){
+    tick(b.center.x<d.x+42?s.axis:0,n<18)
+    if(n>5&&b.blocked.down)break
+   }
+   assert.equal(b.support?.i,i+1)
+  }
+  tick(0,false,true);tick()
+  assert(s.area&&s.area.run.at===4&&s.area.waterY>high&&s.melody.open)
+  assert.deepEqual(createJourney(io,story,routes).data.melodies[id],[...known,'perch-35'])
+  const {go,exit}=roomControls(game,tick)
+  go(0);tick();tick(0,false,true)
+  for(let n=0;n<65;n++)tick()
+  assert.equal(s.area.run.at,7)
+  exit()
+  assert.equal(s.cp,s.melody.gate.i)
+  assert(s.basin.portal.img.visible&&s.hasWing&&!s.passage)
+  assert.equal(game.data.lantern,'trail-C1-02-12')
+ }
+ console.log('OK bell tower: 2/3 reload, seek, drain and exit via lift')
  {
   const id='C1-02'
   const save={stage:id,lantern:'trail-C1-02-12',cleared:['C1-01'],active:0,melodies:{[id]:['swing-3','guard-22']}}
@@ -432,8 +528,8 @@ async function run(){
   tick(0,false,true)
   for(let i=0;i<35;i++)tick()
   assert.equal(s.hunt.key,'perch-35')
-  assert.equal(s.noteGuide().dir,1)
-  assert.match(s.noteGuide().hint,/右上/)
+  assert.equal(s.noteGuide().dir,-1)
+  assert.match(s.noteGuide().hint,/左上/)
   const jumpTo=(from,to)=>{
    const a=s.c.path[from],d=s.c.path[to],sign=Math.sign(d.x-a.x)
    const edge=a.x+(sign>0?a.w-23:23),end=d.x+(sign>0?70:d.w-70)
@@ -444,26 +540,26 @@ async function run(){
    }
    assert.equal(b.support?.i,to)
   }
-  // Collect both seals but deliberately skip Blade at the purple note.
-  for(let i=33;i<37;i++)jumpTo(i,i+1)
-  for(let i=0;i<70;i++)tick(b.center.x<17300?-1:0)
-  jumpTo(33,38);jumpTo(38,39);jumpTo(39,40)
+  // Cross the perch without using Blade. The next door must retry, not advance.
+  const start=s.cp,door=s.nextTurn.lamp
+  assert.equal(s.hunt.i,start+2)
+  for(let i=start;i<door;i++)jumpTo(i,i+1)
   for(let i=0;i<88;i++)tick(-1,i<17)
-  assert.equal(b.support.i,40)
+  assert.equal(b.support.i,door)
   assert.equal(s.noteGuide().dir,0)
   assert.equal(s.doorLabel,'返回寻音起点')
   assert(s.doorReady)
   tick(0,false,true)
   for(let i=0;i<60;i++)tick()
-  assert.equal(b.support.i,33)
+  assert.equal(b.support.i,start)
   assert.equal(game.data.lantern,save.lantern)
   assert(!game.data.pendingPass&&!s.passage)
   assert.equal(s.melody.notes.filter(n=>n.lit).length,2)
-  jumpTo(33,34);jumpTo(34,35)
+  jumpTo(start,start+1);jumpTo(start+1,start+2)
   assert.equal(s.noteGuide().dir,0)
   assert.match(s.noteGuide().hint,/扇刃/)
   tick(0,false,true);tick()
-  assert(!s.hunt&&s.melody.open&&s.cp===67)
+  assert(!s.hunt&&s.melody.open&&s.cp===s.melody.gate.i)
   assert.equal(game.data.lantern,save.lantern)
   console.log('OK touch: C1-02 missed perch, retry door from boundary, chord complete')
  }
@@ -1098,7 +1194,7 @@ async function run(){
    const after=createJourney(host,story,routes)
    after.start()
    assert(!after.level.passage)
-   assert.equal(after.level.axis,start*(-1)**(i+1))
+   assert.equal(after.level.axis,start*(-1)**turns.slice(0,i+1).filter(u=>!u.practiceOnly).length)
    assert(after.level.sectionRight-after.level.sectionLeft>=1280)
   }
  }
@@ -1226,7 +1322,7 @@ async function run(){
   mem.clear()
   const game=createJourney(host,story,routes),{data}=game
   game.start()
-  let frames=0
+  let frames=0,keeperFrames=0
   const shock=new Set(),departed=new Set(),acts=new Set(),roars=new Set()
   host.roar=row=>roars.add(row)
   const summaries=[]
@@ -1238,8 +1334,13 @@ async function run(){
    frames++;game.step()
    journeyAudit?.frame(game.level,game.state==='play')
    const lv=game.level,boss=lv?.bird||lv?.stag
+   if(lv?.stag?.life&&game.state==='play')keeperFrames++
    if(boss?.departure)departed.add(boss.row)
    if(boss?.life){
+    if(lv.stag&&boss.phase==='shift'){
+     const safe=lv.c.ledges.find(l=>l.kind==='arena'&&l.x===217)
+     assert(safe?.enabled&&safe.y===547&&safe.w===232,'lost stable moon span')
+    }
     if(boss.phase==='intro'||boss.phase==='shift'){
      const life=boss.life
      lv.arena.strike(()=>assert.fail('protected boss was hit'),()=>true)
@@ -1522,6 +1623,10 @@ async function run(){
     assert.equal(copy.data.seen.length,expected,'encounters '+z)
     copy.bestiary()
     assert.equal(copy.menu.fieldGuide.filter(a=>a.name!=='?').length,expected)
+   }
+   if(id==='C3-04'){
+    assert(keeperFrames>frames/2,'longer approach than keeper encounter')
+    console.log('Keeper frames / stage',keeperFrames,frames)
    }
    summaries.push(journeyAudit.finish())
    console.log(r.join(' '),frames)

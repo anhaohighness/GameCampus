@@ -430,7 +430,8 @@ export class Interface {
         }else if(course){
             const loop=s.loops.find(l=>!l.open&&(l.next||l.hub===s.b.support))
             const dir=loop&&loop.next===0?-s.axis:s.axis
-            const label=loop?tr('星印 ','Seals ')+loop.next+' / 2':tr('路段 ','Trail ')+(s.section+1)+' / '+(course.turns.length+1)
+            const sections=1+course.turns.filter(t=>!t.practiceOnly).length
+            const label=loop?tr('星印 ','Seals ')+loop.next+' / 2':tr('路段 ','Trail ')+(s.section+1)+' / '+sections
             route=(dir<0?'←  ':'')+label+(dir>0?'  →':'')
         }
         if(route)this.box(g,640,48,238,42,navy,.88,16,0x577780)

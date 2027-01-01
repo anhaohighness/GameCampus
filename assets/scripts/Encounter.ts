@@ -322,6 +322,21 @@ export function createEncounter(s,h){
   }
   if(moon){
    const lift=two?shift:rage?1-shift:0
+   // Pillar fractures foreshadow the sinking spans. The central block
+   // [217,449] remains fixed throughout both transitions.
+   const collapse=h.data.reduced?(a.tier?1:0):two?shift:rage?1:0
+   for(const x of [103,584,1230,1518]){
+    const top=98+collapse*(x<600?237:286)
+    back.fillStyle(0x222342,.82).fillRect(x-43,top,86,608-top)
+    back.fillStyle(0x514866,.86).fillRect(x-53,top,106,23)
+    back.lineStyle(3,0xffcd90,.73).lineBetween(x-53,top+22,x+53,top+22)
+    if(a.tier)back.lineStyle(4,0xf6ce91,.85).lineBetween(x+12,top+25,x-15,top+59)
+     .lineBetween(x-15,top+59,x+9,top+75).lineBetween(x+9,top+75,x-18,top+129)
+   }
+   if(a.phase==='shift'){
+    back.fillStyle(0x70ffe0,.23).fillRect(217,449,232,98)
+    line(217,545,449,545,cyan,6)
+   }
    for(let i=0;i<2;i++)move(i,487-78*lift,lift>.04)
    for(const i of [2,4,5])move(i,547+29*lift)
    move(wings,487-93*lift,lift>.04);move(wings+1,510-167*lift,lift>.04)
@@ -791,7 +806,7 @@ export function createEncounter(s,h){
    if(a.phase==='intro')cue(h.name,h.name)
    else{
     if(a.tier===2)cue('连续光潮 · 准备闪避','Watch the light pulses')
-    else cue(['折枝 · 引它撞藤','涨潮 · 借风上浮台','镜裂 · 认准实线','月桥 · 留心折射'][row],['Broken boughs · Bait the dive','High tide · Ride the updraft','Mirrors · Find the solid silk','Moon bridge · Watch the reflection'][row])
+     else cue(['折枝 · 引它撞藤','涨潮 · 借风上浮台','镜裂 · 认准实线','石柱崩落 · 青光处桥面不动'][row],['Broken boughs · Bait the dive','High tide · Ride the updraft','Mirrors · Find the solid silk','Pillars falling · The cyan span stays level'][row])
     if(a.tier===1)a.life=Math.round(mix(a.rebuild,max,u*u*(3-2*u)))
     for(let i=0;i<16;i++){
      const v=i*Math.PI/8+u*5,r=(a.tier===1?1-u:u)*244+42

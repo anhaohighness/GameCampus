@@ -34,7 +34,51 @@ export class Explore extends Stage {
             this.enemies.push({i,img,kind,l,x,y,...stats})
         }
         if(!this.tiles[run.at])run.at=0
+        if(plan.bellTower)this.buildBelfry()
         this.reset()
+    }
+    // The note lamps, waterline and shortcut all read the same saved chord.
+    // The bell and masonry sit behind the ledges, never over the player.
+    buildBelfry(){
+        const g=this.add.graphics().setDepth(1)
+        const cx=this.tiles[0].cx
+        g.fillStyle(0x0b2133,.85).fillRect(0,0,this.width,this.height)
+        for(const sign of [-1,1]){
+            const u=cx+sign*388
+            g.fillStyle(0x3f545f).fillRect(u-46,0,92,this.height)
+            g.fillStyle(0x142838).fillRect(u-33,0,66,this.height)
+            for(let y=60;y<this.height;y+=158){
+                g.fillStyle(0x53636b).fillRect(u-56,y,112,14)
+                g.lineStyle(2,0xb2986d).lineBetween(u-56,y,u+56,y)
+            }
+            g.lineStyle(18,0x435063).lineBetween(u,395,cx,175)
+            g.lineStyle(4,0xc49460).lineBetween(u,414,cx,194)
+        }
+        g.fillStyle(0x846244).fillRoundedRect(cx-128,446,256,224,116)
+        g.fillStyle(0xb78953).fillTriangle(cx-108,533,cx-179,658,cx+103,658)
+        g.fillStyle(0xb78953).fillTriangle(cx+108,533,cx+179,658,cx-103,658)
+        g.fillStyle(0xffcf83).fillEllipse(cx,658,372,36)
+        g.fillStyle(0x352738).fillEllipse(cx,659,344,22)
+        this.tide=this.add.graphics().setDepth(2)
+        this.waterY=556+this.s.melody.notes.filter(n=>n.lit).length*105
+    }
+    drawTide(){
+        const g=this.tide.clear(),cx=this.tiles[0].cx
+        const t=this.ctx.data.reduced?0:this.age
+        const end=cx+Math.sin(t*2)*49
+        g.lineStyle(9,0xba8551).lineBetween(cx,653,end,721)
+        g.fillStyle(0xffd57b).fillCircle(end,726,18)
+        g.fillStyle(0x126386,.63).fillRect(0,this.waterY,this.width,this.height-this.waterY)
+        for(let x=0;x<this.width;x+=64){
+            g.fillStyle(0x78d9d8,.8).fillEllipse(x,this.waterY+Math.sin(t*3+x*.017)*4,69,8)
+        }
+        for(const [j,note] of this.s.melody.notes.entries()){
+            const tile=this.tiles.find(l=>l.role==='note'+j)
+            const x=cx+(j-1)*91,y=579
+            g.lineStyle(2,note.color,.56).lineBetween(x,y,tile.cx,tile.y-55)
+            g.fillStyle(0x0c2236).fillCircle(x,y,19).lineStyle(3,note.color).strokeCircle(x,y,18)
+            if(note.lit)g.fillStyle(0x7affea).fillCircle(x,y,11)
+        }
     }
     focus(snap=false){
         const b=this.s.b,c=this.cam
@@ -172,6 +216,15 @@ export class Explore extends Stage {
             if(use(back?(back.active===0?'进门 · 恢复主线进度':'进门 · 战役地图'):p.cellRoom?'进门 · 返回岔路':'进门 · 回到主路',
                 back?(back.active===0?'Enter · Resume journey':'Enter · Campaign map'):p.cellRoom?'Enter · Return to fork':'Enter · Back to trail')){
                 this.action={leave:true,reward:p.cellRoom&&!record.found}
+            }
+            return
+        }
+        if(p.bellTower&&l.i===0&&!record.open){
+            if(this.s.melody.open){
+                if(use('水已退 · 乘梯直达出口','Low tide · Ride to the exit'))this.ride(bottom)
+            }else{
+                const count=this.s.melody.notes.filter(n=>n.lit).length
+                this.hint=count+'/3  '+tr(...p.hint)
             }
             return
         }
@@ -361,6 +414,7 @@ export class Explore extends Stage {
     }
     paint(){
         const {record,data}=this.ctx,b=this.s.b,g=this.ink.clear(),p=this.plan
+        if(p.bellTower)this.drawTide()
         const x=b.center.x,y=b.bottom,v=b.velocity
         const frame=this.dash>0?5:!b.blocked.down?v.y>0?4:3:Math.abs(v.x)>24?1+Math.floor(this.age*12)%2:0
         this.hero.setTexture('m'+frame).setDisplaySize(94,94).setPosition(x-this.face*8,y).setFlipX(this.face<0)

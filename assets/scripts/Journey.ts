@@ -430,6 +430,7 @@ function makeGrove(s){
  g.fillStyle(0x110f23,.86).fillRect(-1800,-850,x+1800,2500)
  for(let i=0;i<10;i++){
   const a=i*394-320,mid=350+95*Math.sin(i*1.83)
+  if(a+180>x)break
   g.fillStyle(0x773e33,.38).fillEllipse(a,mid,357,1850)
   g.fillStyle(0x28182a,.92).fillEllipse(a-7,mid,317,1720)
   for(let j=0;j<4;j++)g.lineStyle(4,0xbd6541,.21).strokeEllipse(a-10,mid,246-j*45,1260-j*151)
@@ -460,7 +461,11 @@ function groveDevices(s,t){
   v.thief.setPosition(tx,h);v.ember.setPosition(tx,h+31)
  }
  if(!v.cut){
-  if(x-b.center.x<296)advise(s,tr('靠近金结，轻按扇刃割断藤蔓','Get close and tap Blade to cut the golden knot.'))
+  if(x-b.center.x<296){
+   const hint=tr('靠近金结，轻按','Approach the knot and tap ')+pulseKey()+tr('割断藤蔓',' to cut the vine')
+   advise(s,hint)
+   g.lineStyle(3,0xfff3bf,.9).strokeCircle(x,y,data.reduced?33:34+4*Math.sin(t*5))
+  }
   for(let k=0;k<19;k++){
    const a=y-30*k
    g.lineStyle(13,0x3c251d,1).lineBetween(x,a+20,x,a-20)
@@ -470,6 +475,10 @@ function groveDevices(s,t){
   g.lineStyle(5,0xffcd67,1).strokeCircle(x,y,23).fillStyle(0xfff2be,1).fillCircle(x,y,12)
  }
  const cx=l.x+l.w/2
+ // A bright strip marks safe takeoff even with motion effects disabled.
+ const edge=l.x+l.w
+ g.fillStyle(0xffda76,.8).fillRoundedRect(edge-100,l.y-5,94,9,4)
+ for(const dx of [66,45,24])g.lineStyle(3,0xffefac).lineBetween(edge-dx-7,l.y-15,edge-dx,l.y-23).lineBetween(edge-dx,l.y-23,edge-dx+7,l.y-15)
  g.fillStyle(0xffdeb1,1).fillRoundedRect(cx-28,l.y,56,86,14)
  g.fillStyle(0xae3735,1).fillEllipse(cx,l.y+25,l.w,53)
  g.lineStyle(4,0xffcc87,1).lineBetween(l.x,l.y,l.x+l.w,l.y)
@@ -884,8 +893,9 @@ function setupMelody(s){
  if(!plan)return
  const gate=s.c.path[plan.gate],id=s.c.stageID
  const known=data.melodies[id]
- const notes=plan.keys.map(([kind,i],j)=>{
-  const l=s.c.path[i],key=kind+'-'+i
+ // The third field is the permanent save key, independent of platform order.
+ const notes=plan.keys.map(([kind,i,key=kind+'-'+i],j)=>{
+  const l=s.c.path[i]
   const x=kind==='swing'?s.rings.find(a=>a.i===i).x:l.x+l.w/2
   const y=kind==='swing'?230:l.y-(kind==='guard'?124:69)
   const color=[0xffcc75,0x89fbd3,0xe6aaff,0x91deff][j]
@@ -893,6 +903,26 @@ function setupMelody(s){
   return {l,kind,i,x,y,key,color,aura,lit:Array.isArray(known)&&known.includes(key)}
  })
  s.melody={notes,gate,x:gate.x+gate.w-40,open:notes.every(n=>n.lit)}
+ if(s.c.plan.explore?.bellTower){
+  const portal=s.objects.find(o=>o.tag==='end')
+  s.basin={portal,water:s.add.graphics().setDepth(3),height:0}
+  drawBasin(s,true)
+ }
+}
+function drawBasin(s,snap=false){
+ const {water,portal}=s.basin,q=s.melody
+ const count=q.notes.filter(n=>n.lit).length
+ const target=portal.y-255+count*99
+ const y=s.basin.height=snap||data.reduced?target:Math.min(target,s.basin.height+4)
+ portal.img.visible=portal.aura.visible=q.open
+ const x=q.x+12
+ water.clear().fillStyle(0x124f73,.87).fillRect(x,y,1100,800-y)
+ water.lineStyle(4,0x86efea,.87).lineBetween(x,y,x+1100,y)
+ for(const [i,n] of q.notes.entries()){
+  const h=portal.y-255+i*99
+  water.fillStyle(0x0c2338).fillCircle(x+48,h,17).lineStyle(3,n.color).strokeCircle(x+48,h,16)
+  if(n.lit)water.fillStyle(0x79ffdb).fillCircle(x+48,h,10)
+ }
 }
 function noteName(k){
  return k==='guard'?tr('击败守音兽','Defeat the marked foe'):
@@ -934,6 +964,7 @@ function melodyStep(s,t){
   if(n.lit)g.lineStyle(3,c).lineBetween(u+12,y+17,u+17,y+22).lineBetween(u+17,y+22,u+26,y+11)
   if(!n.lit&&Math.abs(x-u)<430)near=noteName(n.kind)
  }
+ if(s.basin&&x>q.x-1200)drawBasin(s)
  const missing=q.notes.find(k=>!k.lit)
  if(x>q.x-1050){
   if(missing){
@@ -1027,7 +1058,7 @@ function echoes(s,t,dt){
 function woodHelp(z){
  if(z===3||z===7||z===10)return regions[regionOf(z,0)].title[en?1:0]+tr('　·　留意地面制动距离','  ·  Watch your stopping distance.')
  if(z===guardian)return tr('守月之鹿　·　靠近的金光用回响反弹，跳过红刺','Moon Keeper   ·   Echo near gold. Leap over red.')
- if(z===1)return pulseKey()+tr(' 释放回响　·　站到石钟下，依次敲响',' to echo. Stand at the bells and play the sequence.')
+ if(z===1)return tr('牵丝荡环、击败守钟兽、在紫色钟台轻按扇刃','Swing, defeat the guard and tap Blade on the violet perch.')
  if(z===2)return tr('裂台变红前起跳，蓄力斩可击落刺蝠','Jump before the ledge breaks. Charge a strike against bats.')
  if(z===5||z===15)return tr('风井里按住跳跃，借风向上','Hold jump in the blue current to rise.')
  return woodTitle(z)+'　·　'+pulseKey()+tr(' 释放回响',' for Echo')
@@ -1513,7 +1544,7 @@ function combat(s,t,dt){
  bladeArt(s,t)
 }
 function battleHUD(s){
- const b=s.b,mat=floorType(s),tagName=(s.flying?tr('飞行','Flight'):s.attached?tr('牵丝','Tether'):s.slick?tr('流璃','Slip'):s.boosted?tr('疾风','Gale'):s.hp<=30?tr('濒危','Critical'):tr('舞星','Star'))
+ const b=s.b,mat=floorType(s),tagName=(s.flying?tr('飞行','Flight'):s.attached?tr('牵丝','Tether'):s.slick?tr('流璃','Slip'):s.boosted?tr('疾风','Gale'):s.hp<=30?tr('濒危','Critical'):tr('灯蛾','Moth'))
  const name=s.casting?s.charge>=.32?tr('蓄满 · 松手','Release'):tr('蓄力','Charging'):s.flashTime>0?s.feedback:tagName
  s.label.setText(name).setColor(s.casting?'#ffdc73':s.flashTime?s.tagColor:s.hp<=30?'#ff8b7b':'#c5fff0').setPosition(b.center.x,b.bottom-94).setVisible(!s.dying&&!s.leaving)
  if(s.immune>0)s.hero.setTint(0xffac9b).setAlpha(.76+.24*Math.cos(s.immune*28))
@@ -1937,8 +1968,51 @@ function previewDevices(s,dt,t){
   const {img,aura}=s.plume
   img.visible=aura.visible=false
  }
+ if(s.c.stageID==='C3-04'&&!s.stag&&!s.warned&&s.b.support===s.c.path[s.c.path.length-2]){
+  s.warned=true;s.hp=s.maxHP
+  s.tip(tr('月殿前的灯 · 生命已恢复','Sanctuary lamp · Health restored'))
+  burst(s,s.b.center.x,s.b.bottom-40,14,0x89ffed)
+ }
  if(s.z===2&&!s.trial&&s.b.center.x>s.finish-740&&!s.warned){
   s.warned=true;s.hp=s.maxHP;s.tip(tr('前方是烬羽的巢穴 · 生命已恢复','Ashwing awaits. Health restored.'))
+ }
+}
+// Static silhouettes share the terrain camera. Only the eclipse shade moves.
+function buildCourt(s){
+ const city=s.c.stageID==='C3-03'
+ if(!city&&(s.c.stageID!=='C3-04'||s.c.moon))return
+ const g=s.add.graphics().setDepth(1)
+ const pillar=(x,y,w)=>{
+  g.fillStyle(0x171b38,.92).fillRect(x-w/2,y,w,790-y)
+  g.fillStyle(0x43405f,.83).fillRect(x-w/2,y,w*.17,790-y)
+  g.fillStyle(0x494464).fillRect(x-w*.68,y,w*1.36,26)
+  g.lineStyle(3,0xd6ac79,.72).lineBetween(x-w*.68,y+24,x+w*.68,y+24)
+ }
+ if(city){
+  // Ruined street, open square, then a vaulted gallery.
+  const plaza=s.c.path[11].x,hall=s.c.path[s.c.plan.explore.start].x
+  for(let i=0;i<13;i++){
+   const x=167+i*506,y=190+(i*83)%200
+   g.fillStyle(0x171a36,.85).fillRect(x,y,351,800-y).fillTriangle(x-25,y,x+118,y-93,x+364,y)
+   for(let j=0;j<3;j++)g.fillStyle(0xe4b06d,.5).fillRoundedRect(x+42+j*106,y+32,28,66,14)
+  }
+  for(const [x,y] of [[plaza,201],[plaza+286,346],[hall-746,306],[hall-348,160]])pillar(x,y,126)
+  for(let x=hall;x<s.c.width;x+=780){
+   pillar(x,130,94)
+   g.lineStyle(24,0x353555,.82).lineBetween(x,216,x+390,42).lineBetween(x+390,42,x+780,216)
+  }
+  s.eclipse=s.add.graphics().setScrollFactor(0).setDepth(2)
+ }else{
+  const court=s.c.path[s.c.plan.explore.start].x
+  for(const [x,y] of [[375,212],[1030,395],[court-492,104],[court+496,111],[s.finish-782,222],[s.finish-218,192]])pillar(x,y,108)
+  for(const x of [court,s.finish-492]){
+   g.lineStyle(14,0xb09986,.68).strokeCircle(x,304,241)
+   g.lineStyle(3,0xffd99d,.89).strokeCircle(x,304,217)
+   for(const dir of [-1,1]){
+    g.lineStyle(12,0xab8c78).lineBetween(x,375,x+dir*122,256).lineBetween(x+dir*122,256,x+dir*139,160)
+    g.lineStyle(7,0xdabc92).lineBetween(x+dir*118,260,x+dir*65,198)
+   }
+  }
  }
 }
 function scenery(s,dt,t){
@@ -1946,6 +2020,13 @@ function scenery(s,dt,t){
  const cam=s.cam,w=cam.width,h=cam.height,range=Math.max(0,s.c.width-w)
  const reduced=data.reduced
  const x=s.b.center.x
+ if(s.eclipse){
+  const phase=clamp(x/s.c.width,0,1)
+  const dark=Math.sin(Math.PI*phase)
+  s.eclipse.clear().fillStyle(0x0c1032,.42*dark).fillRect(0,0,1280,720)
+   .fillStyle(0xffdfb0,.82).fillCircle(938,207,86)
+   .fillStyle(0x181936,.98).fillCircle(938+178*(2*phase-1),207,84)
+ }
  const turn=s.loops.find(q=>!q.open&&x>=q.hub.x-90&&x<q.hub.x+q.hub.w)
  const focus=turn&&turn.next===0?turn.hub.x-20:campaign&&s.c.plan.turn&&x>s.c.plan.turn[0]&&x<s.c.plan.turn[1]?s.c.plan.turn[2]:!s.z&&!data.feather&&x>1180&&x<2120?1590:x+(reduced?0:120*s.face)
  const boss=s.bird||s.stag
@@ -2012,6 +2093,7 @@ class Trail extends Stage {
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
   this.add.rectangle(640,360,1280,720,0x031932,[.24,.31,.24][i]).setScrollFactor(0)
   makeGrove(this)
+  buildCourt(this)
   this.air=fireflies(this,36);this.weather=climate(this)
   // Wide overlapping canopies move at distinct depths. The collision layer stays unobstructed.
   for(let x=-260,j=0;x<c.width*1.3+490;x+=860,j++){
@@ -2068,7 +2150,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   let o:any={l,x:mid,y,tag}
   if(tag==='lamp'){
    o.img=this.add.image(mid,y+3,'lamp').setOrigin(.5,1).setDisplaySize(98,128)
-   if(l.i===this.c.plan.explore?.start||this.c.plan.course?.turns.some(t=>t.lamp===l.i))o.door=woodDoor(this,mid,y,this.c.region)
+   if(l.i===this.c.plan.explore?.start||this.c.plan.course?.turns.some(t=>!t.practiceOnly&&t.lamp===l.i))o.door=woodDoor(this,mid,y,this.c.region)
    o.aura=glow(this,mid,y-67,163).setDepth(6)
    o.lit=l.i<=this.cp
   }else if(tag==='end'){
@@ -2170,11 +2252,12 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
    }
    const hp=this.hp,wing=this.hasWing
    data.visit=null
-   this.cp=data.checkpoint=a.plan.end
+   const drained=a.plan.bellTower&&this.melody.open
+   this.cp=data.checkpoint=drained?this.melody.gate.i:a.plan.end
    markLantern(this);save()
    this.resetAtLamp();this.hp=hp
    this.hasWing=wing||!!this.melody?.open
-   this.tip(tr('回到主路 · 向右继续','Back on trail · Head right'))
+   this.tip(drained?tr('水已退 · 前往月门','Low tide · Take the moon gate'):tr('回到主路 · 向右继续','Back on trail · Head right'))
   }
   this.renderHero(this.elapsed*.001);this.cam.fadeIn(210);bell()
  }
@@ -2191,7 +2274,9 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   const dir=at||Math.abs(dx)<32?0:Math.sign(dx)*this.axis
   let hint=noteName(n.kind)
   if(perch&&!at){
-   if(floor===this.c.path[this.cp]&&this.loops.some(l=>l.hub===floor&&l.stamps.includes(n.l)))
+   if(floor===this.c.path[this.cp]&&this.c.plan.explore?.bellTower)
+    hint=this.oriented(tr('向右上方跳两次，到紫色钟台轻按扇刃','Jump up and right twice. Tap Blade on the violet perch.'))
+   else if(floor===this.c.path[this.cp]&&this.loops.some(l=>l.hub===floor&&l.stamps.includes(n.l)))
     hint=this.oriented(tr('从金灯台左沿向左上跳两次，站上音符台','Jump twice up-left from the lamp’s left edge'))
    else if(floor?.i>n.i)
     hint=tr('错过音符 · 返回高台或从前方木门重试','Missed the note · Return to the perch or retry at the door')
@@ -2200,12 +2285,14 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   return {label,dir,hint}
  }
  setSection(){
-  const course=this.c.plan.course,turns=course?.turns||[]
+  const course=this.c.plan.course,all=course?.turns||[]
+  const turns=all.filter(t=>!t.practiceOnly)
   const section=turns.filter(t=>t.lamp<=this.cp).length
   this.section=section
   this.axis=(course?.start||1)*(section%2?-1:1)
   this.nextTurn=turns[section]
   const prev=turns[section-1]
+  const resume=data.pendingPass&&data.pendingPass===data.lantern&&all.find(t=>t.lamp===this.cp)
   const end=this.nextTurn&&this.c.path[this.nextTurn.lamp]
   const p=this.c.plan.explore
   const pending=p&&this.cp<p.start&&!this.hunt
@@ -2225,7 +2312,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   }
   this.cam.scrollX=clamp(this.b.center.x-415,this.sectionLeft,this.sectionRight-1280)
   if(!this.hunt&&p&&data.visit?.id===this.c.stageID&&this.cp===p.start)this.enterArea(true)
-  else if(prev&&prev.lamp===this.cp&&data.pendingPass&&data.pendingPass===data.lantern&&!this.hunt)this.enterPass(prev)
+  else if(resume&&!this.hunt)this.enterPass(resume)
  }
  enterPass(turn){
   const id=[4,6,2,3][this.c.region]
@@ -2524,7 +2611,7 @@ move(dt,t){
   if(this.returnToSeal){
    this.returnToSeal=false;this.hunt=null
    if(data.visit?.id===this.c.stageID){
-    this.cp=data.checkpoint;this.resetAtLamp();this.area.say(tr('音符已亮','Note lit'));return
+    this.cp=data.checkpoint;this.resetAtLamp();this.area.say(this.basin?this.melody.open?tr('水已退 · 钟楼出口直通月门','Low tide · Tower exit leads to the moon gate'):tr('钟响 · 水位下降','Bell rung · Water recedes'):tr('音符已亮','Note lit'));return
    }
    this.cp=data.checkpoint=this.melody.gate.i;markLantern(this);save()
    this.resetAtLamp();this.hasWing=this.melody.open

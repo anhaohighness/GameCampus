@@ -18,7 +18,7 @@ function audit(id,c){
   mark(c.grove.thief,'thief')
  }
  const area=c.explore
- const expected=c.course.turns.filter(t=>t.lamp<area.start||t.lamp>area.end)
+ const expected=c.course.turns.filter(t=>!t.practiceOnly&&(t.lamp<area.start||t.lamp>area.end))
  const passages=new Set(),seen=new Set()
  let explored=false,prev=-1,empty=0,plain=0,repeat=0,last='',first=0
  const result={id,frames:0,empty:0,jumps:0,same:0,from:0,to:0,mechanic:'—',doors:expected.length}
@@ -54,6 +54,14 @@ function audit(id,c){
   if(id==='C1-01'){
    assert.ok(seen.has('vine')&&seen.has('spring'),'missing hollow interaction')
    assert.ok(result.jumps<=4,'repeated opening jumps')
+  }
+  if(id==='C1-02'){
+   assert.ok(['swing','guard','perch'].every(k=>seen.has(k)),'missing bell encounter')
+   assert.equal(c.loops.length,0)
+  }
+  if(id==='C3-03'||id==='C3-04'){
+   assert.equal(passages.size,0,id+' repeated crossing')
+   assert.equal(c.loops.length,0)
   }
   return result
  }

@@ -64,10 +64,16 @@ const challenges={collapse:'裂台',shaft:'缓降',gust:'逆风',gear:'钟楼',p
 const names={rise:'攀枝',spire:'登塔',fall:'跳落',well:'探井',crest:'越岭',loop:'回环'}
 let row=0
 for(const id of [1,2,3].flatMap(c=>['01','02','03','04'].map(k=>'C'+c+'-'+k).concat('M'+c))){
- const {name,course:{start,turns}}=levels[id],y=211+row++*123
+ const {name,course:{start,turns:all}}=levels[id],y=211+row++*123
+ const turns=all.filter(t=>!t.practiceOnly)
  rect(38,y-57,1364,114,id.startsWith('M')?'#113039':'#10273a',12)
  label(68,y-11,id,19,id.startsWith('M')?green:gold)
  label(68,y+25,name[0],24,paper)
+ if(all.length>turns.length)label(1110,y+44,'另有 '+(all.length-turns.length)+' 段仅供练习与旧档',16,dim)
+ if(!turns.length){
+  label(414,y+6,'主路 → '+levels[id].explore.name[0]+' → 终点',22,green)
+  continue
+ }
  const dx=972/turns.length
  for(let i=0;i<=turns.length;i++){
   const x=316+dx*i,dir=start*(-1)**i
