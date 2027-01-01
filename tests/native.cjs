@@ -3,6 +3,7 @@ const {stripTypeScriptTypes}=require('node:module')
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const artFiles=require('../tools/resources.cjs').indexResources('art')
 const story=require('../design/narrative/story.json')
+const {audit,report}=require('./route-audit.cjs')
 const routes=require('../assets/resources/data/campaign.json')
 const read=f=>fs.readFileSync(__dirname+'/../assets/scripts/'+f,'utf8')
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
@@ -1023,6 +1024,39 @@ async function run(){
  const heroFrames=new Set(),poses=new Set(),turns=new Set()
  const baseline=[[1228,1300,3294,885,1145,0,2157,1145,1117,3014,0,1313,2318,2111,716,797,678],
                  [1275,1344,3339,885,1191,0,2182,1145,1117,3014,0,1304,2318,2111]]
+ {
+  const {readProgress}=await import(moduleURL(compile('Progress')))
+  const id='C1-01',c=routes[id]
+  const before=[2,7,12,18,25,32,39,41,48,55,61],after=[2,7,7,10,10,10,10,10,15,15,18]
+  const load=v=>readProgress({read:key=>key===saveKey?JSON.stringify(v):null},routes)
+  for(const [i,checkpoint] of before.entries()){
+   const lantern=['hollow','canopy'][i]||'trail-C1-01-'+(i+1)
+   const old={stage:id,zone:0,checkpoint,lantern,active:0}
+   const save=load({...old,cleared:[],returnSave:old})
+   assert.equal(save.checkpoint,after[i])
+   assert.equal(save.returnSave.checkpoint,after[i])
+   assert.equal(load(save).checkpoint,after[i],'migration must be stable')
+   if(checkpoint===18||checkpoint===48){
+    const trip={...old,cleared:[],pendingPass:lantern,passStep:2}
+    const mid=createJourney({read:k=>k===saveKey?JSON.stringify(trip):null,write(){}},story,routes)
+    mid.start()
+    assert.equal(mid.level.passage.index,2)
+   }
+  }
+  const oldVisit=load({stage:id,lantern:'trail-C1-01-4',checkpoint:18,cleared:[],visit:{id,at:3,keys:[3]}})
+  assert.equal(oldVisit.checkpoint,c.explore.start)
+  assert.deepEqual(oldVisit.visit.keys,[3])
+  // Shortening a route is allowed. Removing its mechanic is not.
+  const sample=audit(id,c)
+  sample.frame({c:{stageID:id},area:true},true)
+  for(const turn of c.course.turns.slice(1))sample.frame({c:{stageID:id},passage:{turn}},true)
+  assert.throws(()=>sample.finish(),/missing hollow interaction/)
+  for(const i of [c.grove.vine,c.grove.spring]){
+   sample.frame({c:{stageID:id},b:{support:{i}}},true)
+  }
+  assert.equal(sample.finish().frames,2,'short routes with the interactions remain valid')
+  console.log('OK hollow legacy lamps, return tickets, exploration, crossings and missing interaction control')
+ }
  let restoredLights=0
  for(const [id,route] of Object.entries(routes)){
   const indices=route.steps.map((a,i)=>a[3]==='lamp'?i:-1).filter(i=>i>=0)
@@ -1195,11 +1229,14 @@ async function run(){
   let frames=0
   const shock=new Set(),departed=new Set(),acts=new Set(),roars=new Set()
   host.roar=row=>roars.add(row)
+  const summaries=[]
+  let journeyAudit
   const responses=new Set(),moves=new Set()
   const refilled=new Set(),enraged=new Set(),persisted=new Set(),volleys=new Set()
   const act=(k,on)=>game.key(k,!!on)
   function step(n=1){while(n-->0){
    frames++;game.step()
+   journeyAudit?.frame(game.level,game.state==='play')
    const lv=game.level,boss=lv?.bird||lv?.stag
    if(boss?.departure)departed.add(boss.row)
    if(boss?.life){
@@ -1406,6 +1443,16 @@ async function run(){
       }
       check(!s.firefly,'missed firefly '+tx)
      }
+     if(z===0&&a.i===c.plan.grove.vine){
+      const v=s.grove
+      walk(v.x-70)
+      for(let i=0;i<18;i++)tick(1)
+      check(!v.cut&&dx()<=v.x-39,'closed vine failed to block')
+      tick(0,false,true)
+      if(opt.gather)for(let i=0;i<23;i++)tick(0,false,true)
+      tick()
+      check(v.cut,'blade missed the knot')
+     }
      const wick=s.wicks.find(w=>w.l===a)
      if(wick&&!wick.automatic)light(wick)
      if(z===1&&opt.low&&j===5){
@@ -1435,6 +1482,7 @@ async function run(){
      }
      walk(s.finish);check(!s.leaving&&s.doorReady,'wait at final door');tick(0,false,true);step(79)
      if(z<=2)check(!data.feather,'second jump before first victory')
+     if(z===0)check(s.grove.cut&&s.grove.lifted,'grove interactions missing')
      if(z===0)check(game.menu?.kind==='arrival'&&game.menu.destination===routes['C1-02'].name[0],'missing destination')
      if(!wardens[z]&&z!==guardian){check(data.cleared.includes(c.stageID)&&game.state==='modal','no exit');return ['OK',z,Math.round(s.elapsed),s.hp,s.cp]}
      s=game.level;b=s.b;P=s.c.path;check((s.trial||s.stag)&&data.duel,'no boss')
@@ -1464,6 +1512,8 @@ async function run(){
   const times=[0,0,0],old=[0,0,0]
   for(const z of runs){
    frames=0
+   const id=Object.keys(routes).find(key=>routes[key].index===z)
+   journeyAudit=audit(id,routes[id])
    const r=play(z,{gather,low:z===1&&!gather,first:z===0,side:z>=14})
    assert.equal(r[0],'OK',JSON.stringify(r))
    if(z===0||z===3||z===9||z===13){
@@ -1473,6 +1523,7 @@ async function run(){
     copy.bestiary()
     assert.equal(copy.menu.fieldGuide.filter(a=>a.name!=='?').length,expected)
    }
+   summaries.push(journeyAudit.finish())
    console.log(r.join(' '),frames)
    if(z<14){
     const chapter=z<4?0:z<8||z===9?1:2
@@ -1487,8 +1538,9 @@ async function run(){
   for(const set of [departed,shock,responses,refilled,enraged,volleys])assert.deepEqual([...set].sort(),[0,1,2,3])
   assert.deepEqual([...persisted].sort(),[0,1,2,3],'active summons after casting')
   console.log('Four refills, early enrages, five pulses. Persistent summons in', [...persisted])
+  if(!gather&&process.argv.includes('--route-report'))report(summaries)
   console.log('Chapter frames',times,old)
-  times.forEach((n,i)=>assert(n>=3*old[i],'chapter '+(i+1)+' under 3x'))
+  // Timing is diagnostic. Routes must retain the interactions asserted in play().
   assert.deepEqual([data.cleared.length,data.memories,data.finished,data.scenes.length,data.facts.length,data.lastEnding],[gather?12:15,gather?0:7,true,gather?story.scenes.filter(c=>!c.stage_id.startsWith('M')).length:10,5,gather?'END.SEA':'END.FIRST'])
   const restored=createJourney(host,story,routes)
   assert.deepEqual([...restored.data.cleared].sort(),[...data.cleared].sort())

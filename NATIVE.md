@@ -4,6 +4,10 @@
 
 [资源目录与导入规范](docs/assets.md)　·　`npm run check:resources` 检查资源引用与元数据。
 
+## 开发中 · WR-03 初月径试作
+
+首关主路由 63 个落点改为 20 个。金结可轻按或蓄力斩断，在红菇右侧起跳可进入初灯树洞，任选一枚星印后返回。无需二段跳。旧灯名与换层记录按原平台映射。其余关卡未改图。运行 `node tests/native.cjs --route-report` 刷新[回放报告](design/gameplay/world-rework/replay.md)，参考[空间草图](design/gameplay/world-rework/review.md)。公开下载仍为下述旧版本。
+
 ## v0.3.0.1 · 版本与升级
 
 本版接续 v0.3.0.0。package.json 的 gameVersion 为四段公开编号 0.3.0.1，决定 Windows 版本资源、安装目录、Android versionName、GitHub 标签和附件名。npm 的 version 对应写作 0.3.0-1。Android versionCode 与 iOS CFBundleVersion 保持递增，本次均为 21。iOS 的 CFBundleShortVersionString 使用 0.3.0，DancingStarGameVersion 保留完整编号。运行 npm run check 检查三端元数据与主界面版本。

@@ -419,6 +419,62 @@ function returnCircuits(s,t){
   }
  }
 }
+// The opening is one connected hollow. Its canopy ends at the vine,
+// revealing the panoramic forest beyond it. Static ink is built once.
+function makeGrove(s){
+ const plan=s.c.plan.grove
+ if(!plan)return
+ const branch=s.c.path[plan.vine],spring=s.c.path[plan.spring]
+ const x=branch.x+branch.w*.55,y=branch.y-35
+ const g=s.add.graphics().setDepth(1)
+ g.fillStyle(0x110f23,.86).fillRect(-1800,-850,x+1800,2500)
+ for(let i=0;i<10;i++){
+  const a=i*394-320,mid=350+95*Math.sin(i*1.83)
+  g.fillStyle(0x773e33,.38).fillEllipse(a,mid,357,1850)
+  g.fillStyle(0x28182a,.92).fillEllipse(a-7,mid,317,1720)
+  for(let j=0;j<4;j++)g.lineStyle(4,0xbd6541,.21).strokeEllipse(a-10,mid,246-j*45,1260-j*151)
+  g.fillStyle(0x115059,.54).fillEllipse(a,mid,157,304)
+  g.lineStyle(6,0xe59857,.42).strokeEllipse(a,mid,157,304)
+  g.fillStyle(0xf3b765,.92).fillEllipse(a,mid,24,51)
+  glow(s,a,mid,197,0xff922d,.62).setDepth(1)
+ }
+ const thief=s.add.image(0,0,'bat').setDepth(7).setDisplaySize(82,54)
+ const ember=s.add.image(0,0,'gem').setDepth(7).setDisplaySize(21,27)
+ s.grove={x,y,spring,thief,ember,start:s.c.path[plan.thief].x,cut:false,lifted:false}
+}
+function cutVine(s,blade){
+ const v=s.grove
+ if(!v||v.cut||!insideBlade(s,v.x,v.y,blade))return false
+ v.cut=true
+ impact(s,v.x,v.y);burst(s,v.x,v.y,14,0xffce77)
+ fx(750,133,.22,.06,0,'triangle')
+ return true
+}
+function groveDevices(s,t){
+ const v=s.grove,b=s.b,g=s.ink
+ const {x,y,spring:l}=v
+ const tx=Math.max(v.start,b.center.x+282)
+ v.thief.visible=v.ember.visible=!v.cut&&tx<x-52&&tx-b.center.x<820
+ if(v.thief.visible){
+  const h=183+(data.reduced?0:17*Math.sin(t*5))
+  v.thief.setPosition(tx,h);v.ember.setPosition(tx,h+31)
+ }
+ if(!v.cut){
+  if(x-b.center.x<296)advise(s,tr('靠近金结，轻按扇刃割断藤蔓','Get close and tap Blade to cut the golden knot.'))
+  for(let k=0;k<19;k++){
+   const a=y-30*k
+   g.lineStyle(13,0x3c251d,1).lineBetween(x,a+20,x,a-20)
+   g.lineStyle(5,0xd69b4c,1).lineBetween(x-7,a+12,x+7,a-12)
+   g.fillStyle(k%2?0x73bf84:0xe08b48,1).fillEllipse(x+(k%2?19:-19),a-8,28,10)
+  }
+  g.lineStyle(5,0xffcd67,1).strokeCircle(x,y,23).fillStyle(0xfff2be,1).fillCircle(x,y,12)
+ }
+ const cx=l.x+l.w/2
+ g.fillStyle(0xffdeb1,1).fillRoundedRect(cx-28,l.y,56,86,14)
+ g.fillStyle(0xae3735,1).fillEllipse(cx,l.y+25,l.w,53)
+ g.lineStyle(4,0xffcc87,1).lineBetween(l.x,l.y,l.x+l.w,l.y)
+ for(let i=-3;i<=3;i++)g.fillStyle(0xffe3af,1).fillEllipse(cx+i*43,l.y+19,20,9)
+}
 function campaignDevices(s,dt,t){
  followFirefly(s,t);endingLights(s);returnCircuits(s,t)
  campaignHints(s)
@@ -1421,6 +1477,7 @@ function combat(s,t,dt){
     const hit=(px,py)=>{
      s.landed=true;impact(s,px,py);burst(s,px,py,24,0xffcb64,167);labelPop(s,px,py-30,tr('命中','HIT'),'#ffe392')
     }
+    if(cutVine(s,s.blade))s.landed=true
     guardHit(s,hit)
     for(const o of s.objects)if(o.tag==='bat'&&!o.gone&&insideBlade(s,o.img.x,o.img.y)){
      hit(o.img.x,o.img.y);scatter(s,o.img,x,-1,data.reduced);drop(s,o.x,o.y);o.gone=true;o.aura.destroy();o.img.destroy()
@@ -1436,6 +1493,9 @@ function combat(s,t,dt){
     if(preview){s.recovery=.32;s.rest=s.bladeDelay=s.landed?1.48:.86;logPreview(s,'attack_resolved',{result:s.landed?'hit':'miss',recovery:s.rest,target:s.bird?'boss':'field'})}
     if(s.landed){s.cam.shake(80,.003);fx(523,1160,.17);tag(s,tr('命中！','HIT!'),'#ffde77')}
     else{tag(s,blocked?tr('护盾抵挡','BLOCKED'):tr('落空 · MISS','MISS'),'#bcbeea');fx(262,110,.26,.03)}
+   }else if(cutVine(s,quick)){
+    s.blade=quick;s.pulse=.21;s.rest=s.bladeDelay=.36;s.recovery=.18;s.landed=true
+    tag(s,tr('断藤','Vine cut'),'#ffdf92')
    }else if(deflect(s,quick)){
     s.blade=quick;s.pulse=.21;s.rest=s.bladeDelay=.36;s.recovery=.18;s.landed=true
     tag(s,tr('回击','Return'),'#affff8')
@@ -1951,6 +2011,7 @@ class Trail extends Stage {
   const c=this.c
   this.bg=this.add.image(0,0,c.bg).setOrigin(0).setDisplaySize(1710,962).setScrollFactor(0)
   this.add.rectangle(640,360,1280,720,0x031932,[.24,.31,.24][i]).setScrollFactor(0)
+  makeGrove(this)
   this.air=fireflies(this,36);this.weather=climate(this)
   // Wide overlapping canopies move at distinct depths. The collision layer stays unobstructed.
   for(let x=-260,j=0;x<c.width*1.3+490;x+=860,j++){
@@ -2215,6 +2276,7 @@ hud.clue='';this.tip(hintFor(this));scenery(this,0,0)
   if(this.drill)this.b.reset(this.trial?700:315,this.trial?448:522)
   else this.b.reset(x,p.y-25)
   this.b.setAllowGravity(true)
+  if(this.grove)this.grove.cut=this.cp>this.c.plan.grove.vine
   this.routeCue=null;this.doorReady=false
   this.setSection()
   Object.assign(this,{stun:0,flap:0,control:0,weak:0,recovery:0,jumpCD:0,coyote:.11,extra:true,canDash:true,dashing:0,cool:0,buffer:0,wasGround:false,dying:0,face:1})
@@ -2251,6 +2313,7 @@ move(dt,t){
   this.cool-=dt;this.coyote-=dt;const lastBuffer=this.buffer;this.buffer-=dt
   if(preview&&this.attached&&held.hook&&(pressed.jump||pressed.dash))logPreview(this,'input_rejected',{action:pressed.jump?'jump':'dash',reason:'attached'})
   if(preview&&lastBuffer>0&&this.buffer<=0&&!ground&&this.coyote<=0&&(!data.feather||!this.extra||this.jumpCD>0))logPreview(this,'input_rejected',{action:'jump',reason:!data.feather?'locked':!this.extra?'spent':'cooldown'})
+  if(this.grove)groveDevices(this,t)
   if(this.stun>0){
    if(pressed.jump&&this.stun<=.10)this.buffer=.12
    this.b.velocity.x*=.8;this.b.sustain(false);return
@@ -2286,6 +2349,10 @@ move(dt,t){
     let second=this.coyote<=0
     if(second){this.extra=false;this.jumpCD=.95;this.flap=.32}
     this.buffer=0;this.coyote=0;b.leap(second)
+    if(!second&&this.grove&&b.support===this.grove.spring){
+     b.setVelocityY(-944);this.grove.lifted=true
+     burst(this,b.center.x,b.bottom,12,0xffcb82)
+    }
     fx(second?660:355,second?1318:780,.22,.028);burst(this,b.center.x,b.bottom,second?16:8,second?0xffdb7c:0x9bffff,second?82:36)
    }
    if((this.idx===2||this.z)&&held.jump){
@@ -2521,7 +2588,8 @@ return {
   if(!s.dying&&!s.leaving){
    s.b.step(s.c.width,s.c.ledges)
    const x=s.b.center.x
-   s.b.center.x=clamp(x,s.sectionLeft+17,s.sectionRight-17)
+   const right=s.grove&&!s.grove.cut?Math.min(s.sectionRight-17,s.grove.x-40):s.sectionRight-17
+   s.b.center.x=clamp(x,s.sectionLeft+17,right)
    if(s.b.center.x!==x)s.b.velocity.x=0
   }
   s.advance(1000/60)

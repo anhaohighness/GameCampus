@@ -25,7 +25,7 @@ async function run(){
   const path=c.steps.map(([x,w,y],i)=>surface(x,w,y,i))
   const safety=(c.safety||[]).map(([x,w,y,to])=>({...surface(x,w,y),to}))
   const ledges=path.concat(safety),width=path.at(-1).x+path.at(-1).w
-  assert(width>=3*c.originalWidth,id+' expansion')
+  assert(width>=1280&&path.length>1,id+' playable extent')
   assert(c.enemies.length>=4&&c.enemies.every(([i,k])=>path[i]&&k>=0&&k<10))
   const stable=i=>!['break','flip'].includes(c.steps[i][3])
   assert(c.enemies.every(([i])=>stable(i)),id+' enemy on timed platform')
@@ -56,7 +56,12 @@ async function run(){
     if(tag?.startsWith('note'))assert(c.notes.keys[+tag.slice(4)],id+' invalid island')
    }
   }
-  assert(c.loops.length)
+  assert(Array.isArray(c.loops))
+  if(c.grove){
+   const {vine,spring}=c.grove
+   assert(stable(vine)&&stable(spring)&&vine<spring&&spring+1===zone.start)
+   assert(path[spring].y-path[zone.start].y>185,id+' spring should matter')
+  }
   for(const [hub,left,top] of c.loops){
    assert.equal(c.steps[hub][3],'lamp')
    assert(path[left].x<path[hub].x&&path[left].y<path[hub].y)

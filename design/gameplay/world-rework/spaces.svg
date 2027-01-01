@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1512 1754" width="1512" height="1754" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>舞星 · 十五关空间草图</title>
+<desc>概念走向。绿圆是起点，金菱是关键交互，白方是终点，虚线代表支线或回程。</desc>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#89b5c9" opacity=".21"/></pattern></defs>
+<rect width="1512" height="1754" fill="#081421"/>
+<text x="48" y="65" fill="#ffdda3" font-size="34" font-weight="bold">舞星　/　世界重构</text>
+<text x="50" y="106" fill="#a5bdcc" font-size="19">空间草图　·　首批评审置顶　·　示意走向，不按比例</text>
+<g font-size="19" fill="#c8dee7"><circle cx="849" cy="83" r="8" fill="#5de1b6"/><text x="870" y="90">入口</text>
+<path d="M968 73l10 10-10 10-10-10Z" fill="#ffc66c"/><text x="992" y="90">交互</text>
+<rect x="1080" y="75" width="16" height="16" fill="#fff5d8"/><text x="1112" y="90">出口</text>
+<path d="M1200 83h55" stroke="#ff9692" stroke-width="3" stroke-dasharray="7 5"/><text x="1271" y="90">支线、捷径或回程</text></g>
+<g transform="translate(42 144)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#c2a875"/>
+<text x="22" y="37" fill="#ffa874" font-size="19" font-weight="bold">C1-01</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">初月径</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M317 31Q352 -3 382 30L405 79" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="24,121 93,98 64,54 140,30 197,86 251,118 317,31 405,79" stroke="#ffa874" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="93" cy="98" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="64" cy="54" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="140" cy="30" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="197" cy="86" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="251" cy="118" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="317" cy="31" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/>
+<circle cx="24" cy="121" r="8" fill="#5de1b6"/>
+<rect x="398" y="72" width="14" height="14" fill="#fff5d8"/>
+<path d="M197 76l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">树腹　→　扇刃断藤、弹菇登高　→　林口</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　树洞回落</text>
+</g>
+<g transform="translate(524 144)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#c2a875"/>
+<text x="22" y="37" fill="#ffa874" font-size="19" font-weight="bold">C1-02</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">沉钟滩</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M222 16V93" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="25,93 115,93 115,37 222,16 320,41 318,90 212,93 212,142 395,142" stroke="#ffa874" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="115" cy="93" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="115" cy="37" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="222" cy="16" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="320" cy="41" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="318" cy="90" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="212" cy="93" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="212" cy="142" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/>
+<circle cx="25" cy="93" r="8" fill="#5de1b6"/>
+<rect x="388" y="135" width="14" height="14" fill="#fff5d8"/>
+<path d="M222 6l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">钟楼底　→　摆钟牵丝、排水　→　钟下暗门</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　放下钟绳</text>
+</g>
+<g transform="translate(1006 144)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#c2a875"/>
+<text x="22" y="37" fill="#a3c8ff" font-size="19" font-weight="bold">C3-03</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">月蚀前庭</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M83 113H180" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="23,115 83,113 83,62 135,62 180,114 249,114 292,62 248,16 180,16 135,62 300,62 395,27" stroke="#a3c8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="83" cy="113" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="83" cy="62" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="135" cy="62" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="180" cy="114" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="249" cy="114" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="292" cy="62" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="248" cy="16" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="180" cy="16" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="135" cy="62" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="300" cy="62" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/>
+<circle cx="23" cy="115" r="8" fill="#5de1b6"/>
+<rect x="388" y="20" width="14" height="14" fill="#fff5d8"/>
+<path d="M249 104l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">街巷　→　广场迎战、廊镜弹反　→　宫门</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　侧巷开闸</text>
+</g>
+<g transform="translate(42 460)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#c2a875"/>
+<text x="22" y="37" fill="#a3c8ff" font-size="19" font-weight="bold">C3-04</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">守月之鹿</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M207 134Q22 160 22 30" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="22,30 115,30 200,52 310,30 254,86 207,134 128,108 184,79 300,120 397,75" stroke="#a3c8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="115" cy="30" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="200" cy="52" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="310" cy="30" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="254" cy="86" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="207" cy="134" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="128" cy="108" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="184" cy="79" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="300" cy="120" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/>
+<circle cx="22" cy="30" r="8" fill="#5de1b6"/>
+<rect x="390" y="68" width="14" height="14" fill="#fff5d8"/>
+<path d="M207 124l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">补给灯　→　石柱破裂、坠入月海　→　晨光</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　战前直返</text>
+</g>
+<g transform="translate(524 460)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#ffa874" font-size="19" font-weight="bold">C1-03</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">折枝谷</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M80 98L306 107" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="26,24 80,98 133,37 197,133 257,54 306,107 369,37 403,53" stroke="#ffa874" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="80" cy="98" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="133" cy="37" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="197" cy="133" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="257" cy="54" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="306" cy="107" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="369" cy="37" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/>
+<circle cx="26" cy="24" r="8" fill="#5de1b6"/>
+<rect x="396" y="46" width="14" height="14" fill="#fff5d8"/>
+<path d="M197 123l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">枯枝　→　荡过断谷、切倒巨木　→　烬羽巢</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　倒木桥</text>
+</g>
+<g transform="translate(1006 460)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#ffa874" font-size="19" font-weight="bold">C1-04</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">雨刻廊</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M238 14V79" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="397,83 326,28 238,14 132,27 52,78 94,125 212,125 238,79 312,129 382,128" stroke="#ffa874" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="326" cy="28" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="238" cy="14" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="132" cy="27" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="52" cy="78" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="94" cy="125" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="212" cy="125" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="238" cy="79" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/><circle cx="312" cy="129" r="4" stroke="#ffa874" stroke-width="2" fill="#102638"/>
+<circle cx="397" cy="83" r="8" fill="#5de1b6"/>
+<rect x="375" y="121" width="14" height="14" fill="#fff5d8"/>
+<path d="M238 4l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">檐角　→　引雷点灯　→　殿门</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　落入内殿</text>
+</g>
+<g transform="translate(42 776)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#cfa8ff" font-size="19" font-weight="bold">M1</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">遗枝 · 摇篮</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M210 76H35" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="35,72 115,27 265,27 313,78 267,130 123,130 115,76 210,76" stroke="#cfa8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="115" cy="27" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="265" cy="27" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="313" cy="78" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="267" cy="130" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="123" cy="130" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="115" cy="76" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/>
+<circle cx="35" cy="72" r="8" fill="#5de1b6"/>
+<rect x="203" y="69" width="14" height="14" fill="#fff5d8"/>
+<path d="M267 120l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">树屋窗　→　移灯投影　→　摇篮</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　回窗</text>
+</g>
+<g transform="translate(524 776)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#6fd6d3" font-size="19" font-weight="bold">C2-01</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">萤火渡</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M86 82Q146 4 242 42" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="22,112 86,82 155,96 242,42 314,71 395,24" stroke="#6fd6d3" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="86" cy="82" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="155" cy="96" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="242" cy="42" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="314" cy="71" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/>
+<circle cx="22" cy="112" r="8" fill="#5de1b6"/>
+<rect x="388" y="17" width="14" height="14" fill="#fff5d8"/>
+<path d="M155 86l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">码头　→　操筏改道　→　瀑下</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　岸边缆绳</text>
+</g>
+<g transform="translate(1006 776)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#6fd6d3" font-size="19" font-weight="bold">C2-02</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">灰羽庭</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M107 133H287V99" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="24,133 107,133 107,78 181,78 181,21 287,21 287,99 363,99 396,40" stroke="#6fd6d3" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="107" cy="133" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="107" cy="78" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="181" cy="78" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="181" cy="21" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="287" cy="21" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="287" cy="99" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="363" cy="99" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/>
+<circle cx="24" cy="133" r="8" fill="#5de1b6"/>
+<rect x="389" y="33" width="14" height="14" fill="#fff5d8"/>
+<path d="M181 11l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">低滩　→　涨潮改路、牵丝避流　→　潮庭</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　浮闸</text>
+</g>
+<g transform="translate(42 1092)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#6fd6d3" font-size="19" font-weight="bold">C2-03</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">镜湖</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M116 53V96" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="25,30 116,53 177,20 237,53 309,21 309,128 237,96 177,128 116,96 30,126" stroke="#6fd6d3" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="116" cy="53" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="177" cy="20" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="237" cy="53" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="309" cy="21" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="309" cy="128" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="237" cy="96" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="177" cy="128" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="116" cy="96" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/>
+<circle cx="25" cy="30" r="8" fill="#5de1b6"/>
+<rect x="23" y="119" width="14" height="14" fill="#fff5d8"/>
+<path d="M309 118l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">上湖岸　→　镜面交换　→　倒影桥</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　穿镜</text>
+</g>
+<g transform="translate(524 1092)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#6fd6d3" font-size="19" font-weight="bold">C2-04</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">眠根深处</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M214 78L64 83" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="395,37 304,19 214,78 317,134 367,96 214,78 126,22 64,83 119,136 24,125" stroke="#6fd6d3" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="304" cy="19" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="214" cy="78" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="317" cy="134" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="367" cy="96" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="214" cy="78" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="126" cy="22" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="64" cy="83" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/><circle cx="119" cy="136" r="4" stroke="#6fd6d3" stroke-width="2" fill="#102638"/>
+<circle cx="395" cy="37" r="8" fill="#5de1b6"/>
+<rect x="17" y="118" width="14" height="14" fill="#fff5d8"/>
+<path d="M214 68l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">蛛巢边　→　振网诱猎、割冰　→　冰墙后</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　落冰破墙</text>
+</g>
+<g transform="translate(1006 1092)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#cfa8ff" font-size="19" font-weight="bold">M2</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">井底 · 家书</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M275 130V13H142" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="142,13 136,57 85,57 85,86 173,86 173,130 275,130 275,85 324,85 324,132" stroke="#cfa8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="136" cy="57" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="85" cy="57" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="85" cy="86" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="173" cy="86" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="173" cy="130" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="275" cy="130" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="275" cy="85" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="324" cy="85" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/>
+<circle cx="142" cy="13" r="8" fill="#5de1b6"/>
+<rect x="317" y="125" width="14" height="14" fill="#fff5d8"/>
+<path d="M85 76l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">井口　→　绳降制动　→　井底</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　旧升降机</text>
+</g>
+<g transform="translate(42 1408)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#a3c8ff" font-size="19" font-weight="bold">C3-01</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">悬日栈道</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M238 127Q125 158 127 87" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="391,20 331,73 238,127 191,52 127,87 58,34 20,66" stroke="#a3c8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="331" cy="73" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="238" cy="127" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="191" cy="52" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="127" cy="87" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="58" cy="34" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/>
+<circle cx="391" cy="20" r="8" fill="#5de1b6"/>
+<rect x="13" y="59" width="14" height="14" fill="#fff5d8"/>
+<path d="M238 117l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">高崖　→　俯冲借风　→　云岛</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　回风</text>
+</g>
+<g transform="translate(524 1408)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#a3c8ff" font-size="19" font-weight="bold">C3-02</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">白枝塔</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M210 137V11" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="78,137 283,137 348,107 174,107 107,76 273,76 314,46 164,46 210,11" stroke="#a3c8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="283" cy="137" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="348" cy="107" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="174" cy="107" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="107" cy="76" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="273" cy="76" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="314" cy="46" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/><circle cx="164" cy="46" r="4" stroke="#a3c8ff" stroke-width="2" fill="#102638"/>
+<circle cx="78" cy="137" r="8" fill="#5de1b6"/>
+<rect x="203" y="4" width="14" height="14" fill="#fff5d8"/>
+<path d="M107 66l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">塔基　→　内外换层、齿轮升降　→　塔顶</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　中轴电梯</text>
+</g>
+<g transform="translate(1006 1408)">
+<rect width="464" height="298" rx="16" fill="#102638" stroke="#254558"/>
+<text x="22" y="37" fill="#cfa8ff" font-size="19" font-weight="bold">M3</text>
+<text x="112" y="38" fill="#f5efda" font-size="22">暗河 · 告别</text>
+<g transform="translate(22 53)">
+<rect width="420" height="152" fill="#0c1e2c" rx="8"/><rect width="420" height="152" fill="url(#grid)"/>
+<path d="M88 113Q157 16 232 47" stroke-dasharray="6 5" stroke-width="2.5" stroke="#ff9692" fill="none"/>
+<polyline points="23,71 88,113 170,96 232,47 298,54 354,102 399,88" stroke="#cfa8ff" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="88" cy="113" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="170" cy="96" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="232" cy="47" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="298" cy="54" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/><circle cx="354" cy="102" r="4" stroke="#cfa8ff" stroke-width="2" fill="#102638"/>
+<circle cx="23" cy="71" r="8" fill="#5de1b6"/>
+<rect x="392" y="81" width="14" height="14" fill="#fff5d8"/>
+<path d="M232 37l10 10-10 10-10-10Z" fill="#ffc66c" stroke="#0c1e2c" stroke-width="2"/>
+</g>
+<text x="22" y="239" font-size="17" fill="#dfebed">渡口　→　触萤唤起记忆　→　彼岸</text>
+<text x="22" y="274" font-size="16" fill="#ffb4a5">虚线　靠岸</text>
+</g>
+</svg>

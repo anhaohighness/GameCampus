@@ -48,8 +48,21 @@ function validReturn(r:any,routes:any){
 function validRecord(id:string,rec:any,routes:any){
     return Object.hasOwnProperty.call(routes,id)&&validMap(rec,routes[id].explore)
 }
+// Convert only known lamp names. For return tickets also require an exact
+// legacy platform number, so malformed tickets still use the repair path.
+function migrateLamp(v:any,routes:any,ticket=false){
+    if(!object(v)||!text(v.stage)||!text(v.lantern))return
+    const route=routes[v.stage],legacy=route?.legacyLamps
+    if(!legacy||!Object.prototype.hasOwnProperty.call(legacy,v.lantern))return
+    const [old,name]=legacy[v.lantern]
+    if(ticket&&v.checkpoint!==old)return
+    v.lantern=name
+    v.checkpoint=lampIndex(v,route)
+}
 function inspect(v:any,routes:any){
     if(!object(v)||!list(v.cleared,text))return null
+    migrateLamp(v,routes)
+    migrateLamp(v.returnSave,routes,true)
     // Work on a decoded copy only. A repaired candidate ranks below an intact native backup.
     let intact=true
     const discard=(k:string)=>{delete v[k];intact=false}

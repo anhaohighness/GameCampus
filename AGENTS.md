@@ -2,7 +2,7 @@
 
 ## Current level design and open issues
 
-For Cocos level work, start with the [world rework plan](design/gameplay/world-rework/README.md) and [issue tracker](design/gameplay/world-rework/issues.json). Keep scenes distinct and avoid extended runs of empty traversal or repetitive jumping. The proposed mechanics, timing targets and version are planning items. Check the live campaign before implementation. Update the relevant WR issue with evidence and append the stage to HANDOFF.md. Older phase-1 preview notes below provide historical context.
+For Cocos level work, start with the [world rework plan](design/gameplay/world-rework/README.md) and [issue tracker](design/gameplay/world-rework/issues.json). Keep scenes distinct and avoid extended runs of empty traversal or repetitive jumping. Read the [WR-03 spatial review](design/gameplay/world-rework/review.md) and [latest route report](design/gameplay/world-rework/replay.md). C1-01 has a playable prototype. Other proposed mechanics, timing targets and version remain planning items. Check the live campaign before implementation. Update the relevant WR issue with evidence and append the stage to HANDOFF.md. Older phase-1 preview notes below provide historical context.
 
 ## Cocos native client
 
