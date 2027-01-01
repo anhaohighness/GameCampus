@@ -1,5 +1,9 @@
 # Working on Dancing Star
 
+## Current level design and open issues
+
+For Cocos level work, start with the [world rework plan](design/gameplay/world-rework/README.md) and [issue tracker](design/gameplay/world-rework/issues.json). Keep scenes distinct and avoid extended runs of empty traversal or repetitive jumping. The proposed mechanics, timing targets and version are planning items. Check the live campaign before implementation. Update the relevant WR issue with evidence and append the stage to HANDOFF.md. Older phase-1 preview notes below provide historical context.
+
 ## Cocos native client
 
 Use main for development and handoffs. Append each stage to HANDOFF.md on main and keep its own commit. Do not create a separate handoff branch. Run npm run check and npm run check:art in the full checkout. Use npm run build -- <platform> for native exports. For each release, update the README downloads and verification notes together with the versioned builds and record outstanding checks in HANDOFF.md. Keep packaged clients off main.

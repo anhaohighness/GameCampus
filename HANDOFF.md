@@ -321,3 +321,7 @@ Creator 3.8.7 Android 导出通过，索引包含新场景、57 张图片、34 �
 三端同用 Streaming.ts。启动从 57 张图、34 个音频降至 44 张图、18 个音频。按 PNG 尺寸乘 4 估算，初始纹理从 137.7 降至 72.9 MiB。未测设备内存或启动耗时。见 [资源指南](docs/assets.md)。
 
 Creator 3.8.7 Android 轻量导出通过。测试 APK 使用原生组件与同一调试签名，共 63204946 字节，SHA-256 为 76cc9a5159f3fede2b484d4bc411ba0aea09bda6f647eec67e575731fb03e480。签名与 ZIP、1-02 实包脚本两条回放、check、check:art、map、check:readme、iOS 脚本、ES2020 类型检查和 Android 导出脚本模拟通过。模拟验证全部 64 帧守卫动作、追逐、图鉴切换及退出。未完成真机、完整 Gradle 编译或发布。测试包与 v0.3.0.1 使用相同应用标识和版本号。
+
+## 关卡策划交接 · 世界重构提案
+
+以 151a8dc 为审查基线。已整理[逐关诊断与策划](design/gameplay/world-rework/README.md)及[仓库内 Issues](design/gameplay/world-rework/issues.json)，共 15 个关卡任务与 4 个跨关任务，初始状态均为 open。先核对 WR-01 三倍时长断言、WR-02 换层与探索入口、WR-03 重复场景，再试作 C1-01。玩家要求场景不得重复，避免长时间跑图和上下跳。数值与版本为提案。本阶段只归档策划，未更改游戏、测试门槛或发布包。
