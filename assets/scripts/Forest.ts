@@ -1,3 +1,4 @@
+import { bossSheets } from './Streaming'
 import { sheets, knightFrames, knightBase } from './Fauna'
 import { fitPanorama, worldExtent } from './Controls'
 import { screen, Node, Prefab, instantiate, Layers, UITransform, SpriteFrame, Sprite, Color, Label, Graphics, LabelOutline, UIOpacity, Rect, Size } from 'cc'
@@ -68,7 +69,38 @@ export function makePoses(atlas:SpriteFrame,boxes=frames){
         return f
     })
 }
+const bossBoxes=[
+    [[36,91,248,187],[342,47,265,231],[654,40,270,239],[955,33,288,246],[55,390,196,185],[352,370,225,206],[642,365,270,211],[952,354,286,222],[20,688,274,184],[331,672,278,199],[629,659,291,212],[954,677,288,198],[40,976,241,224],[337,977,259,217],[644,1016,270,182],[952,1054,283,143]],
+    [[41,123,242,144],[336,97,263,171],[642,76,271,191],[955,28,268,239],[48,403,228,165],[344,373,246,194],[626,370,287,198],[949,366,283,201],[26,700,259,176],[341,652,242,226],[602,690,315,183],[942,706,294,164],[31,985,256,211],[324,995,279,201],[641,1029,269,160],[963,1051,259,140]],
+    [[50,93,230,156],[343,71,249,187],[641,65,262,192],[941,50,282,210],[54,398,219,158],[361,378,219,179],[643,369,262,201],[953,350,273,232],[30,712,257,164],[340,685,247,190],[618,685,294,191],[953,703,270,170],[36,986,250,201],[343,1001,251,176],[645,1024,264,147],[952,1050,273,120]],
+    [[41,72,233,210],[345,39,246,243],[653,33,258,256],[956,13,277,280],[43,365,224,207],[339,345,255,243],[645,336,268,262],[957,325,281,276],[32,641,256,268],[329,645,267,259],[627,651,300,247],[952,660,294,233],[33,957,258,269],[337,969,264,258],[642,983,274,232],[962,1020,268,179]],
+]
 export class Forest {
+    private guardianRow=-1
+    private guardianFrames:SpriteFrame[]=[]
+    private clearGuardian(){
+        for(const frame of this.guardianFrames)frame.destroy()
+        this.guardianFrames=[]
+        this.guardianRow=-1
+    }
+    dispose(){
+        this.clearGuardian()
+        for(const frame of this.actions)frame.destroy()
+        for(const frame of this.poses)frame.destroy()
+        for(const frames of this.slices.values())for(const frame of frames)frame.destroy()
+    }
+    private action(index:number,pose:number){
+        if(index>=64)return this.actions[index-64]
+        const row=Math.floor(index/16)
+        if(row!==this.guardianRow){
+            const sheet=this.art.get(bossSheets[row])
+            if(!sheet)return this.poses[pose>=row*4&&pose<row*4+4?pose:row*4]
+            this.clearGuardian()
+            this.guardianFrames=makePoses(sheet,bossBoxes[row])
+            this.guardianRow=row
+        }
+        return this.guardianFrames[index%16]
+    }
     private actions:SpriteFrame[]
     private poses:SpriteFrame[]
     private slices=new Map<string,SpriteFrame[]>()
@@ -110,13 +142,7 @@ export class Forest {
             ]),
             ...makePoses(art.get('knights')!,knightFrames)
         ]
-        this.actions=[
-            ...makePoses(art.get('ashAct')!,[[36,91,248,187],[342,47,265,231],[654,40,270,239],[955,33,288,246],[55,390,196,185],[352,370,225,206],[642,365,270,211],[952,354,286,222],[20,688,274,184],[331,672,278,199],[629,659,291,212],[954,677,288,198],[40,976,241,224],[337,977,259,217],[644,1016,270,182],[952,1054,283,143]]),
-            ...makePoses(art.get('tideAct')!,[[41,123,242,144],[336,97,263,171],[642,76,271,191],[955,28,268,239],[48,403,228,165],[344,373,246,194],[626,370,287,198],[949,366,283,201],[26,700,259,176],[341,652,242,226],[602,690,315,183],[942,706,294,164],[31,985,256,211],[324,995,279,201],[641,1029,269,160],[963,1051,259,140]]),
-            ...makePoses(art.get('iceAct')!,[[50,93,230,156],[343,71,249,187],[641,65,262,192],[941,50,282,210],[54,398,219,158],[361,378,219,179],[643,369,262,201],[953,350,273,232],[30,712,257,164],[340,685,247,190],[618,685,294,191],[953,703,270,170],[36,986,250,201],[343,1001,251,176],[645,1024,264,147],[952,1050,273,120]]),
-            ...makePoses(art.get('moonAct')!,[[41,72,233,210],[345,39,246,243],[653,33,258,256],[956,13,277,280],[43,365,224,207],[339,345,255,243],[645,336,268,262],[957,325,281,276],[32,641,256,268],[329,645,267,259],[627,651,300,247],[952,660,294,233],[33,957,258,269],[337,969,264,258],[642,983,274,232],[962,1020,268,179]]),
-            ...makePoses(art.get('mothAct')!,[[33,76,254,194],[355,56,237,215],[653,26,250,222],[971,64,249,207],[44,363,231,216],[353,340,224,235],[659,385,241,190],[972,391,261,188],[48,639,214,247],[347,659,223,218],[650,682,260,203],[973,691,248,191],[33,966,239,232],[344,998,251,205],[649,977,264,226],[972,964,244,238]]),
-        ]
+        this.actions=makePoses(art.get('mothAct')!,[[33,76,254,194],[355,56,237,215],[653,26,250,222],[971,64,249,207],[44,363,231,216],[353,340,224,235],[659,385,241,190],[972,391,261,188],[48,639,214,247],[347,659,223,218],[650,682,260,203],[973,691,248,191],[33,966,239,232],[344,998,251,205],[649,977,264,226],[972,964,244,238]])
         art.set('knight4',this.poses[knightBase])
         art.set('knight8',this.poses[knightBase+6])
         this.poses.slice(16,26).forEach((frame,i)=>art.set('species'+i,frame))
@@ -178,6 +204,7 @@ export class Forest {
             for(const [a,n] of this.live)this.remove(a,n)
             this.stage=s
         }
+        if(this.guardianRow>=0&&!this.art.has(bossSheets[this.guardianRow]))this.clearGuardian()
         if(!s)return
         const c=s.cam
         const size=screen.windowSize,extent=worldExtent(size.width,size.height)
@@ -206,7 +233,8 @@ export class Forest {
             const ui=n.getComponent(UITransform)!
             if(a.kind==='image'){
                 const sp=n.getComponent(Sprite)!
-                const frame=a.actionFrame>=0?this.actions[a.actionFrame]:a.slice>=0?this.fragment(a.texture,a.slice):a.pose>=0?this.poses[a.pose]:this.art.get(a.texture)
+                const frame=a.actionFrame>=0?this.action(a.actionFrame,a.pose):a.slice>=0?this.fragment(a.texture,a.slice):a.pose>=0?this.poses[a.pose]:
+                    this.art.get(a.texture)||(a.texture.endsWith('_panorama')?this.art.get('forest'):undefined)
                 if(!frame){n.active=false;continue}
                 if(sp.spriteFrame!==frame){
                     sp.spriteFrame=frame

@@ -39,4 +39,5 @@ for (const [group,type] of Object.entries(groups)) {
   }
 }
 if (process.argv.includes('--compact')) assert.ok(webp > 0, 'Expected compact Android export')
+require('./android-streaming.cjs')
 console.log('OK Android scene, bundle paths, sprite frames and textures', {webp,png})

@@ -4,6 +4,8 @@ import { createJourney } from './Journey'
 import { node, label, tint, Forest } from './Forest'
 import { Interface } from './Interface'
 
+import { bossSheets, ResourceSlot, splitResources, stems } from './Streaming'
+
 const keys={
     [KeyCode.KEY_A]:'left',[KeyCode.ARROW_LEFT]:'left',[KeyCode.KEY_D]:'right',[KeyCode.ARROW_RIGHT]:'right',
     [KeyCode.KEY_W]:'north',[KeyCode.KEY_S]:'south',[KeyCode.ARROW_DOWN]:'south',
@@ -20,6 +22,21 @@ export class DancingStar extends Component {
     private clock=0
     private song:AudioSource
     private fx:AudioSource
+    private panorama:ResourceSlot<SpriteFrame>
+    private sunrise:ResourceSlot<SpriteFrame>
+    private portrait:ResourceSlot<SpriteFrame>
+    private guardian:ResourceSlot<SpriteFrame>
+    private score:ResourceSlot<AudioClip>
+    private disposed=false
+    private selectResources(){
+        const {level,menu}=this.j
+        const boss=level?.bird||level?.stag
+        this.panorama.select(level?.c.bg)
+        this.sunrise.select(level?.stag?'dawn':'')
+        this.portrait.select(menu?.portrait)
+        this.guardian.select(level?.passage?.beast?'ashAct':bossSheets[boss?.row])
+        this.score.select(boss?.score)
+    }
     private clips=new Map<string,AudioClip>()
     // All four sources have identical sample counts. The two bands of each
     // variation start together and stay running through health changes.
@@ -31,7 +48,7 @@ export class DancingStar extends Component {
     private beatDelay=0
     private underPressure=false
     private stopBattle(){
-        for(const source of this.band)source.stop()
+        for(const source of this.band){source.stop();source.clip=null}
         this.battle=null
         this.pausedBand=false
         this.beatDelay=0
@@ -45,7 +62,7 @@ export class DancingStar extends Component {
             if(this.battle)this.stopBattle()
         }
         if(live&&!this.battle){
-            const parts=['00','01','10','11'].map(s=>this.clips.get('score'+a.score+s))
+            const parts=stems.map(s=>this.clips.get('score'+a.score+s))
             if(parts.every(Boolean)){
                 this.song.stop();this.current=-1
                 this.battle=a;this.blend=0;this.intensity=0
@@ -141,11 +158,24 @@ export class DancingStar extends Component {
             resources.loadDir('fonts',TTFFont,(error,fonts)=>{
             if(error){loading.string=error.message;return}
             const faces=new Map(fonts.map(f=>[f.name,f] as const))
-            resources.loadDir('art',SpriteFrame,(err,frames)=>{
+            if(this.disposed)return
+            const images=splitResources(resources.getDirWithPath('art',SpriteFrame).map(info=>info.path))
+            const sounds=splitResources(resources.getDirWithPath('audio',AudioClip).map(info=>info.path))
+            resources.load(images.common,SpriteFrame,(err,frames)=>{
+                if(this.disposed)return
                 if(err){loading.string=err.message;console.error(err);return}
                 const art=new Map<string,SpriteFrame>()
                 for(const frame of frames)art.set(frame.name,frame)
-                if(['ash','tide','ice','moon','moth'].some(k=>!art.has(k+'Act'))||[0,1,2,3].some(i=>!art.has('doorFrame'+i)||!art.has('doorLeaf'+i))||!art.has('knights')||!art.has('heroMoves')||!art.has('blade')||!art.has('fauna')||!art.has('crittersA')||!art.has('crittersB')||!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
+                if(!art.has('mothAct')||[0,1,2,3].some(i=>!art.has('doorFrame'+i)||!art.has('doorLeaf'+i))||!art.has('knights')||!art.has('heroMoves')||!art.has('blade')||!art.has('fauna')||!art.has('crittersA')||!art.has('crittersB')||!art.has('guardians')||!art.has('m0')||!art.has('forest')){loading.string='Missing art';return}
+                const frameSlot=()=>new ResourceSlot(art,images.deferred,
+                    (paths,done)=>resources.load(paths,SpriteFrame,done))
+                this.panorama=frameSlot()
+                this.sunrise=frameSlot()
+                this.portrait=frameSlot()
+                this.guardian=frameSlot()
+                this.score=new ResourceSlot(this.clips,sounds.deferred,
+                    (paths,done)=>resources.load(paths,AudioClip,done),
+                    name=>stems.map(s=>'score'+name+s))
                 this.song=node(this.node,'Score').addComponent(AudioSource)
                 this.fx=node(this.node,'Effects').addComponent(AudioSource)
                 this.song.loop=true;this.song.playOnAwake=false
@@ -167,7 +197,8 @@ export class DancingStar extends Component {
                         if(clip)this.fx.playOneShot(clip,this.j.data.volume*.46)
                     }
                 },doc.json,routes.json)
-                resources.loadDir('audio',AudioClip,(err,list)=>{
+                resources.load(sounds.common,AudioClip,(err,list)=>{
+                    if(this.disposed)return
                     if(err){console.warn(err);return}
                     for(const a of list)this.clips.set(a.name,a)
                 })
@@ -225,7 +256,17 @@ export class DancingStar extends Component {
         game[op](Game.EVENT_HIDE,this.hide,this)
         game[op](Game.EVENT_SHOW,this.show,this)
     }
-    onDestroy(){this.motion(false);if(!this.quitting)this.bind(false)}
+    onDestroy(){
+        this.disposed=true
+        this.motion(false)
+        if(!this.quitting)this.bind(false)
+        this.forest?.dispose()
+        this.panorama?.close()
+        this.sunrise?.close()
+        this.portrait?.close()
+        this.guardian?.close()
+        this.score?.close()
+    }
     private hide(){this.motion(false);this.hidden=true;this.downKeys.clear();this.prevPad={};this.reset();this.j.pause();this.j.save();this.song.pause();if(this.battle){this.pausedBand=true;for(const src of this.band)src.pause()}}
     private show(){this.hidden=false;this.current=-1}
     private reset(){
@@ -353,6 +394,7 @@ export class DancingStar extends Component {
         }
         this.clock+=Math.min(dt,.1)
         while(this.clock>=1/60){j.step();this.clock-=1/60}
+        this.selectResources()
         this.forest.draw(j.level?.area||j.level?.passage||j.level,j.data,this.leanCamera(dt))
         this.panel.draw(j,dt)
         this.mixScore(dt)

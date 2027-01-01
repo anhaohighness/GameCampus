@@ -1,5 +1,5 @@
 import { coverScale, spatialNext, stickOrigin, touchLayout } from './Controls'
-import { screen, view, Node, Graphics, Label, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
+import { screen, view, Node, Graphics, Label, Sprite, TTFFont, SpriteFrame, UITransform, UIOpacity } from 'cc'
 import { bladeStatus, canDash, travelBadges, travelGifts } from './Stage'
 import { node,label,tint,sprite } from './Forest'
 type Hit={x:number,y:number,w:number,h:number,action:()=>void,title:string}
@@ -7,6 +7,7 @@ const gold=0xffdf99,cream=0xfff4d8,mint=0x97f3dd,navy=0x06182c
 export class Interface {
     private base:Node
     private titleForest:Node
+    private portrait:Sprite|null=null
     private backdrop:Node
     private cover=0
     private layer:Node
@@ -192,6 +193,7 @@ export class Interface {
         this.text(this.layer,m.body,640,566,965,41,19,cream)
     }
     private pages(j:any){
+        this.portrait=null
         for(const n of [...this.layer.children]){n.removeFromParent();n.destroy()}
         this.focus.clear()
         this.hits=[];this.cursor=0;this.reveal=0
@@ -258,7 +260,7 @@ export class Interface {
                 this.text(this.layer,m.body,640,m.details?518:540,990,45,21,cream)
                 if(m.details)this.text(this.layer,m.details,640,560,990,36,19,mint)
             }else if(m.portrait){
-                this.pic(this.layer,m.portrait,640,351,640,360)
+                this.portrait=this.pic(this.layer,'veil',640,351,640,360).getComponent(Sprite)
                 this.text(this.layer,m.body,640,561,970,49,21)
             }else{
                 const tall=m.buttons.length>4
@@ -465,6 +467,11 @@ export class Interface {
         const changed=this.last!==(j.menu||j.state)||this.lastLang!==j.en
         if(changed){
             this.last=j.menu||j.state;this.lastLang=j.en;this.pages(j)
+        }
+        // Swap only the illustration. Rebuilding the page would reset keyboard focus.
+        if(this.portrait){
+            const frame=this.art.get(j.menu.portrait)||this.art.get('veil')!
+            if(this.portrait.spriteFrame!==frame)this.portrait.spriteFrame=frame
         }
         // Keep the veil stationary while the title and buttons slide in.
         this.backdrop.active=!!j.menu

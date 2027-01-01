@@ -11,7 +11,7 @@
     "build": "node tools/build.cjs",
     "check:android": "node tests/android-assets.cjs",
     "check:resources": "node tests/resources.cjs",
-    "test": "node tests/resources.cjs && node tests/geometry.cjs && node tests/native.cjs",
+    "test": "node tests/resources.cjs && node tests/streaming.cjs && node tests/geometry.cjs && node tests/native.cjs",
     "map": "node tools/routes.cjs",
     "readme": "node tools/readme/release.cjs",
     "check:readme": "node tools/readme/release.cjs --check",

@@ -315,3 +315,9 @@ Creator 3.8.7 Android 导出通过，索引包含新场景、57 张图片、34 �
 新增可选 android --compact，使用 Creator 3.8.7 导出的资源副本。10 张背景和插画使用 WebP Q92，47 张图像无损，源 PNG 均保留。get_disto 含透明通道比对通过，10 张有损图 PSNR 41.58～47.03 dB。两次导出的轻量数据逐文件一致。npm run build -- android --export-only --compact 和 npm run check:android -- --compact 通过。详细命令见 NATIVE.md。
 
 本地验证 APK 沿用 v0.3.0.1 原生库、DEX 和清单，装入新数据，对 JS、JSON、TTF 另做 ZIP 压缩，使用同一调试签名。103177753 → 63204946 字节，SHA-256 为 fcdeeff9b50500e04e7b7210045bfff9f598f8be73b0ba8eac771ea54bd6f960。APK 签名 v2/v3、证书一致性、对齐、ZIP 完整性、资源索引、音频与字体内容、1-02 两条脚本回放通过。测试包保留原应用 ID 和版本。未验证完整 Gradle 编译或 Android 真机的首次启动、透明边缘和性能。未发布新版本，GitHub 下载维持原包。
+
+## 0.3.0.1 后续 · 分批加载与资源释放
+
+三端同用 Streaming.ts。启动从 57 张图、34 个音频降至 44 张图、18 个音频。按 PNG 尺寸乘 4 估算，初始纹理从 137.7 降至 72.9 MiB。未测设备内存或启动耗时。见 [资源指南](docs/assets.md)。
+
+Creator 3.8.7 Android 轻量导出通过。测试 APK 使用原生组件与同一调试签名，共 63204946 字节，SHA-256 为 76cc9a5159f3fede2b484d4bc411ba0aea09bda6f647eec67e575731fb03e480。签名与 ZIP、1-02 实包脚本两条回放、check、check:art、map、check:readme、iOS 脚本、ES2020 类型检查和 Android 导出脚本模拟通过。模拟验证全部 64 帧守卫动作、追逐、图鉴切换及退出。未完成真机、完整 Gradle 编译或发布。测试包与 v0.3.0.1 使用相同应用标识和版本号。
