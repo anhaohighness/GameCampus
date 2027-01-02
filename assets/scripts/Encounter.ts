@@ -325,6 +325,19 @@ export function createEncounter(s,h){
    // Pillar fractures foreshadow the sinking spans. The central block
    // [217,449] remains fixed throughout both transitions.
    const collapse=h.data.reduced?(a.tier?1:0):two?shift:rage?1:0
+   // Descend through the broken nave into the reflected sky. Keep the
+   // camera and collision coordinates stable during the transition.
+   if(collapse>0){
+    const horizon=925-501*collapse
+    back.fillStyle(0x121830,.75*collapse).fillRect(0,0,2195,720)
+    back.fillStyle(0x317398,.65).fillRect(0,horizon,2195,Math.max(0,755-horizon))
+    back.fillStyle(0xffe6bb,.82).fillCircle(560,horizon-183,86)
+    for(let i=0;i<14;i++){
+     const y=horizon+8+i*13
+     const half=72-i*3,dx=h.data.reduced?0:14*Math.sin(a.age*2+i)
+     back.lineStyle(5,0xffedb7,.7-i*.04).lineBetween(560-half+dx,y,560+half+dx,y)
+    }
+   }
    for(const x of [103,584,1230,1518]){
     const top=98+collapse*(x<600?237:286)
     back.fillStyle(0x222342,.82).fillRect(x-43,top,86,608-top)
@@ -338,7 +351,7 @@ export function createEncounter(s,h){
     line(217,545,449,545,cyan,6)
    }
    for(let i=0;i<2;i++)move(i,487-78*lift,lift>.04)
-   for(const i of [2,4,5])move(i,547+29*lift)
+   for(const i of [2,4,5])move(i,547+29*lift+36*Math.sin(Math.PI*shift)*Number(two&&!h.data.reduced))
    move(wings,487-93*lift,lift>.04);move(wings+1,510-167*lift,lift>.04)
    if(two)for(const x of [124,548,1240,1510]){
     ring(x,304,19,cyan)

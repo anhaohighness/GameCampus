@@ -345,3 +345,13 @@ WR-01 改用必经交互与实际换层覆盖，时长仅作诊断。此前几�
 通过 npm run check、check:art、map、node tests/native.cjs --route-report、ES2020 类型检查、五项 iOS 脚本测试、Creator 3.8.7 Android --export-only --compact 与 check:android -- --compact。检查了 40 处旧灯与回访票、174 处现灯、1-02 触屏输入模拟、1-03 回访、四个起跳位置、两结局。终战守月者存活 4902 帧，两条路线全关计 8331 / 8328 帧。统计仅为脚本诊断，见 [回放](design/gameplay/world-rework/replay.md)。
 
 未做真机、真人首次试玩、完整 Gradle、Windows 与 iOS 原生构建或发布。沿用原工程名称、应用 ID、存档与版本。下轮先在设备复核金结遮挡和退水出口识别，确认广场掩体需求、月桥预警与真机内存，再推进折枝谷的牵丝教学。四关仍共用原章节远景，独立下坠场景未制作。详见 [第二轮评审](design/gameplay/world-rework/review.md)。
+
+## WR-03 第三轮 · 补齐其余 11 关与旧存档回归
+
+基于 main 的 930acbd。主路平台从第二轮 781 个减至 388 个。镜湖改为四组双向水镜，白枝塔改用楼层灯和电梯，仅沉钟滩保留三音。主路双星印回环已撤，终章月庭两翼仍各有一枚星印。折枝谷保留必经牵丝与双径。雨刻廊屋顶引雷，萤火渡和暗河可以操舟，灰羽庭涨退潮抬升两侧浮台，眠根深处可拨丝震晕守卫。三段记忆移除战斗和独立换层。月蚀前庭断柱可以挡弹，月鹿战在原场地切换到月海倒影。
+
+原来 13 处未触发的入口已在[入口核查](design/gameplay/world-rework/review.md#第三轮入口核查)列出。含记忆路线有 11 段独立换层，7 段由探索区接替，25 段供练习与旧档。验证 180 个旧灯位及回访票、174 个当前灯位、43 段练习和中途恢复、6 处秘境、4 场守关战与 2 个结局。浮台退潮时穿过下层固定台，主动跳离后恢复常规碰撞。旧镜湖下层存档自动补齐冰桥。
+
+通过 npm run check、npm run check:art、npm run map、node tests/native.cjs --route-report、ES2020 类型检查、5 项 iOS 脚本测试、Creator Android --export-only --compact 与 npm run check:android -- --compact。导出 57 张 WebP。请对照[回放](design/gameplay/world-rework/replay.md)与[台账](design/gameplay/world-rework/issues.json)继续试玩。
+
+未发布或改动名称、版本、应用 ID 和存档键。未打包 APK、Windows 或 iOS 客户端。真机触控、内存、帧率和首次试玩待验。优先复核悬日栈道与萤火渡开场选线、镜湖冰桥、灰羽庭升降和月桥预警。仍复用 4 张章节远景，移动锚点、完整摇篮投影和独立下坠场景尚未实现。

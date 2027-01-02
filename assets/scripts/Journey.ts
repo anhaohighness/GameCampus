@@ -1227,7 +1227,12 @@ function creatures(s,t,dt){
    }else if(first&&!k&&!s.z)s.tip(pulseKey()+tr(' 轻按两斩，或蓄至金色一击击倒',' · Tap twice up close or hold until gold.'),2700)
   }
   const damage=()=>{if(!(s.dashing>0||s.attached))hurt(s,m.power)}
-  const contact=stepEnemy(m,b,g,t,dt,damage)
+  const contact=stepEnemy(m,b,g,t,dt,damage,s.cover?shot=>{
+   const shield=s.cover.find(q=>Math.abs(shot.x-q.x)<28&&shot.y>=q.y-q.height&&shot.y<=q.y)
+   if(!shield)return false
+   burst(s,shot.x,shot.y,4,0x8cdcf7)
+   return true
+  }:undefined)
   const distance=Math.hypot(m.px-x,m.py-y)
   if(!m.touchLock&&distance<46*m.size&&(s.dashing>0||b.velocity.y>50&&y<m.py-12)){
    m.touchLock=.38
@@ -1997,6 +2002,12 @@ function buildCourt(s){
    for(let j=0;j<3;j++)g.fillStyle(0xe4b06d,.5).fillRoundedRect(x+42+j*106,y+32,28,66,14)
   }
   for(const [x,y] of [[plaza,201],[plaza+286,346],[hall-746,306],[hall-348,160]])pillar(x,y,126)
+  // Broken columns intercept projectiles but leave a walkable lane behind.
+  s.cover=[12,17].map(i=>{
+   const l=s.c.path[i]
+   return {x:l.x+93,y:l.y,height:90}
+  })
+  s.shelter=s.add.graphics().setDepth(5)
   for(let x=hall;x<s.c.width;x+=780){
    pillar(x,130,94)
    g.lineStyle(24,0x353555,.82).lineBetween(x,216,x+390,42).lineBetween(x+390,42,x+780,216)
@@ -2023,6 +2034,15 @@ function scenery(s,dt,t){
  if(s.eclipse){
   const phase=clamp(x/s.c.width,0,1)
   const dark=Math.sin(Math.PI*phase)
+  s.shelter.clear()
+  for(const q of s.cover){
+   q.height=94+dark*69
+   const h=q.y-q.height
+   s.shelter.fillStyle(0x282d4e,.96).fillRect(q.x-23,h,46,q.height)
+    .fillStyle(0x636783).fillTriangle(q.x-23,h,q.x+23,h,q.x-13,h-22)
+    .lineStyle(4,0x91efd8).lineBetween(q.x-23,h,q.x-23,q.y)
+    .lineStyle(2,0x8ca6c3).lineBetween(q.x-15,h+34,q.x+6,h+13).lineBetween(q.x+6,h+13,q.x+3,h)
+  }
   s.eclipse.clear().fillStyle(0x0c1032,.42*dark).fillRect(0,0,1280,720)
    .fillStyle(0xffdfb0,.82).fillCircle(938,207,86)
    .fillStyle(0x181936,.98).fillCircle(938+178*(2*phase-1),207,84)
@@ -2455,7 +2475,15 @@ move(dt,t){
    if(this.flying>0)b.setVelocityY(held.jump?-285:87)
   }
   devices(this,dt,t)
-  if(b.bottom>746)this.revive()
+  if(b.bottom>746){
+   if(sidePaths[this.c.stageID]){
+    // A fall in a memory is a rewind, never a death or an assist trigger.
+    this.resetAtLamp()
+    this.tip(tr('回到记忆中的灯旁','Back at the memory lamp'))
+    return
+   }
+   this.revive()
+  }
   this.interact(t)
  }
  interact(t){

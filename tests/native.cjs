@@ -100,6 +100,13 @@ function roomControls(game,tick){
  const dx=()=>b.center.x
  function go(i){
   const p=s.area,a=p.tiles[p.run.at],d=p.tiles[i]
+  if(p.mirrors&&a.role==='mirror'&&!p.ctx.record.broken){
+   for(let j=0;j<2;j++){
+    tick();tick(0,false,true)
+    for(let n=0;n<58;n++)tick()
+   }
+   assert(p.ctx.record.broken&&p.run.at===a.i)
+  }
   const sign=Math.sign(d.cx-a.cx),edge=a.cx+sign*(a.w/2-23)
   for(let n=0;n<100&&sign*(edge-dx())>0;n++)tick(sign)
   if(a.role==='switch'){tick(0,false,true);tick()}
@@ -183,7 +190,7 @@ async function checkFauna(){
  console.log('OK 15 staggered pairs, 6 ranks and 4 distinct boss rhythms')
  const classes=new Set(),allKinds=new Set()
  for(const c of Object.values(routes)){
-  assert(c.explore.foes.length>0)
+  assert.equal(c.explore.foes.length===0,c.index>=14,'memories stay peaceful')
   for(const [i,k,rank='normal'] of c.explore.foes){
    const [x,y,w,role]=c.explore.tiles[i]
    assert(!role&&!c.explore.lift.includes(i))
@@ -444,6 +451,17 @@ async function run(){
  {
   const {readProgress}=await import(moduleURL(compile('Progress')))
   const previous={
+   'C1-03':[2,6,10,11,18,25,31,38,45,47,54,61,67,73],
+   'C1-04':[0,2,4,6,13,19,21,28,35,42,49,55],
+   'C2-01':[2,6,8,15,22,29,35,41,43,50,57,64],
+   'C2-02':[2,7,9,10,16,22,29,31,38,44,50,57,64,71],
+   'C2-03':[4,6,7,14,21,27,34,36,43,50,57,63,69],
+   'C2-04':[1,4,7,8,15,21,23,30,37,44,50,57,64,71],
+   'C3-01':[1,3,4,7,14,20,27,33,35,42,48,55,62],
+   'C3-02':[2,7,9,11,17,24,31,33,40,46,52,59,66,72],
+   'M1':[5,7,14,16,23,30,36],
+   'M2':[3,6,13,19,26,28,35,42],
+   'M3':[1,4,11,17,19,26,32,39],
    'C1-02':[2,8,12,18,25,31,33,40,47,53,60,67],
    'C3-03':[0,2,4,6,8,11,17,24,31,38,40,47,54,60,66,73,80],
    'C3-04':[2,3,5,12,19,25,31,37,44,51,58]
@@ -464,7 +482,7 @@ async function run(){
     assert.deepEqual(load(restored).returnSave,restored.returnSave)
    }
   }
-  console.log('OK 40 previous lamps and return tickets including active passages')
+  console.log('OK previous lamps and return tickets including active passages',Object.values(previous).flat().length)
  }
  // Resume in the belfry with two old keys. Seek the last note, return to
  // the same tile and take the drained shortcut without crossing a passage.
@@ -1019,59 +1037,117 @@ async function run(){
   assert(!game.data.returnSave)
   console.log('OK C1-03 lower shortcut restores the original trail')
  }
- // Each island dispatches to the real guard, ring, perch or wind on the trail.
- for(const path of [[1],[1,2],[3],[3,4]]){
-  const id='C2-03',c=routes[id]
-  mem.set(saveKey,JSON.stringify({stage:id,lantern:c.checkpoints[2],cleared:Object.keys(routes),active:0,feather:true,visit:{id,at:0,keys:[]}}))
+ // Every mirror has a safe destination, a way back and a stable saved pose.
+ for(const [from,to] of [[1,11],[2,8],[3,10],[4,6]]){
+  const id='C2-03',c=routes[id],old=['guard-18','swing-22']
+  mem.set(saveKey,JSON.stringify({stage:id,lantern:c.checkpoints[2],cleared:Object.keys(routes),active:0,
+   melodies:{[id]:old},visit:{id,at:from,keys:[]}}))
   const game=createJourney(host,story,routes)
   game.start()
-  const s=game.level
-  const tick=(x=0,j=false,f=false)=>{
+  const a=game.level.area
+  assert(!game.level.melody&&!a.tiles[10].enabled&&!a.tiles[11].enabled)
+  const step=(pulse=false)=>{
    if(game.menu?.kind==='story')game.menu.cancel()
-   game.key('right',x>0);game.key('left',x<0);game.key('jump',j);game.key('pulse',f);game.step()
+   game.key('pulse',pulse);game.step()
   }
-  for(let i=0;i<32;i++)tick()
-  path.forEach(roomControls(game,tick).go)
-  tick();tick(0,false,true)
-  assert(!s.area&&s.hunt===s.melody.notes[path.at(-1)-1])
-  assert(s.cp<s.hunt.i)
-  game.pause();game.menu.buttons[2][1]()
-  assert(s.area&&!s.hunt&&s.area.run.at===path.at(-1))
-  tick();tick(0,false,true)
-  const note=s.hunt,b=s.b,x=()=>b.center.x
-  const go=(d=0,j=false,f=false)=>tick(d*s.axis,j,f)
-  const walk=pt=>{
-   const sign=Math.sign(pt-x())
-   for(let n=0;n<130&&!s.area&&sign*(pt-x())>0;n++)go(sign)
+  for(let i=0;i<8;i++)step()
+  for(const target of [to,from]){
+   step(true)
+   for(let i=0;i<58;i++)step()
+   assert.equal(a.run.at,target)
+   assert(a.tiles[10].enabled&&a.tiles[11].enabled)
+   const copy=createJourney(host,story,routes)
+   copy.start()
+   assert.equal(copy.level.area.run.at,target)
+   assert.deepEqual(copy.data.melodies[id],old)
   }
-  go()
-  for(let i=s.cp;i<note.i&&!s.area;i++){
-   const a=s.c.path[i],d=s.c.path[i+1],sign=Math.sign(d.x-a.x)
-   walk(a.x+(sign>0?a.w-23:23))
-   const pt=d.x+(sign>0?72:d.w-72),double=a.y-d.y>131||Math.abs(pt-x())>262-(a.y-d.y)*.46
-   for(let n=0;n<210&&!s.area;n++){
-    go(sign*(pt-x())>30?sign:0,note.kind==='wind'&&i+1===note.i||n<13||double&&n>=22&&n<35)
-    if(n>5&&b.blocked.down)break
-   }
-  }
-  if(note.kind==='perch'){go(0,false,true)}
-  if(note.kind==='swing'){
-   walk(s.rings.find(a=>a.i===note.i).x-290)
-   game.key('hook',true)
-   for(let n=0;n<90&&!s.area;n++)go(1)
-   game.key('hook',false)
-  }
-  if(note.kind==='guard'){
-   const foe=s.pack.find(a=>a.i===note.i)
-   for(let n=0;n<320&&!s.area;n++){
-    const d=foe.px-x(),dir=Math.abs(d)>149||Math.sign(d)!==s.face?Math.sign(d):0
-    go(dir,false,!s.rest&&(s.casting?!s.chargeReady||Math.abs(d)>178:!game.keys.pulse))
-   }
-  }
-  assert(s.area&&note.lit&&!s.hunt&&s.area.run.at===path.at(-1),'failed return '+note.kind+' '+x()+','+b.bottom)
-  assert(createJourney(host,story,routes).data.melodies[id].includes(note.key))
  }
- console.log('OK four island departures and safe returns')
+ console.log('OK four mirror pairs, ice bridges and legacy note saves')
+ // Exercise each new fork with stick movement and the regular interaction key.
+ function enterFork(id,at){
+  const c=routes[id],p=c.explore
+  const lantern=c.checkpoints[c.steps.slice(0,p.start).filter(a=>a[3]==='lamp').length]
+  mem.clear()
+  mem.set(saveKey,JSON.stringify({stage:id,lantern,cleared:Object.keys(routes),active:0,visit:{id,at,keys:[]}}))
+  const game=createJourney({...host,touch:true},story,routes)
+  game.start()
+  const s=game.level
+  const tick=(n,dir=0,pulse=false)=>{
+   for(let i=0;i<n;i++){
+    if(game.menu?.kind==='story')game.menu.cancel()
+    game.joystick(dir,0);game.key('pulse',pulse);game.step()
+   }
+  }
+  tick(4)
+  return {game,s,a:s.area,tick}
+ }
+ for(const [id,dock] of [['C2-01',5],['M3',6]]){
+  for(const dir of [-1,1]){
+   const {a,tick,s}=enterFork(id,dock)
+   tick(1,0,true);tick(20,dir)
+   assert(a.riding?.boat)
+   const reload=createJourney(host,story,routes)
+   reload.start()
+   assert.equal(reload.level.area.run.at,dock)
+   s.revive(true)
+   assert(!a.riding&&s.b.center.x===a.tiles[dock].cx)
+   tick(2);tick(1,0,true);tick(57,dir);tick(60)
+   assert(!a.riding)
+   assert.equal(a.run.at,dock+(dir<0?2:3))
+  }
+ }
+ for(const at of [1,9]){
+  const {game,a,s,tick}=enterFork('C2-02',at)
+  const h=a.tiles[at].y
+  tick(1,0,true);tick(110)
+  assert.equal(s.b.support?.i,at)
+  assert.equal(s.b.bottom,h-334)
+  const reload=createJourney(host,story,routes)
+  reload.start()
+  assert.equal(reload.level.area.run.at,at)
+  assert.equal(reload.level.b.bottom,h)
+  tick(1,0,true);tick(110)
+  assert.equal(s.b.bottom,h)
+  tick(1,0,true);tick(110);tick(1,0,true);tick(10)
+  game.key('jump',true);tick(3)
+  assert(!s.b.support&&s.b.velocity.y<0)
+  game.key('jump',false)
+ }
+ {
+  mem.set(saveKey,JSON.stringify({stage:'C3-03',lantern:'trail-C3-03-6',cleared:Object.keys(routes),active:0}))
+  const game=createJourney(host,story,routes)
+  game.start()
+  while(game.menu?.kind==='story')game.menu.cancel()
+  const s=game.level
+  for(const [i,q] of s.cover.entries()){
+   s.b.reset(q.x-60,q.y-24)
+   const guard=s.pack.find(m=>m.i===[12,17][i])
+   guard.bolts=[35,300].map(h=>({x:q.x+3,y:q.y-h,vx:-180,vy:0,life:1}))
+   game.step()
+   assert.deepEqual(guard.bolts.map(p=>p.y),[q.y-300])
+  }
+ }
+ {
+  const {a,tick}=enterFork('C2-04',1)
+  tick(1,0,true);tick(22)
+  assert(a.ripple)
+  tick(12)
+  const guard=a.enemies.find(m=>m.i===2)
+  assert(guard.phase==='hurt'&&guard.timer>2)
+ }
+ {
+  const {a,tick}=enterFork('C1-04',2)
+  tick(1,0,true);tick(2)
+  assert(a.ctx.record.broken)
+  assert(createJourney(host,story,routes).data.explored['C1-04'].broken)
+ }
+ for(const id of ['M1','M2','M3']){
+  const {s,a,tick}=enterFork(id,1)
+  assert(!a.enemies.length&&!s.pack.length&&!s.loops.length)
+  s.b.reset(5,a.height+50);tick(2)
+  assert(s.b.support===a.tiles[1]&&!s.dying&&!s.falls)
+ }
+ console.log('OK boat steering and return, tidal ride, silk stun, roof switch, memory rewinds')
  for(const [id,c] of Object.entries(routes)){
   const plan=c.explore
   if(!plan.cell)continue
@@ -1178,6 +1254,9 @@ async function run(){
    const mid=createJourney(host,story,routes)
    mid.start()
    const s=mid.level
+   assert.equal(s.passage.index,2)
+   assert.equal(s.b.bottom,t.path[2][1])
+   s.b.reset(45,2000);s.revive(true)
    assert.equal(s.passage.index,2)
    assert.equal(s.b.bottom,t.path[2][1])
    if(id==='C1-01'&&t.kind==='rise'){
@@ -1322,7 +1401,7 @@ async function run(){
   mem.clear()
   const game=createJourney(host,story,routes),{data}=game
   game.start()
-  let frames=0,keeperFrames=0
+  let frames=0,keeperFrames=0,skyAir=0,skyTotal=0
   const shock=new Set(),departed=new Set(),acts=new Set(),roars=new Set()
   host.roar=row=>roars.add(row)
   const summaries=[]
@@ -1335,6 +1414,10 @@ async function run(){
    journeyAudit?.frame(game.level,game.state==='play')
    const lv=game.level,boss=lv?.bird||lv?.stag
    if(lv?.stag?.life&&game.state==='play')keeperFrames++
+   if(lv?.c.stageID==='C3-01'&&game.state==='play'&&!lv.openingDoor&&!lv.leaving){
+    skyTotal++
+    if(!lv.b.support)skyAir++
+   }
    if(boss?.departure)departed.add(boss.row)
    if(boss?.life){
     if(lv.stag&&boss.phase==='shift'){
@@ -1628,6 +1711,7 @@ async function run(){
     assert(keeperFrames>frames/2,'longer approach than keeper encounter')
     console.log('Keeper frames / stage',keeperFrames,frames)
    }
+   if(id==='C3-01')console.log('Skyway airborne frames / play',skyAir,skyTotal)
    summaries.push(journeyAudit.finish())
    console.log(r.join(' '),frames)
    if(z<14){

@@ -35,7 +35,153 @@ export class Explore extends Stage {
         }
         if(!this.tiles[run.at])run.at=0
         if(plan.bellTower)this.buildBelfry()
+        if(plan.theme==='mirror'){
+            // A legacy save below the lake must never reload on a missing bridge.
+            if(run.at>=5||ctx.record.open)ctx.record.broken=true
+            this.mirrors=new Map<number,number>()
+            for(const [a,b] of [[1,11],[2,8],[3,10],[4,6]]){
+                this.mirrors.set(a,b);this.mirrors.set(b,a)
+            }
+            this.syncIce()
+        }
+        if(plan.theme==='tide'){
+            this.tidePads=[this.tiles[1],this.tiles[9]]
+            this.surge=0;this.high=false
+        }
+        if(plan.theme)this.buildLandmark()
         this.reset()
+    }
+    // Ink lives on this room's Stage and is released with its platforms.
+    buildLandmark(){
+        const g=this.add.graphics().setDepth(1),p=this.plan,w=this.width,h=this.height
+        const brass=0xc7955d,moss=0x26595a,night=0x12172f,ice=0x98f3ff
+        const beam=(x,y,a,b,size,col)=>g.lineStyle(size,col,.84).lineBetween(x,y,a,b)
+        const post=(x,y,width)=>g.fillStyle(night,.8).fillRect(x-width/2,y,width,h-y)
+        switch(p.theme){
+        case 'ravine':
+            for(const x of [465,1280,1920]){
+                beam(x,0,x-211,533,30,0x522b34)
+                beam(x-220,550,x+128,736,23,moss)
+                beam(x-220,550,x-40,928,13,brass)
+            }
+            break
+        case 'temple':
+            for(const x of [550,1020,1490])post(x,415,58)
+            beam(335,470,1020,240,26,night);beam(1020,240,1620,470,26,night)
+            for(let i=0;i<12;i++)beam(455+i*96,440,423+i*96,574,2,ice)
+            break
+        case 'ferry':
+            g.fillStyle(0x063445,.76).fillRect(0,554,w,h)
+            for(const x of [350,520,900,1080,1245])post(x,540,23)
+            for(let i=0;i<19;i++)g.fillStyle(0xe9ff8b,.8).fillCircle(182+i*76,480+58*Math.sin(i*2),4)
+            break
+        case 'tide':
+            for(const x of [450,986]){
+                post(x,205,54)
+                for(let i=0;i<12;i++)beam(x-26,245+i*72,x+5,245+i*72,4,brass)
+            }
+            this.pool=this.add.graphics().setDepth(2)
+            break
+        case 'mirror':
+            g.fillStyle(0x0d3455,.76).fillRect(0,549,w,h-549)
+            beam(0,549,w,549,5,ice)
+            for(let j=0;j<3;j++)g.lineStyle(4,ice,.49).strokeEllipse(915,551,420+j*90,97+j*21)
+            for(const i of [1,2,3,4]){
+                const a=this.tiles[i],b=this.tiles[this.mirrors.get(i)]
+                g.lineStyle(2,ice,.34).lineBetween(a.cx,a.y,b.cx,b.y)
+            }
+            break
+        case 'web':
+            for(let i=0;i<10;i++){
+                const a=i*Math.PI/5
+                g.lineStyle(2,ice,.45).lineBetween(795,367,795+780*Math.cos(a),367+640*Math.sin(a))
+            }
+            for(let i=1;i<=5;i++)g.lineStyle(3,ice,.29).strokeEllipse(795,367,190*i,141*i)
+            break
+        case 'cloud':
+            for(const [x,y] of [[230,585],[476,530],[968,426],[1720,235]]){
+                g.fillStyle(0xd6d1f8,.28).fillEllipse(x,y,500,112)
+                g.fillStyle(0xafaee4,.35).fillEllipse(x+94,y-34,205,105)
+            }
+            break
+        case 'spire':
+            for(const x of [686,914])post(x,0,78)
+            for(const i of p.floors){
+                const y=this.tiles[i].y
+                beam(390,y+53,1210,y+53,12,brass)
+                for(const side of [-1,1])beam(800+side*122,y,800+side*362,y-160,16,0xb7cce6)
+            }
+            break
+        case 'cradle':
+            g.fillStyle(0x321b2c,.82).fillRect(0,0,w,h)
+            for(const x of [300,825,1350]){
+                g.fillStyle(0x286364).fillRoundedRect(x-117,220,234,340,98)
+                beam(x,220,x,560,9,brass);beam(x-115,391,x+115,391,9,brass)
+            }
+            break
+        case 'well':
+            for(const x of [182,1548])post(x,0,196)
+            for(let i=0;i<13;i++)for(const x of [182,1548])beam(x-94,72+i*90,x+94,72+i*90,5,0x565778)
+            g.lineStyle(10,brass,.8).strokeCircle(865,148,81)
+            break
+        case 'river':
+            g.fillStyle(0x071b39,.85).fillRect(0,0,w,h)
+            for(let i=0;i<14;i++){
+                const x=120+i*120,y=538+79*Math.cos(.85*i)
+                g.fillStyle(0xffcf80,.9).fillEllipse(x,y,10,16)
+                g.fillStyle(0x78eae3,.48).fillEllipse(x,1170-y,8,43)
+            }
+            break
+        }
+    }
+    paintLandmark(g:any,x:number,y:number){
+        const p=this.plan,record=this.ctx.record
+        if(this.pool){
+            const h=1050-334*this.surge
+            this.pool.clear().fillStyle(0x1876a5,.61).fillRect(0,h,this.width,this.height-h)
+            this.pool.lineStyle(4,0x98fffa).lineBetween(0,h,this.width,h)
+            for(const l of this.tidePads)g.fillStyle(0xa3ffff).fillTriangle(l.cx-10,l.y-14,l.cx,l.y-30,l.cx+10,l.y-14)
+        }
+        if(p.theme==='temple'){
+            const col=record.broken?0xfecc6c:0x53627a
+            g.lineStyle(3,col).lineBetween(840,311,840,571)
+            g.fillStyle(col).fillEllipse(840,571,42,66)
+        }
+        if(p.theme==='web'){
+            const a=this.tiles[1],b=this.tiles[2],u=(this.ripple?.age||0)/32
+            g.lineStyle(3,0x8cf4ff).lineBetween(a.cx,a.y-24,b.cx,b.y-24)
+            g.fillStyle(0xffdf7c).fillCircle(a.cx+u*(b.cx-a.cx),a.y-24+u*(b.y-a.y),9)
+        }
+        if(p.theme==='well'&&!record.open){
+            g.fillStyle(0xffe3bb).fillRect(833,1010,66,41)
+            g.lineStyle(3,0x9c6237).lineBetween(833,1010,866,1035).lineBetween(866,1035,899,1010)
+        }
+        if(p.theme==='cradle'){
+            g.fillStyle(0x89482b).fillEllipse(739,840,120,44)
+            const u=this.unlocked?739:802,v=this.unlocked?809:380
+            g.fillStyle(0xffdf7b,.31).fillEllipse(u,v,111,106).fillStyle(0xfffbd4).fillCircle(u,v,14)
+        }
+        if(p.theme==='spire'){
+            for(const [i,j] of p.floors.entries()){
+                const l=this.tiles[j]
+                for(let n=0;n<=i;n++)g.fillStyle(i<=(record.floor||0)?0x8fffdc:0x918b86).fillCircle(l.cx+69,l.y-44-13*n,5)
+            }
+        }
+        if(p.theme==='river'||p.theme==='ferry'){
+            const dock=this.tiles[p.theme==='river'?6:5],aboard=this.riding?.boat
+            const u=aboard?x:dock.cx,v=aboard?y:dock.y
+            g.fillStyle(0x6b3c2e).fillEllipse(u,v+13,166,31)
+            g.lineStyle(5,0xf3bc70).lineBetween(u-81,v,u+81,v)
+            g.lineStyle(4,0x704632).lineBetween(u-62,v,u-62,v-76)
+            g.fillStyle(0xffcb6c).fillEllipse(u-62,v-73,22,32)
+        }
+    }
+    syncIce(){
+        for(const i of [10,11]){
+            const l=this.tiles[i]
+            l.enabled=!!this.ctx.record.broken
+            l.land.setAlpha(l.enabled?1:.21)
+        }
     }
     // The note lamps, waterline and shortcut all read the same saved chord.
     // The bell and masonry sit behind the ledges, never over the player.
@@ -88,6 +234,11 @@ export class Explore extends Stage {
         c.scrollY+=(y-c.scrollY)*(snap?1:.14)
     }
     reset(){
+        this.ripple=null
+        if(this.tidePads){
+            this.high=false;this.surge=0
+            for(const l of this.tidePads)l.y=l.land.y=this.plan.tiles[l.i][1]
+        }
         for(const m of this.enemies)if(!m.dead)resetEnemy(m)
         const b=this.s.b,l=this.tiles[this.run.at]
         b.reset(l.cx,l.y-24);b.setAllowGravity(true)
@@ -118,12 +269,38 @@ export class Explore extends Stage {
         this.riding={to,x:b.center.x,y:b.bottom,t:0}
         b.stop();this.ctx.bell()
     }
-    transport(){
-        const v=this.riding,d=this.tiles[v.to],b=this.s.b
-        v.t=Math.min(1,v.t+1/54)
+    transport(dir:number){
+        const v=this.riding,b=this.s.b
+        if(v.boat&&v.t<.55){
+            if(dir)v.to=dir<0?v.near:v.far
+            this.hint=v.to===v.near?this.ctx.tr('靠近岸 · 向右驶往远岸','Near dock · Right for far dock'):
+                this.ctx.tr('驶向远岸 · 向左提前靠岸','Far dock · Left for near dock')
+        }
+        const d=this.tiles[v.to]
+        v.t=Math.min(1,v.t+1/(v.boat?115:54))
         const t=v.t*v.t*(3-2*v.t)
-        b.reset(v.x+(d.cx-v.x)*t,v.y+(d.y-v.y)*t-24)
-        if(v.t>=1){this.riding=null;this.land(d);this.grace=.1}
+        if(v.boat){
+            // A common approach to the fork keeps steering changes continuous.
+            const bank=this.tiles[v.near]
+            const u=Math.max(0,(v.t-.55)/.45)
+            const x=v.x+(bank.cx-v.x)*t+(d.cx-bank.cx)*u*u
+            const y=v.y+(bank.y-v.y)*t+(d.y-bank.y)*u*u
+            b.reset(x,y-24)
+        }else b.reset(v.x+(d.cx-v.x)*t,v.y+(d.y-v.y)*t-24)
+        if(v.t>=1){
+            this.riding=null;this.land(d);this.grace=.1
+            if(v.boat||this.mirrors)this.lock=1.2
+        }
+    }
+    updateSurge(){
+        const b=this.s.b
+        this.surge=Math.max(0,Math.min(1,this.surge+(this.high?1:-1)/105))
+        const h=this.surge*this.surge*(3-2*this.surge)
+        for(const l of this.tidePads){
+            const y=this.plan.tiles[l.i][1]-h*334
+            if(b.support===l&&b.velocity.y>=0)b.center.y+=y-l.y
+            l.y=l.land.y=y
+        }
     }
     get unlocked(){
         return this.run.keys.length>=(this.plan.seals||0)&&(!this.plan.rope||this.ctx.record.open)
@@ -201,6 +378,42 @@ export class Explore extends Stage {
         const [bottom,top]=p.lift
         const use=(zh,en)=>{this.hint=(this.doorReady&&this.ctx.button!=='F'?'':this.ctx.button+'  ')+tr(zh,en);return press}
         const right=p.out>0
+        if((p.theme==='ferry'&&l.i===5)||(p.theme==='river'&&l.i===6)){
+            if(use('乘舟 · 左靠近岸，右往远岸','Board · Steer left for near, right for far')){
+                this.ride(l.i+3)
+                Object.assign(this.riding,{boat:true,near:l.i+2,far:l.i+3})
+                this.charge=0
+            }
+            return press
+        }
+        if(this.tidePads?.includes(l)){
+            if(use(this.high?'退潮 · 返回下层':'涨潮 · 乘浮台到中庭',this.high?'Drain the court':'Raise the tide to the court')){
+                this.high=!this.high;bell()
+            }
+            return press
+        }
+        if(p.theme==='web'&&l.i===1){
+            if(use('拨动蛛丝 · 震晕前方守卫','Pluck the strand to stun the guard')&&!this.ripple){
+                this.ripple={age:0};bell()
+            }
+            return press
+        }
+        if(p.theme==='temple'&&l.i===2&&!record.broken){
+            if(use('引雷点灯 · 打开下层石门','Channel lightning to open the lower gate')){
+                record.broken=true;save();bell()
+                this.say(tr('下层灯桥已开','Lower bridge lit'))
+            }
+            return press
+        }
+        if(this.mirrors?.has(l.i)){
+            const to=this.mirrors.get(l.i)
+            if(use(l.i<5?'穿过水镜 · 点亮对岸冰桥':'返回湖面',l.i<5?'Reflect across the lake':'Return to the surface')){
+                record.broken=true;this.syncIce()
+                this.lock=1.8;this.ride(to)
+                save()
+            }
+            return press
+        }
         if(p.cellRoom&&l.i===0&&use(tr(...p.hint)+' · 返回',tr(...p.hint)+' · Back')){this.action={leave:true};return}
         if(p.cell&&l.i===p.cache){
             if(this.tier<p.cell.needs){
@@ -240,7 +453,7 @@ export class Explore extends Stage {
                 this.run.dew=true;save();bell();this.say(tr('露心 · 恢复生命','Dew · Health restored'))
             }
         }
-        if(l.role==='seal')this.hint=tr('星印 ','Seals ')+this.run.keys.length+' / '+p.seals
+        if(l.role==='seal')this.hint=p.theme==='cradle'?tr('带光回到摇篮','Return the light to the cradle'):tr('星印 ','Seals ')+this.run.keys.length+' / '+p.seals
         if(l.role.startsWith('note')){
             const n=this.s.melody.notes[Number(l.role.slice(4))]
             const name=this.ctx.note(n.kind)
@@ -257,9 +470,11 @@ export class Explore extends Stage {
         }
         if(l.i===bottom||l.i===top){
             if(l.i===bottom&&!record.open){
-                if(use(p.rope?'放下绳梯返回':'割绳开梯 · 可直接前行',p.rope?'Drop rope and ride':'Cut rope · or walk on')){
+                if(use(p.rope?'取信，拉绳回到井口':'割绳开梯 · 可直接前行',p.rope?'Take the letter and ride up':'Cut rope · or walk on')){
                     if(p.rope)this.ride(top)
-                    record.open=true;save();bell();this.say(tr('捷径已开','Lift unlocked'))
+                    record.open=true
+                    if(this.mirrors){record.broken=true;this.syncIce()}
+                    save();bell();this.say(tr('捷径已开','Lift unlocked'))
                     return true
                 }
             }else if(record.open&&use('乘梯往返','Ride lift'))this.ride(l.i===bottom?top:bottom)
@@ -273,6 +488,8 @@ export class Explore extends Stage {
         for(const m of this.enemies){
             if(m.dead)continue
             const {l,img,kind}=m
+            img.visible=l.enabled
+            if(!l.enabled)continue
             if(Math.abs(x-l.cx)>680||Math.abs(y-l.y)>440){
                 if(m.phase!=='watch'){const hp=m.hp;resetEnemy(m);m.hp=hp}
                 continue
@@ -348,9 +565,21 @@ export class Explore extends Stage {
             if(pressed.jump&&this.stun<=.1)this.buffer=.12
             b.velocity.x*=.8;this.paint();return
         }
-        if(this.riding)this.transport()
+        if(this.tidePads)this.updateSurge()
+        if(this.ripple&&++this.ripple.age>=32){
+            const foe=this.enemies.find(m=>m.i===2&&!m.dead)
+            if(foe){
+                stagger(foe,this.tiles[1].cx);foe.timer=foe.span=2.2
+                this.say(this.ctx.tr('蛛丝传振 · 趁现在通过','Stunned · Cross now'))
+            }
+            this.ripple=null
+        }
+        if(this.riding)this.transport(dir)
         else{
-            b.step(this.width,this.tiles)
+            // A descending float passes through the shelf directly below.
+            // Keep the rider on the deck until they jump or walk off it.
+            const carried=this.tidePads?.includes(b.support)&&b.velocity.y>=0&&!this.high&&this.surge>0
+            b.step(this.width,carried?[b.support]:this.tiles)
             if(this.plan.cross&&!this.run.crossed&&b.bottom>755&&b.center.x>1080){this.reset();return}
             const l=b.support
             if(l){
@@ -458,9 +687,16 @@ export class Explore extends Stage {
             g.lineStyle(3,0xffd184,.74).lineBetween(px-44,py,px-44,py-98).lineBetween(px-44,py-98,px+44,py-98).lineBetween(px+44,py-98,px+44,py)
             g.lineStyle(6,0xb57648).lineBetween(px-50,py,px+50,py)
         }
-        if(this.riding)g.lineStyle(9,0xfad47d).lineBetween(x-60,y,x+60,y)
+        if(this.riding&&!this.riding.boat&&!this.mirrors)g.lineStyle(9,0xfad47d).lineBetween(x-60,y,x+60,y)
+        if(p.theme)this.paintLandmark(g,x,y)
         for(const l of this.tiles){
             const u=l.cx,h=l.y-55,k=l.role
+            if(this.mirrors?.has(l.i)&&l.enabled){
+                g.fillStyle(0x225579,.66).fillEllipse(u,h,54,84)
+                g.lineStyle(3,record.broken?0x88ffdc:0xbadfff).strokeEllipse(u,h,54,84)
+                const side=this.tiles[this.mirrors.get(l.i)].cx>u?1:-1
+                g.lineStyle(3,0xfff2be).lineBetween(u-7*side,h-9,u+5*side,h).lineBetween(u+5*side,h,u-7*side,h+9)
+            }
             if(p.cell&&l.i===p.cache){
                 const col=record.inner?.found?0x71ffdb:0xffca77
                 g.lineStyle(3,col,.82).lineBetween(u-15,h-12,u-2,h).lineBetween(u-2,h,u-8,h+9).lineBetween(u-8,h+9,u+8,h+19)

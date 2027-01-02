@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 2240" width="1500" height="2240" font-family="Microsoft YaHei, PingFang SC, sans-serif">
 <rect x="0" y="0" width="1500" height="2240" rx="3" fill="#081928"/>
 <text x="62" y="80" fill="#f3eee3" font-size="42">舞星   /   星归     ·     探索区地图</text>
-<text x="64" y="132" fill="#93adbf" font-size="22">金色为入口，青色为出口，橙色为机关或音符。带金边的青点需要折返。隐藏房间留给你发现。</text>
+<text x="64" y="132" fill="#93adbf" font-size="22">金色为入口，青色为出口，橙色为交互点。带金边的青点需要折返。青色虚线表示水镜、航线或浮台。</text>
 <rect x="47" y="180" width="452" height="380" rx="16" fill="#10273a"/>
 <text x="71" y="222" fill="#ffcf70" font-size="20">C1-01</text>
 <text x="163" y="222" fill="#f3eee3" font-size="23">初灯树洞</text>
@@ -105,7 +105,7 @@
 <rect x="442" y="758.5625" width="24" height="8" rx="3" fill="#ffcf70"/>
 <circle cx="454" cy="762.5625" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
 <rect x="367.32167832167835" y="712.41875" width="24" height="8" rx="3" fill="#f3eee3"/>
-<rect x="295.1748251748252" y="668" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="295.1748251748252" y="668" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="221.76223776223776" y="685.25" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="147.08391608391608" y="722.76875" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="80" y="793.0625" width="24" height="8" rx="3" fill="#73e0bf"/>
@@ -134,7 +134,7 @@
 <rect x="827.6303400174368" y="822.6551724137931" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="916" y="771.2620689655173" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="823.2118570183086" y="717.4896551724138" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="541" y="935" fill="#93adbf" font-size="18">绕过树洞，取星印后落回入口</text>
+<text x="541" y="935" fill="#93adbf" font-size="18">将一束光带回摇篮</text>
 <rect x="995" y="584" width="452" height="380" rx="16" fill="#10273a"/>
 <text x="1019" y="626" fill="#ffcf70" font-size="20">C2-01</text>
 <text x="1111" y="626" fill="#f3eee3" font-size="23">萤火渡 · 潮沟</text>
@@ -147,17 +147,19 @@
 <path d="M1176.236559139785,851.0415584415584L1249.6745519713263,879" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M1249.6745519713263,879L1324.1505376344085,817.1688311688312" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M1402,749.961038961039L1324.1505376344085,817.1688311688312" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1111.621505376344,798.3506493506493L1249.6745519713263,879" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
+<path d="M1111.621505376344,798.3506493506493L1324.1505376344085,817.1688311688312" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
 <rect x="1028" y="708.3246753246754" width="24" height="8" rx="3" fill="#ffcf70"/>
 <circle cx="1040" cy="712.3246753246754" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
 <rect x="1159.3060931899643" y="708.3246753246754" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1233.0035842293908" y="668" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1312.1505376344085" y="698.6467532467533" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1390" y="745.961038961039" width="24" height="8" rx="3" fill="#73e0bf"/>
-<rect x="1099.621505376344" y="794.3506493506493" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1099.621505376344" y="794.3506493506493" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="1164.236559139785" y="847.0415584415584" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1237.6745519713263" y="875" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="1312.1505376344085" y="813.1688311688312" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="1015" y="935" fill="#93adbf" font-size="18">冲刺跨沟，或沿低岸绕行</text>
+<text x="1015" y="935" fill="#93adbf" font-size="18">低岸轻按扇刃乘筏，也可从石阶冲刺</text>
 <rect x="47" y="988" width="452" height="380" rx="16" fill="#10273a"/>
 <text x="71" y="1030" fill="#ffcf70" font-size="20">C2-02</text>
 <text x="163" y="1030" fill="#f3eee3" font-size="23">灰羽庭 · 涡流</text>
@@ -177,9 +179,11 @@
 <path d="M176.0300088261253,1152.4380733944954L92,1126.3256880733945" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M92,1126.3256880733945L179.8640776699029,1100.2133027522937" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M179.8640776699029,1100.2133027522937L272.8402471315093,1076" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M176.66902030008828,1259.2614678899083L176.66902030008828,1179.9747706422017" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
+<path d="M368.37246248896736,1256.6502293577983L368.37246248896736,1179.9747706422017" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
 <rect x="260.5207413945278" y="1279" width="24" height="8" rx="3" fill="#ffcf70"/>
 <circle cx="272.5207413945278" cy="1283" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
-<rect x="164.66902030008828" y="1255.2614678899083" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="164.66902030008828" y="1255.2614678899083" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="81.59752868490733" y="1229.1490825688074" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="167.8640776699029" y="1202.5619266055046" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="254.1306266548985" y="1175.9747706422017" width="24" height="8" rx="3" fill="#f3eee3"/>
@@ -187,13 +191,13 @@
 <rect x="80" y="1122.3256880733945" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="167.8640776699029" y="1096.2133027522937" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="260.8402471315093" y="1072" width="24" height="8" rx="3" fill="#73e0bf"/>
-<rect x="356.37246248896736" y="1252.6502293577983" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="356.37246248896736" y="1252.6502293577983" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="442" y="1226.5378440366972" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="353.1774051191527" y="1200.6628440366972" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="351.57987643424536" y="1149.1502293577983" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="436.24889673433364" y="1123.5126146788991" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="351.57987643424536" y="1098.5871559633028" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="67" y="1339" fill="#93adbf" font-size="18">左侧借风上升 · 右侧沿岩壁跳跃</text>
+<text x="67" y="1339" fill="#93adbf" font-size="18">岩台轻按扇刃涨潮，乘浮台上升</text>
 <rect x="521" y="988" width="452" height="380" rx="16" fill="#10273a"/>
 <text x="545" y="1030" fill="#ffcf70" font-size="20">C2-03</text>
 <text x="637" y="1030" fill="#f3eee3" font-size="23">镜湖 · 湖心</text>
@@ -209,6 +213,10 @@
 <path d="M928,1171.672268907563L862.8491761723701,1208.2016806722688" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M862.8491761723701,1208.2016806722688L806.4157160963244,1248.2100840336134" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M746.7705956907478,1283L806.4157160963244,1248.2100840336134" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M676.8022813688212,1112.5294117647059L806.4157160963244,1248.2100840336134" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
+<path d="M612.339670468948,1076L862.8491761723701,1208.2016806722688" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
+<path d="M814.4448669201521,1110.7899159663866L687.1254752851711,1248.2100840336134" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
+<path d="M880.9721166032953,1076L630.6920152091254,1208.2016806722688" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
 <rect x="734.7705956907478" y="1146.7983193277312" width="24" height="8" rx="3" fill="#ffcf70"/>
 <circle cx="746.7705956907478" cy="1150.7983193277312" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
 <rect x="664.8022813688212" y="1108.5294117647059" width="24" height="8" rx="3" fill="#ff8e78"/>
@@ -216,13 +224,13 @@
 <rect x="802.4448669201521" y="1106.7899159663866" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="868.9721166032953" y="1072" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="554" y="1167.672268907563" width="24" height="8" rx="3" fill="#f3eee3"/>
-<rect x="618.6920152091254" y="1204.2016806722688" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="618.6920152091254" y="1204.2016806722688" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="916" y="1167.672268907563" width="24" height="8" rx="3" fill="#f3eee3"/>
-<rect x="850.8491761723701" y="1204.2016806722688" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="850.8491761723701" y="1204.2016806722688" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="734.7705956907478" y="1279" width="24" height="8" rx="3" fill="#73e0bf"/>
-<rect x="675.1254752851711" y="1244.2100840336134" width="24" height="8" rx="3" fill="#f3eee3"/>
-<rect x="794.4157160963244" y="1244.2100840336134" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="541" y="1339" fill="#93adbf" font-size="18">靠近音符，用扇刃选择挑战</text>
+<rect x="675.1254752851711" y="1244.2100840336134" width="24" height="8" rx="3" fill="#ff8e78"/>
+<rect x="794.4157160963244" y="1244.2100840336134" width="24" height="8" rx="3" fill="#ff8e78"/>
+<text x="541" y="1339" fill="#93adbf" font-size="18">在镜台轻按扇刃，唤出对岸冰桥</text>
 <rect x="995" y="988" width="452" height="380" rx="16" fill="#10273a"/>
 <text x="1019" y="1030" fill="#ffcf70" font-size="20">C2-04</text>
 <text x="1111" y="1030" fill="#f3eee3" font-size="23">眠根 · 冰窟</text>
@@ -238,7 +246,7 @@
 <path d="M1402,1186.6688311688313L1327.3296167247386,1232.8181818181818" fill="none" stroke="#63849a" stroke-width="3"/>
 <rect x="1028" y="1220.7532467532467" width="24" height="8" rx="3" fill="#ffcf70"/>
 <circle cx="1040" cy="1224.7532467532467" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
-<rect x="1103.6794425087107" y="1169.2272727272727" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1103.6794425087107" y="1169.2272727272727" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="1176.331707317073" y="1120.3896103896104" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1246.2090592334496" y="1072" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1316.338675958188" y="1115.909090909091" width="24" height="8" rx="3" fill="#f3eee3"/>
@@ -247,7 +255,7 @@
 <rect x="1175.574912891986" y="1261.974025974026" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="1248.7317073170732" y="1264.6623376623377" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1315.3296167247386" y="1228.8181818181818" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="1015" y="1339" fill="#93adbf" font-size="18">把落冰引到冰墙，或从上层绕过</text>
+<text x="1015" y="1339" fill="#93adbf" font-size="18">上层轻按扇刃震网，下层引落冰</text>
 <rect x="47" y="1392" width="452" height="380" rx="16" fill="#113039"/>
 <text x="71" y="1434" fill="#ffcf70" font-size="20">M2</text>
 <text x="163" y="1434" fill="#f3eee3" font-size="23">井底 · 绳梯</text>
@@ -268,7 +276,7 @@
 <rect x="355.07136859781696" y="1526.6" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="442" y="1587.3684210526317" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="358.1108312342569" y="1635.0631578947368" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="67" y="1743" fill="#93adbf" font-size="18">任选一边下井，拉绳返回</text>
+<text x="67" y="1743" fill="#93adbf" font-size="18">任选一侧下井，取信后拉绳直返</text>
 <rect x="521" y="1392" width="452" height="380" rx="16" fill="#10273a"/>
 <text x="545" y="1434" fill="#ffcf70" font-size="20">C3-01</text>
 <text x="637" y="1434" fill="#f3eee3" font-size="23">悬日栈道 · 云桥</text>
@@ -405,6 +413,8 @@
 <path d="M1189.9217032967033,2091L1262.0233516483518,2065.978021978022" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M1262.0233516483518,2065.978021978022L1333.6277472527472,2032.2362637362637" fill="none" stroke="#63849a" stroke-width="3"/>
 <path d="M1402,1953.3791208791208L1333.6277472527472,2032.2362637362637" fill="none" stroke="#63849a" stroke-width="3"/>
+<path d="M1116.576923076923,2040.576923076923L1262.0233516483518,2065.978021978022" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
+<path d="M1116.576923076923,2040.576923076923L1333.6277472527472,2032.2362637362637" fill="none" stroke="#73e0bf" stroke-dasharray="6 5" stroke-width="2"/>
 <rect x="1028" y="1942.5549450549452" width="24" height="8" rx="3" fill="#ffcf70"/>
 <circle cx="1040" cy="1946.5549450549452" r="17" stroke="#ffcf70" stroke-width="2" fill="none"/>
 <rect x="1100.8475274725274" y="1903.8846153846155" width="24" height="8" rx="3" fill="#f3eee3"/>
@@ -412,9 +422,9 @@
 <rect x="1246.293956043956" y="1921.7032967032967" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1318.3956043956046" y="1987.6703296703297" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1390" y="1949.3791208791208" width="24" height="8" rx="3" fill="#73e0bf"/>
-<rect x="1104.576923076923" y="2036.576923076923" width="24" height="8" rx="3" fill="#f3eee3"/>
+<rect x="1104.576923076923" y="2036.576923076923" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="1177.9217032967033" y="2087" width="24" height="8" rx="3" fill="#f3eee3"/>
 <rect x="1250.0233516483518" y="2061.978021978022" width="24" height="8" rx="3" fill="#ff8e78"/>
 <rect x="1321.6277472527472" y="2028.2362637362637" width="24" height="8" rx="3" fill="#f3eee3"/>
-<text x="1015" y="2147" fill="#93adbf" font-size="18">绕过瀑布，借风升到河岸</text>
+<text x="1015" y="2147" fill="#93adbf" font-size="18">在岸边轻按扇刃乘舟，或沿岸前行</text>
 </svg>

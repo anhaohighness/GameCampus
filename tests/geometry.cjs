@@ -26,7 +26,10 @@ async function run(){
   const safety=(c.safety||[]).map(([x,w,y,to])=>({...surface(x,w,y),to}))
   const ledges=path.concat(safety),width=path.at(-1).x+path.at(-1).w
   assert(width>=1280&&path.length>1,id+' playable extent')
-  assert(c.enemies.length>=4&&c.enemies.every(([i,k])=>path[i]&&k>=0&&k<10))
+  if(id.startsWith('M'))assert.equal(c.enemies.length,0,id+' quiet memory')
+  else assert(c.enemies.length>=4&&c.enemies.every(([i,k])=>path[i]&&k>=0&&k<10))
+  assert.equal(c.loops.length,0,id+' obsolete two-seal circuit')
+  assert.equal(!!c.notes,id==='C1-02',id+' bell challenge belongs to the belfry')
   const stable=i=>!['break','flip'].includes(c.steps[i][3])
   assert(c.enemies.every(([i])=>stable(i)),id+' enemy on timed platform')
   assert(safety.every(l=>stable(l.to)),id+' unstable recovery')
